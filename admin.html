@@ -604,10 +604,15 @@ body{background:var(--notte);color:var(--text);font-family:'Tenor Sans',sans-ser
         <div class="form-group" style="margin-bottom:10px"><label class="form-label">Airbnb - Suite Cielo</label><input type="text" class="form-input" id="icalCieloAirbnb" placeholder="https://airbnb.com/calendar/ical/..."></div>
         <div class="form-group" style="margin-bottom:16px"><label class="form-label">Booking.com - Suite Pietra</label><input type="text" class="form-input" id="icalPietraBooking" placeholder="https://ical.booking.com/..."></div>
         <div class="form-group" style="margin-bottom:16px"><label class="form-label">Booking.com - Suite Cielo</label><input type="text" class="form-input" id="icalCieloBooking" placeholder="https://ical.booking.com/..."></div>
+        <label style="display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);cursor:pointer">
+          <input type="checkbox" id="icalBlockedDates" checked style="accent-color:var(--gold);width:15px;height:15px;cursor:pointer">
+          Also close dates on this website that are blocked on Airbnb
+        </label>
         <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center">
           <button class="btn btn-gold" id="saveIcalBtn">Save iCal Links</button>
           <button class="btn btn-outline" id="syncIcalBtn" onclick="syncIcal()">↻ Sync Now</button>
         </div>
+        <div id="icalSyncStatus" style="margin-top:14px;font-size:11px;line-height:1.7;color:var(--muted)"></div>
         <div id="icalSyncResult" style="display:none;margin-top:14px;padding:12px 14px;border-radius:4px;font-size:11px;line-height:1.7;border:1px solid rgba(200,185,154,0.15);background:rgba(200,185,154,0.04);color:var(--muted)"></div>
       </div>
       <div class="card">
@@ -679,7 +684,8 @@ var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 
 var auth = createStaffAuth(SB_URL, SB_KEY, 'admin', showLogin);
 
-var bookings = [];
+var bookings = []; // without the cancelled ones
+var cancelledBookings = [];
 var blockedDates = [];
 var prices = {pietra:200, cielo:180, villa:350, cleaningPietra:150, cleaningCielo:150, cleaningVilla:250, minStay:4};
 var currentSuite = 'pietra';
@@ -766,7 +772,9 @@ function sbUpsert(table, obj) {
 function loadAll(callback) {
   sbGet('bookings')
     .then(function(result) {
-      bookings = Array.isArray(result) ? result : [];
+      var rows = Array.isArray(result) ? result : [];
+      bookings = rows.filter(function(b) { return b.status !== 'cancelled'; });
+      cancelledBookings = rows.filter(function(b) { return b.status === 'cancelled'; });
       return sbGet('blocked_dates');
     })
     .then(function(result) {
@@ -802,6 +810,7 @@ function loadAll(callback) {
           document.getElementById('icalCieloAirbnb').value   = (ic.cielo  && ic.cielo.airbnb)       || '';
           document.getElementById('icalPietraBooking').value = (ic.pietra && ic.pietra.bookingCom)   || '';
           document.getElementById('icalCieloBooking').value  = (ic.cielo  && ic.cielo.bookingCom)    || '';
+          document.getElementById('icalBlockedDates').checked = ic.blockedDates !== false;
         }
       }
       setSyncStatus(true);
@@ -906,21 +915,24 @@ function renderCalendar() {
 // RENDER ALL BOOKINGS
 function renderAllBookings() {
   var el = document.getElementById('allBookingsList');
-  var all = bookings.filter(function(b) { return !b.linked_to_villa; })
-    .concat(blockedDates.map(function(b) { return {id:b.id, suite:b.suite, checkin:b.from_date, checkout:b.to_date, guest:b.reason||'Blocked', source:'blocked', isBlock:true}; }))
+  var all = bookings.concat(cancelledBookings).filter(function(b) { return !b.linked_to_villa; })
+    .concat(blockedDates.map(function(b) { return {id:b.id, suite:b.suite, checkin:b.from_date, checkout:b.to_date, guest:b.reason||'Blocked', source:'blocked', isBlock:true, ical_feed:b.ical_feed}; }))
     .sort(function(a, b) { return a.checkin > b.checkin ? 1 : -1; });
   if (all.length === 0) { el.innerHTML = '<p style="color:var(--muted);padding:20px 0">No bookings yet.</p>'; return; }
   el.innerHTML = all.map(function(b) {
-    return '<div class="booking-item" style="flex-wrap:wrap;gap:8px">'
+    var cancelled = b.status === 'cancelled';
+    return '<div class="booking-item" style="flex-wrap:wrap;gap:8px' + (cancelled ? ';opacity:0.55' : '') + '">'
       + '<div style="flex:1;min-width:180px">'
       + '<div class="booking-suite">' + esc(SUITES[b.suite]||b.suite) + '</div>'
       + '<div class="booking-dates">' + fmtDate(b.checkin) + ' → ' + fmtDate(b.checkout) + '</div>'
       + '<div class="booking-guest">' + esc(b.guest) + (b.total_price ? ' · €'+esc(b.total_price) : '') + (b.notes ? ' · ' + esc(b.notes) : '') + '</div>'
       + '</div>'
       + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'
+      + (cancelled ? '<span class="booking-source source-blocked">cancelled</span>' : '')
       + '<span class="booking-source source-' + esc(b.source||'direct') + '">' + esc(b.source||'direct') + '</span>'
       + (b.reference_id ? '<button class="btn btn-outline" style="font-size:8px;padding:4px 8px" onclick="openFunnel(' + esc(JSON.stringify(b.reference_id)) + ',' + esc(JSON.stringify(b.guest||'')) + ')">Journey</button>' : '')
-      + '<button class="btn btn-red" onclick="deleteEntry(' + b.id + ',\'' + (b.isBlock ? 'block' : 'booking') + '\')">X</button>'
+      // Dates blocked on Airbnb are opened again on Airbnb, not here
+      + (b.isBlock && b.ical_feed ? '' : '<button class="btn btn-red" onclick="deleteEntry(' + b.id + ',\'' + (b.isBlock ? 'block' : 'booking') + '\')">X</button>')
       + '</div></div>';
   }).join('');
 }
@@ -1257,7 +1269,8 @@ function saveBlock() {
 
 // DELETE
 function deleteEntry(id, type) {
-  if (!confirm('Delete this entry?')) return;
+  var imported = type === 'booking' && bookings.some(function(b) { return b.id === id && b.ical_feed; });
+  if (!confirm(imported ? 'Delete this entry? If the stay is still on Airbnb or Booking.com, the next sync adds it again.' : 'Delete this entry?')) return;
   var table = type === 'block' ? 'blocked_dates' : 'bookings';
   sbDelete(table, id)
     .then(function() {
@@ -1293,7 +1306,8 @@ function savePricing() {
 function saveIcal() {
   var v = {
     pietra: {airbnb:document.getElementById('icalPietraAirbnb').value, bookingCom:document.getElementById('icalPietraBooking').value},
-    cielo:  {airbnb:document.getElementById('icalCieloAirbnb').value,  bookingCom:document.getElementById('icalCieloBooking').value}
+    cielo:  {airbnb:document.getElementById('icalCieloAirbnb').value,  bookingCom:document.getElementById('icalCieloBooking').value},
+    blockedDates: document.getElementById('icalBlockedDates').checked
   };
   sbUpsert('settings', {key:'ical', value:v})
     .then(function() { showToast('iCal links saved'); })
@@ -1819,6 +1833,7 @@ for (var ti = 0; ti < tabBtns.length; ti++) {
     document.getElementById('panel-' + tab).classList.add('active');
     if (tab === 'calendar') renderCalendar();
     if (tab === 'bookings') renderAllBookings();
+    if (tab === 'settings') loadSyncStatus();
     if (tab === 'photos') loadPhotos();
     if (tab === 'reviews') loadReviews();
     if (tab === 'coupons') { loadCouponSettings(); loadCouponSignups(); }
@@ -1989,7 +2004,7 @@ async function loadFinances() {
 
   try {
     // Populate year filter from bookings
-    var allBookings = bookings.filter(function(b){ return !b.linked_to_villa; });
+    var allBookings = bookings.concat(cancelledBookings).filter(function(b){ return !b.linked_to_villa; });
     var years = [...new Set(allBookings.map(function(b){ return (b.checkin||'').substring(0,4); }).filter(Boolean))].sort();
     var yrSel = document.getElementById('finYear');
     if (yrSel.options.length <= 1 && years.length) {
@@ -2166,6 +2181,25 @@ async function deleteCoupon(id) {
 // ══════════════════════════════════════════════════════════════
 // ICAL SYNC
 // ══════════════════════════════════════════════════════════════
+function feedName(source) { return source === 'airbnb' ? 'Airbnb' : 'Booking.com'; }
+
+async function loadSyncStatus() {
+  var el = document.getElementById('icalSyncStatus');
+  try {
+    var r = await auth.fetch(SB_URL + '/rest/v1/calendar_sync?select=*&order=feed', {headers: sbHeaders()});
+    if (!r.ok) throw new Error('Error ' + r.status);
+    var rows = await r.json();
+    el.innerHTML = rows.map(function(c) {
+      var feed = c.feed.split('/');
+      var last = c.last_success ? new Date(c.last_success).toLocaleString('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : 'never';
+      return esc((SUITES[feed[0]] || feed[0]) + ', ' + feedName(feed[1]) + ': last synced ' + last)
+        + (c.failing_since ? ' <span style="color:#e74c3c">' + esc('Failing: ' + c.last_error) + '</span>' : '');
+    }).join('<br>');
+  } catch(e) {
+    el.textContent = 'Could not load the sync status.';
+  }
+}
+
 async function syncIcal() {
   var btn = document.getElementById('syncIcalBtn');
   var resultEl = document.getElementById('icalSyncResult');
@@ -2204,16 +2238,21 @@ async function syncIcal() {
     var lines = [];
     if (result.results) {
       result.results.forEach(function(r) {
-        var icon = r.error ? '✕' : '✓';
-        var msg  = r.error ? r.error : (r.inserted + ' new · ' + r.skipped + ' already existed');
-        lines.push(icon + ' ' + esc(r.suite + ' (' + r.source + '): ' + msg));
+        var name = (SUITES[r.suite] || r.suite) + ', ' + feedName(r.source) + ': ';
+        if (r.error) { lines.push('<span style="color:#e74c3c">✕ ' + esc(name + r.error) + '</span>'); return; }
+        var parts = [];
+        if (r.added.length) parts.push(r.added.length + ' new');
+        if (r.changed.length) parts.push(r.changed.length + ' changed');
+        if (r.cancelled.length) parts.push(r.cancelled.length + ' cancelled');
+        if (r.missing) parts.push(r.missing + ' no longer listed (cancelled here if still gone in an hour)');
+        if (!parts.length) parts.push('no changes');
+        if (r.blocks.length) parts.push(r.blocks.length + ' blocked period' + (r.blocks.length > 1 ? 's' : ''));
+        if (r.conflicts.length) parts.push('possible double booking, see your email');
+        lines.push('✓ ' + esc(name + parts.join(' · ')));
       });
     }
-    if (result.total_inserted !== undefined) {
-      lines.push('');
-      lines.push('Total new bookings added: ' + result.total_inserted);
-    }
-    showResult(lines.join('<br>'), result.total_inserted > 0 ? 'ok' : 'info');
+    showResult(lines.join('<br>'), 'ok');
+    loadSyncStatus();
 
     // Reload bookings so calendar reflects changes
     await loadAll(function() { renderDashboard(); renderCalendar(); renderAllBookings(); });
