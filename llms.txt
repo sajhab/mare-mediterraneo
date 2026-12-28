@@ -1,0 +1,26 @@
+# Mare Mediterraneo
+
+> Two holiday apartments in Torre Chianca, Salento, 400 m from the beach and 20 minutes from Lecce. Garden, terrace, parking. From €140 a night when you book direct.
+
+## Facts
+
+- Where is Mare Mediterraneo? In Torre Chianca, a seaside village in the municipality of Lecce, on the Adriatic coast of Salento in Puglia, southern Italy.
+- How far is the beach? Torre Chianca beach is 400 metres away, about a 5-minute walk.
+- How far are Lecce and the airports? By car, Lecce is about 20 minutes away, Brindisi airport about 40 minutes and Bari airport about 2 hours.
+- How many people can stay? Suite Pietra and Suite Cielo each sleep up to 4 guests in 2 bedrooms. Villa Completa is both apartments together and sleeps up to 8 guests in 4 bedrooms.
+- How much does it cost? Suite Pietra starts at €140 a night, Suite Cielo at €140 and Villa Completa at €280. A one-time cleaning fee of €100 per apartment, or €200 for the villa, is added. The booking form shows the current price for your dates.
+- What is the minimum stay? 4 nights, for each apartment and for the whole villa.
+- Is parking available? Yes, there is parking at the property. A car is the easiest way to reach the beaches and towns of Salento.
+- Are pets allowed? No, pets are not accepted in either apartment.
+- What is the cancellation policy? From October to May you get a full refund if you cancel at least 14 days before arrival. From June to September it is at least 30 days.
+- How do I book? Choose your apartment and dates on this page and pay securely by card through Stripe. Booking direct means no platform fees.
+- Check-in from 15:00, check-out by 10:00.
+- Contact: hello@maremediterraneo.com, WhatsApp +35699699184
+
+## Pages
+
+- [Home, English](https://maremediterraneo.com/)
+- [Home, Italiano](https://maremediterraneo.com/it/)
+- [Home, Deutsch](https://maremediterraneo.com/de/)
+- [Home, Français](https://maremediterraneo.com/fr/)
+- [Salento travel guide](https://maremediterraneo.com/blog/)

@@ -1,11 +1,11 @@
 {
   "prices": {
-    "pietra": 200,
-    "cielo": 180,
-    "villa": 350,
-    "cleaningPietra": 150,
-    "cleaningCielo": 150,
-    "cleaningVilla": 250
+    "pietra": 140,
+    "cielo": 140,
+    "villa": 280,
+    "cleaningPietra": 100,
+    "cleaningCielo": 100,
+    "cleaningVilla": 200
   },
   "property": {
     "checkin": "15:00",

@@ -3,11 +3,11 @@
     "name": "Mare Mediterraneo",
     "location": "Torre Chianca, Salento, Puglia, Italy",
     "seaDistance": "400 metres walking",
-    "lecceDistance": "15 minutes by car",
+    "lecceDistance": "20 minutes by car",
     "brindisiAirport": "40 minutes by car",
-    "bariAirport": "90 minutes by car",
-    "otrantoDistance": "35 minutes by car",
-    "gallipoliDistance": "45 minutes by car",
+    "bariAirport": "120 minutes by car",
+    "otrantoDistance": "50 minutes by car",
+    "gallipoliDistance": "50 minutes by car",
     "description": "A beautiful property built from pietra leccese — the same golden limestone as Lecce's baroque palaces. Two independent apartments, one stunning property, 400 metres from the sea."
   },
   "suites": {
@@ -58,12 +58,12 @@
   },
   "local": {
     "beach": "The sea is just 400 metres away — a 5 minute walk from the property",
-    "lecce": "Lecce is 15 minutes by car — a stunning baroque city known as the Florence of the South. A must visit.",
-    "otranto": "Otranto is 35 minutes away — a beautiful medieval coastal town with a stunning castle and crystal clear water.",
-    "gallipoli": "Gallipoli is 45 minutes away — famous for its beautiful beaches and historic centre.",
+    "lecce": "Lecce is 20 minutes by car — a stunning baroque city known as the Florence of the South. A must visit.",
+    "otranto": "Otranto is 50 minutes away — a beautiful medieval coastal town with a stunning castle and crystal clear water.",
+    "gallipoli": "Gallipoli is 50 minutes away — famous for its beautiful beaches and historic centre.",
     "restaurants": "Torre Chianca has several excellent local restaurants within walking distance. Lecce has hundreds of options for all budgets.",
     "supermarket": "There is a supermarket in Torre Chianca village, 5 minutes by car.",
-    "airport": "Brindisi airport is the closest at 40 minutes. Bari airport is 90 minutes away."
+    "airport": "Brindisi airport is the closest at 40 minutes. Bari airport is 120 minutes away."
   },
   "personality": {
     "name": "Toki",
