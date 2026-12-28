@@ -1,0 +1,17 @@
+project_id = "mare-mediterraneo"
+
+# These functions check the caller themselves.
+[functions.guest-api]
+verify_jwt = false
+[functions.create-checkout-session]
+verify_jwt = false
+[functions.stripe-webhook]
+verify_jwt = false
+[functions.send-booking-email]
+verify_jwt = false
+[functions.sync-ical]
+verify_jwt = false
+[functions.send-coupon-email]
+verify_jwt = false
+[functions.send-guest-registration-email]
+verify_jwt = false

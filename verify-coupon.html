@@ -84,37 +84,18 @@ function hdrs(){ return {'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Conte
   if(!token || !email){ show('errState'); document.getElementById('errMsg').textContent='Invalid verification link.'; return; }
 
   try {
-    // 1. Find the signup by token
-    var r = await fetch(SB_URL+'/rest/v1/coupon_signups?verify_token=eq.'+token+'&email=eq.'+encodeURIComponent(email)+'&select=*',{headers:hdrs()});
-    var rows = await r.json();
-    if(!rows||!rows.length){ show('errState'); return; }
-    var signup = rows[0];
-    if(signup.verified){ 
-      // Already verified — just show code
-      document.getElementById('codeDisplay').textContent = signup.code;
-      show('success'); return;
-    }
-
-    // 2. Mark as verified
-    await fetch(SB_URL+'/rest/v1/coupon_signups?id=eq.'+signup.id, {
-      method:'PATCH', headers:{...hdrs(),'Prefer':'return=minimal'},
-      body: JSON.stringify({verified:true})
-    });
-
-    // 3. Use the discount % locked in at signup time
-    var pct = signup.discount_pct || 10;
-
-    // 4. Send the code email via edge function — in user's language
-    await fetch(SB_URL+'/functions/v1/send-coupon-email', {
+    var r = await fetch(SB_URL+'/functions/v1/guest-api', {
       method:'POST', headers:hdrs(),
-      body: JSON.stringify({ type:'code', email:signup.email, code:signup.code, discount_pct:pct, lang:lang })
+      body: JSON.stringify({ action:'coupon_verify', token:token, email:email, lang:lang })
     });
+    var signup = await r.json();
+    if(!r.ok) throw new Error(signup.error);
 
-    // 5. Show success in user's language
+    // Show success in user's language
     var st = document.querySelector('#success .title'); if(st) st.textContent = vt.title;
     var sm = document.querySelector('#success .msg');   if(sm) sm.textContent = vt.msg;
     var sl = document.querySelector('.code-label');     if(sl) sl.textContent = vt.label;
-    var sn = document.getElementById('pctDisplay');     if(sn) sn.textContent = pct+vt.note;
+    var sn = document.getElementById('pctDisplay');     if(sn) sn.textContent = signup.pct+vt.note;
     var sb = document.querySelector('#success .btn');   if(sb) sb.textContent = vt.btn;
     document.getElementById('codeDisplay').textContent = signup.code;
     show('success');
