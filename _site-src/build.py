@@ -144,7 +144,7 @@ def jsonld(lang):
          "address": {"@type": "PostalAddress", "addressLocality": "Torre Chianca, Lecce", "addressRegion": "Puglia",
                      "postalCode": "73100", "addressCountry": "IT"},
          "geo": {"@type": "GeoCoordinates", "latitude": LAT, "longitude": LON},
-         "image": [SITE + "/" + f for f in ("hero_new.jpeg", "pietra-main.jpg", "pietra-garden.jpg", "cielo-main.jpg", "cielo-terrace.jpg")],
+         "image": [SITE + "/" + f for f in ("img/sea.jpg", "img/house.jpg", "img/pietra-living.jpg", "img/pietra-garden.jpg", "img/cielo-kitchen.jpg", "img/cielo-terrace.jpg")],
          "priceRange": "€%d–€%d per night" % (min(PRICE.values()), max(PRICE.values())),
          "currenciesAccepted": "EUR", "checkinTime": "15:00", "checkoutTime": "10:00", "petsAllowed": False,
          "amenityFeature": feats(["Private garden", "Terrace", "Parking", "Air conditioning", "WiFi", "Full kitchen",
