@@ -42,8 +42,8 @@ LANG_CONFIG = {
         "label": "Italiano",
         "og_locale": "it_IT",
         "cta_title": "Soggiornate in Salento?",
-        "cta_text": "Mare Mediterraneo — due suite eleganti a Torre Chianca, 400m dal mare, 25 minuti da Lecce. Da €140 a notte, prenotazione diretta.",
-        "cta_button": "Verifica disponibilità",
+        "cta_text": "Mare Mediterraneo — due suite eleganti a Torre Chianca, 400m dal mare, 25 minuti da Lecce. Guarda i prezzi di oggi e prenota direttamente.",
+        "cta_button": "Vedi i prezzi di oggi",
         "share_label": "Condividi",
         "related_heading": "Articoli correlati",
         "whatsapp_text": "Ho trovato questo articolo su Salento"
@@ -52,8 +52,8 @@ LANG_CONFIG = {
         "label": "Deutsch",
         "og_locale": "de_DE",
         "cta_title": "Urlaub im Salento?",
-        "cta_text": "Mare Mediterraneo — zwei elegante Suiten in Torre Chianca, 400m vom Meer, 25 Minuten von Lecce. Ab €140 pro Nacht, Direktbuchung.",
-        "cta_button": "Verfügbarkeit prüfen",
+        "cta_text": "Mare Mediterraneo — zwei elegante Suiten in Torre Chianca, 400m vom Meer, 25 Minuten von Lecce. Sehen Sie die aktuellen Preise und buchen Sie direkt.",
+        "cta_button": "Aktuelle Preise ansehen",
         "share_label": "Teilen",
         "related_heading": "Weitere Artikel",
         "whatsapp_text": "Ich habe diesen Artikel über Salento gefunden"
@@ -62,8 +62,8 @@ LANG_CONFIG = {
         "label": "Français",
         "og_locale": "fr_FR",
         "cta_title": "Vacances en Salento?",
-        "cta_text": "Mare Mediterraneo — deux suites élégantes à Torre Chianca, 400m de la mer, 25 minutes de Lecce. À partir de €140 par nuit, réservation directe.",
-        "cta_button": "Vérifier les disponibilités",
+        "cta_text": "Mare Mediterraneo — deux suites élégantes à Torre Chianca, 400m de la mer, 25 minutes de Lecce. Consultez les prix du jour et réservez en direct.",
+        "cta_button": "Voir les prix du jour",
         "share_label": "Partager",
         "related_heading": "Articles connexes",
         "whatsapp_text": "J'ai trouvé cet article sur le Salento"
@@ -72,8 +72,8 @@ LANG_CONFIG = {
         "label": "English",
         "og_locale": "en_GB",
         "cta_title": "Staying in Salento?",
-        "cta_text": "Mare Mediterraneo — two elegant suites in Torre Chianca, 400m from the sea, 25 minutes from Lecce. From €140 per night, direct booking.",
-        "cta_button": "Check Availability",
+        "cta_text": "Mare Mediterraneo — two elegant suites in Torre Chianca, 400m from the sea, 25 minutes from Lecce. See today's prices and book direct.",
+        "cta_button": "See today's prices",
         "share_label": "Share",
         "related_heading": "Related Articles",
         "whatsapp_text": "I found this article about Salento"
@@ -106,13 +106,13 @@ ARTICLE_FORMATS = [
 ]
 
 # Facts about the house. The articles may state nothing else about it.
-# Keep the prices in line with admin and _site-src/build.py.
+# No prices: they change, and the booking form shows the current ones.
 PROPERTY_FACTS = """- Mare Mediterraneo: two independent holiday apartments in one stone house in Torre Chianca, a seaside village in the municipality of Lecce, on the Adriatic coast of Salento
 - Beach: 400 m, about 5 minutes on foot
-- Suite Pietra: ground floor, private garden, outdoor table, sun beds, outdoor shower, 2 bedrooms, 1 bathroom, full kitchen, washing machine, 2 air conditioners, up to 4 guests, from 140 EUR per night plus 100 EUR one-time cleaning fee
-- Suite Cielo: first floor, large private terrace with furniture, outdoor shower, 2 bedrooms, 1 bathroom, open kitchen and living area, washing machine, 2 air conditioners, up to 4 guests, from 140 EUR per night plus 100 EUR one-time cleaning fee
-- Villa Completa: both apartments together, 4 bedrooms, 2 bathrooms, 2 kitchens, garden and terrace, up to 8 guests, from 280 EUR per night plus 200 EUR one-time cleaning fee
-- Prices are "from" prices and vary by date; the booking form shows the exact price
+- Suite Pietra: ground floor, private garden, outdoor table, sun beds, outdoor shower, 2 bedrooms, 1 bathroom, full kitchen, washing machine, 2 air conditioners, up to 4 guests
+- Suite Cielo: first floor, large private terrace with furniture, outdoor shower, 2 bedrooms, 1 bathroom, open kitchen and living area, washing machine, 2 air conditioners, up to 4 guests
+- Villa Completa: both apartments together, 4 bedrooms, 2 bathrooms, 2 kitchens, garden and terrace, up to 8 guests
+- Prices depend on the dates; a one-time cleaning fee is added. The booking form shows the current price
 - Minimum stay 4 nights. Check-in from 15:00, check-out by 10:00
 - WiFi and parking at the property. No pets. No smoking inside
 - Cancellation: full refund up to 14 days before arrival from October to May, up to 30 days before arrival from June to September
@@ -136,8 +136,8 @@ FACTS ABOUT THE PROPERTY (the only facts you may state about it):
 REQUIREMENTS:
 - Be specific and practical: real place names, driving times from the list above, what to check, honest downsides
 - Never invent anything: no guest quotes or reviews, no personal experiences, no awards, no statistics, no amenities that are not in the list
-- Do not name other hotels, rentals or restaurants, and do not quote their prices. Do not give exact prices, dates, timetables or tax amounts for anything except the property; tell the reader to check them
-- When you calculate a stay, include the cleaning fee and say that prices start from this amount
+- Do not name other hotels, rentals or restaurants, and do not quote their prices. Do not give exact dates, timetables or tax amounts; tell the reader to check them
+- Never write an amount of money, for the property or anything else: prices change. Point to the booking form for today's price
 - Mention Mare Mediterraneo two or three times, where it truly fits the reader's question. Say who it does not suit when that is relevant
 - Link once in the body to the booking form with this exact HTML address: <a href="{booking_url}">
 - Plain, warm language. Short paragraphs. No clichés such as "hidden gem", "discover the magic" or "unforgettable"
@@ -184,6 +184,38 @@ def slugify(text):
     text = re.sub(r"[\s_]+", "-", text)
     text = re.sub(r"-+", "-", text)
     return text.strip("-")[:80]
+
+
+# ── NO PRICES IN ARTICLES ────────────────────────────────────
+
+AMOUNT = re.compile(r"(?:€|\bEUR\b|\beuros?\b)\s?\d|\d\s?(?:€|EUR\b|euros?\b)", re.I)
+
+def drop_amounts(article):
+    """Remove any sentence that still names an amount of money."""
+    def clean(text):
+        return " ".join(s for s in re.split(r"(?<=[.!?])\s+", text) if not AMOUNT.search(s))
+    for field in ("title", "meta_description", "excerpt"):
+        if AMOUNT.search(article.get(field, "")):
+            article[field] = clean(article[field]) or None
+    body = article.get("body_html", "")
+    if AMOUNT.search(body):
+        body = re.sub(r"(<(p|li|h2|h3|td)\b[^>]*>)(.*?)(</\2>)",
+                      lambda m: m[1] + clean(m[3]) + m[4] if AMOUNT.search(m[3]) else m[0], body, flags=re.S)
+        article["body_html"] = re.sub(r"<(p|li|h2|h3)\b[^>]*>\s*</\1>", "", body)
+    return article
+
+def write_article(prompt, lang):
+    """One retry if the text names prices, then those sentences are removed."""
+    data = call_claude(prompt, lang)
+    if data and AMOUNT.search(json.dumps(data, ensure_ascii=False)):
+        log("Article names an amount of money, trying again: " + lang)
+        data = call_claude(prompt, lang) or data
+        data = drop_amounts(data)
+        if not data.get("title"):
+            return None
+        for field in ("meta_description", "excerpt"):
+            data[field] = data.get(field) or data["title"]
+    return data
 
 
 # ── PER-LANGUAGE HELPERS ─────────────────────────────────────
@@ -553,7 +585,7 @@ def main():
     log("Article format for today: " + article_format["name"])
 
     master_prompt = build_prompt(topic, "en", "English", article_format)
-    master_data = call_claude(master_prompt, "en")
+    master_data = write_article(master_prompt, "en")
     if not master_data:
         log("ERROR: Failed to generate master article")
         sys.exit(1)
@@ -617,7 +649,7 @@ def main():
     for lang in ["it", "de", "fr"]:
         log("Generating article in: " + lang)
         prompt = build_prompt(topic, lang, lang_names[lang], article_format)
-        data = call_claude(prompt, lang)
+        data = write_article(prompt, lang)
         if data:
             articles_by_lang[lang] = data
         else:

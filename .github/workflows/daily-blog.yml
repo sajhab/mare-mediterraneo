@@ -52,6 +52,7 @@ jobs:
           else
             TODAY=$(date +%Y-%m-%d)
             git commit -m "blog: auto-publish ${TODAY} — IT/DE/FR/EN"
+            git pull --rebase origin main
             git push origin HEAD:main
             echo "Pushed successfully"
           fi

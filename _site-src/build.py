@@ -21,10 +21,11 @@ LANGS = ["en", "it", "de", "fr"]
 NAMES = {"en": "English", "it": "Italiano", "de": "Deutsch", "fr": "Français"}
 LOCALES = {"en": "en_GB", "it": "it_IT", "de": "de_DE", "fr": "fr_FR"}
 
-# Same values as the admin page. The booking form always loads the live ones;
-# update these when prices change so the text for search engines matches.
-PRICE = {"pietra": 140, "cielo": 140, "villa": 280}
-CLEANING = {"pietra": 100, "cielo": 100, "villa": 200}
+# Lowest prices from the admin page. sync_prices.py refreshes this file every few
+# hours (.github/workflows/sync-prices.yml), so do not edit the numbers by hand.
+with open(os.path.join(HERE, "prices.json"), encoding="utf-8") as _f:
+    _prices = json.load(_f)
+PRICE, CLEANING = _prices["price"], _prices["cleaning"]
 
 # Torre Chianca village, from OpenStreetMap (not the exact house).
 LAT, LON = 40.4629, 18.2022

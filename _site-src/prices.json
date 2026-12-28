@@ -1,0 +1,12 @@
+{
+  "price": {
+    "pietra": 140,
+    "cielo": 140,
+    "villa": 280
+  },
+  "cleaning": {
+    "pietra": 100,
+    "cielo": 100,
+    "villa": 200
+  }
+}

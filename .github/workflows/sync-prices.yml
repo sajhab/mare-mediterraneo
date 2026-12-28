@@ -1,0 +1,26 @@
+name: Follow admin prices
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["_site-src/sync_prices.py", ".github/workflows/sync-prices.yml"]
+concurrency: sync-prices
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 _site-src/sync_prices.py
+      - name: Publish if the prices changed
+        run: |
+          git config user.email "blog-bot@maremediterraneo.com"
+          git config user.name "Mare Mediterraneo Price Bot"
+          git add _site-src/prices.json index.html it de fr llms.txt
+          git diff --staged --quiet && exit 0
+          git commit -m "Prices: follow the admin page"
+          git pull --rebase origin main
+          git push origin HEAD:main
