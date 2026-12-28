@@ -43,7 +43,7 @@ LANG_CONFIG = {
         "label": "Italiano",
         "og_locale": "it_IT",
         "cta_title": "Soggiornate in Salento?",
-        "cta_text": "Mare Mediterraneo — due suite eleganti a Torre Chianca, 400m dal mare, 20 minuti da Lecce. Da €140 a notte, prenotazione diretta.",
+        "cta_text": "Mare Mediterraneo — due suite eleganti a Torre Chianca, 400m dal mare, 25 minuti da Lecce. Da €140 a notte, prenotazione diretta.",
         "cta_button": "Verifica disponibilità",
         "share_label": "Condividi",
         "related_heading": "Articoli correlati",
@@ -53,7 +53,7 @@ LANG_CONFIG = {
         "label": "Deutsch",
         "og_locale": "de_DE",
         "cta_title": "Urlaub im Salento?",
-        "cta_text": "Mare Mediterraneo — zwei elegante Suiten in Torre Chianca, 400m vom Meer, 20 Minuten von Lecce. Ab €140 pro Nacht, Direktbuchung.",
+        "cta_text": "Mare Mediterraneo — zwei elegante Suiten in Torre Chianca, 400m vom Meer, 25 Minuten von Lecce. Ab €140 pro Nacht, Direktbuchung.",
         "cta_button": "Verfügbarkeit prüfen",
         "share_label": "Teilen",
         "related_heading": "Weitere Artikel",
@@ -63,7 +63,7 @@ LANG_CONFIG = {
         "label": "Français",
         "og_locale": "fr_FR",
         "cta_title": "Vacances en Salento?",
-        "cta_text": "Mare Mediterraneo — deux suites élégantes à Torre Chianca, 400m de la mer, 20 minutes de Lecce. À partir de €140 par nuit, réservation directe.",
+        "cta_text": "Mare Mediterraneo — deux suites élégantes à Torre Chianca, 400m de la mer, 25 minutes de Lecce. À partir de €140 par nuit, réservation directe.",
         "cta_button": "Vérifier les disponibilités",
         "share_label": "Partager",
         "related_heading": "Articles connexes",
@@ -73,7 +73,7 @@ LANG_CONFIG = {
         "label": "English",
         "og_locale": "en_GB",
         "cta_title": "Staying in Salento?",
-        "cta_text": "Mare Mediterraneo — two elegant suites in Torre Chianca, 400m from the sea, 20 minutes from Lecce. From €140 per night, direct booking.",
+        "cta_text": "Mare Mediterraneo — two elegant suites in Torre Chianca, 400m from the sea, 25 minutes from Lecce. From €140 per night, direct booking.",
         "cta_button": "Check Availability",
         "share_label": "Share",
         "related_heading": "Related Articles",
@@ -126,7 +126,7 @@ ARTICLE_FORMATS = [
     },
 ]
 
-ARTICLE_PROMPT = """You are a warm, knowledgeable local travel writer for Mare Mediterraneo, a vacation rental in Torre Chianca, Salento, 20 minutes from Lecce.
+ARTICLE_PROMPT = """You are a warm, knowledgeable local travel writer for Mare Mediterraneo, a vacation rental in Torre Chianca, Salento, 25 minutes from Lecce.
 
 Write a {word_count} word article in {language} about: {topic}
 
@@ -140,7 +140,7 @@ REQUIREMENTS:
 - End with a soft, natural call to action to check availability at Mare Mediterraneo
 - Warm, knowledgeable tone — like a local friend sharing insider knowledge, not a marketing brochure
 - Never sound like AI or generic travel copy
-- Include specific distances: Torre Chianca is 400m from the sea, 20 minutes from Lecce, 60 min from Punta Prosciutto, 50 min from Porto Cesareo, 50 min from Otranto, 50 min from Gallipoli
+- Include specific distances: Torre Chianca is 400m from the sea, 25 minutes from Lecce, 60 min from Punta Prosciutto, 50 min from Porto Cesareo, 50 min from Otranto, 50 min from Gallipoli
 - When mentioning Mare Mediterraneo prices: Suite Pietra and Suite Cielo from 200 EUR per night, Villa Completa (4 beds, up to 8 guests) from 350 EUR per night. Minimum stay 4 nights.
 - Value framing: a week for 4 people from 1550 EUR total — that is 55 EUR per person per night, less than a single hotel room in Lecce
 - Mention direct booking saves 12-15% versus Airbnb fees
@@ -398,7 +398,7 @@ def build_article_html(template, article_data, lang, slug, topic_info, today, im
         # New image placeholders
         "{{HERO_IMAGE_URL}}":     image_url,
         "{{HERO_IMAGE_ALT}}":     image_alt,
-        "{{HERO_IMAGE_CAPTION}}": image_caption or "Mare Mediterraneo — Torre Chianca, Salento · 400m from the sea · 20 min from Lecce",
+        "{{HERO_IMAGE_CAPTION}}": image_caption or "Mare Mediterraneo — Torre Chianca, Salento · 400m from the sea · 25 min from Lecce",
         # OG/Twitter/Schema images use {{HERO_IMAGE_URL}} placeholder — handled above
     }
 
@@ -589,7 +589,7 @@ def main():
     # ── STEP 2: Fetch image from Unsplash using search keywords from master article
     image_search   = master_data.get("image_search", topic["topic"])
     fallback_image = "https://maremediterraneo.com/hero.jpg"
-    image_caption  = "Mare Mediterraneo — Torre Chianca, Salento · 400m from the sea · 20 min from Lecce"
+    image_caption  = "Mare Mediterraneo — Torre Chianca, Salento · 400m from the sea · 25 min from Lecce"
 
     if image_search:
         # Try full search first, then progressively simpler queries
