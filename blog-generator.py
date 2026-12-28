@@ -118,7 +118,7 @@ PROPERTY_FACTS = """- Mare Mediterraneo: two independent holiday apartments in o
 - Cancellation: full refund up to 14 days before arrival from October to May, up to 30 days before arrival from June to September
 - One free date change per booking, subject to availability
 - Booking direct on the website: no platform fee, direct contact with the owners, card payment through Stripe
-- By car from the house: Lecce 25 min, Torre dell'Orso 35, Santa Maria al Bagno 35, Brindisi airport 40, Grotta della Poesia 40, Nardò 40, Otranto 50, Gallipoli 50, Porto Cesareo 50, Ostuni 55, Punta Prosciutto 60, Alberobello 75, Monopoli 80, Santa Maria di Leuca 80, Polignano a Mare 90, Bari airport 120"""
+- By car from the house (use these times only): Lecce 25 min, Brindisi airport 45, Grotta della Poesia 45, Torre dell'Orso 50, Nardò 50, Santa Maria al Bagno 55, Gallipoli 55, Porto Cesareo 55, Otranto 65, Punta Prosciutto 70, Ostuni 70, Monopoli 90, Santa Maria di Leuca 95, Polignano a Mare 95, Alberobello 100, Bari airport 135"""
 
 ARTICLE_PROMPT = """You write the travel guide of Mare Mediterraneo, holiday apartments in Torre Chianca near Lecce, Salento.
 
