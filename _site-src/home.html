@@ -204,7 +204,7 @@ nav.scrolled .nav-logo{opacity:1}
 /* ── ABOUT ── */
 #about{background:var(--notte);padding:60px 20px}
 .about-body{font-family:'Tenor Sans',sans-serif;font-size:19px;line-height:1.85;
-  color:rgba(240,232,220,0.8);margin-bottom:28px}
+  color:var(--muted);margin-bottom:28px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;
   background:rgba(200,185,154,0.1);border-radius:4px;overflow:hidden}
 .stat{background:var(--notte2);padding:20px 16px;display:flex;flex-direction:column;gap:4px}
@@ -391,9 +391,9 @@ footer{background:var(--notte);padding:48px 20px 36px;border-top:1px solid rgba(
 .ft-loc{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:24px}
 .ft-links{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
 .ft-links a{font-size:14px;letter-spacing:1px;text-transform:uppercase;
-  color:rgba(240,232,220,0.8);text-decoration:none;transition:color 0.2s}
+  color:var(--muted);text-decoration:none;transition:color 0.2s}
 .ft-links a:hover{color:var(--gold)}
-.ft-copy{font-size:13px;color:rgba(240,232,220,0.8);letter-spacing:0.5px;line-height:1.8}
+.ft-copy{font-size:13px;color:var(--muted);letter-spacing:0.5px;line-height:1.8}
 .scroll-top{position:fixed;bottom:24px;right:86px;z-index:401;
   width:44px;height:44px;background:var(--gold);border:none;border-radius:50%;
   color:var(--notte);cursor:pointer;display:none;align-items:center;justify-content:center;
@@ -411,22 +411,22 @@ footer{background:var(--notte);padding:48px 20px 36px;border-top:1px solid rgba(
 .banner-em{color:var(--gold);font-weight:600}
 .banner-form{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
 .banner-input{background:rgba(200,185,154,0.08);border:1px solid rgba(200,150,62,0.3);border-radius:3px;padding:7px 12px;font-family:'Tenor Sans',sans-serif;font-size:15px;color:var(--text);outline:none;width:200px;max-width:100%}
-.banner-input::placeholder{color:rgba(240,232,220,0.8)}
+.banner-input::placeholder{color:var(--muted)}
 .banner-btn{background:var(--gold);color:var(--notte);border:none;border-radius:3px;padding:7px 16px;font-family:'Tenor Sans',sans-serif;font-size:13px;letter-spacing:1px;text-transform:uppercase;font-weight:700;cursor:pointer;white-space:nowrap;transition:opacity 0.2s}
 .banner-btn:hover{opacity:0.85}
 .banner-btn:disabled{opacity:0.45;cursor:not-allowed}
-.banner-close{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:rgba(240,232,220,0.8);font-size:18px;cursor:pointer;line-height:1;padding:4px}
+.banner-close{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;line-height:1;padding:4px}
 .banner-close:hover{color:var(--pietra)}
 .banner-msg{font-size:15px;color:var(--gold);letter-spacing:1px}
 /* Coupon field in booking form */
 .coupon-wrap{margin-top:12px;border-top:1px solid var(--border);padding-top:12px}
-.coupon-toggle{background:none;border:none;color:rgba(240,232,220,0.8);font-family:'Tenor Sans',sans-serif;font-size:14px;letter-spacing:1px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.coupon-toggle{background:none;border:none;color:var(--muted);font-family:'Tenor Sans',sans-serif;font-size:14px;letter-spacing:1px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
 .coupon-toggle:hover{color:var(--pietra)}
 .coupon-field{display:none;margin-top:10px;display:none;flex-direction:column;gap:6px}
 .coupon-field.open{display:flex}
 .coupon-row{display:flex;gap:6px}
 .coupon-input{flex:1;background:rgba(200,185,154,0.06);border:1px solid var(--border);border-radius:3px;padding:10px 12px;font-family:'Tenor Sans',sans-serif;font-size:16px;color:var(--text);outline:none;text-transform:uppercase;letter-spacing:1px}
-.coupon-input::placeholder{text-transform:none;letter-spacing:0;color:rgba(240,232,220,0.8)}
+.coupon-input::placeholder{text-transform:none;letter-spacing:0;color:var(--muted)}
 .coupon-apply-btn{background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:3px;padding:10px 14px;font-family:'Tenor Sans',sans-serif;font-size:13px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:all 0.2s}
 .coupon-apply-btn:hover{background:rgba(200,150,62,0.1)}
 .coupon-msg{font-size:15px;letter-spacing:0.5px}
@@ -892,6 +892,45 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 @media(min-width:1024px){#faq{padding:90px 64px}.sec-title{font-size:46px!important}}
 @media(min-width:1440px){#faq{padding-left:96px;padding-right:96px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.strip{overflow-x:auto;width:auto}}
+/* ── LIGHT DESIGN: limestone page, sea-coloured accents; top bar, photo and map stay dark ── */
+#suites,#gallery,#about,#amenities,#location,#booking,#reviews,#policies,#faq,footer,#bk-overlay,#revOverlay{
+  --text:#2A2F33;--muted:#50565A;--sabbia:#16303D;--pietra:#1F6A86;--gold:#8A5712;
+  --notte:#FAF7F1;--notte2:#F1EADD;--border:#D8CDB9;color:var(--text)}
+body{background:#F1EADD}
+#suites,#amenities,#booking,#policies{background:#F1EADD}
+#gallery,#about,#location,#reviews,#faq,footer{background:#FAF7F1}
+footer{border-top:1px solid #D8CDB9}
+#suites .sec-title em,#about .sec-title em,#amenities .sec-title em,#location .sec-title em,#booking .sec-title em,#reviews .sec-title em,#policies .sec-title em{font-style:normal}
+.sec-label::before{display:none}
+.suites-grid{gap:24px;padding:0 20px 56px}
+.suite-card{background:#fff;border-radius:6px}
+.suite-thumb-overlay{display:none}
+.suite-details{background:#fff}
+.suite-details p[style]{background:#F6F0E4!important;color:var(--text)!important;border-left:0!important}
+.suite-badge{border-color:#C9AE83}
+.expand-btn,.coupon-apply-btn{background:#fff;border-color:#B08A52}
+.expand-btn:hover{background:#F6F0E4}
+.feat,.dist,.bs-feat,.faq-item,.pol,.bk-sum-row{border-color:#E3DAC8!important}
+.am,.stat,.pol,.rev-card,.book-card,.booking-summary,.bk-sum-block{background:#fff!important;border:1px solid #E3DAC8!important}
+.stats{background:none;gap:12px;overflow:visible}.stat{border-radius:4px}
+.pol-grid{gap:12px}.pol{border-radius:4px}
+.book-tabs{background:#E3DAC8}.book-tab{color:var(--text)}.book-tab.active{background:#fff;box-shadow:none}
+.f-field,.g-field,.bk-field,.g-btn,.coupon-input{background:#fff;border-color:#9C9180}
+.f-input,.bk-field input,.bk-field textarea{color-scheme:light}
+.f-input::-webkit-calendar-picker-indicator{filter:none}
+.psummary,.bs-direct{background:#F6F0E4;border-color:#D8CDB9}
+.book-suite-btn,.submit-btn,.bk-btn-gold,.bk-step-dot.active{color:#fff}
+#bk-panel{background:#FAF7F1}
+.bk-step-dot{border-color:#9C9180}
+#revOverlay select,#revOverlay input,#revOverlay textarea{background:#fff!important;border:1px solid #9C9180!important}
+.bk-msg.warn{background:#FBF0DA;color:#6B430B}.bk-msg.err{background:#FBE9E6;color:#9B2415}
+.strip-cap,.photo-thumb-cap{color:#fff}
+#reviews>div:last-child{text-align:left!important;padding:20px 0 0!important}
+#reviews>div:last-child button{text-transform:none!important;font-size:16px!important;letter-spacing:0!important;min-height:44px;background:#fff!important}
+#revTrack:empty{display:none}
+@media(min-width:768px){.suites-grid{padding:0 48px 72px;gap:24px}}
+@media(min-width:1024px){.suites-grid{padding:0 64px 90px}#explore{margin:0}}
+@media(min-width:1440px){.suites-grid{padding:0 96px 100px}}
 </style>
 <script>window.PAGE_LANG='@LANG@';</script>
 <!--@REDIRECT@-->
@@ -911,7 +950,7 @@ function toggleToki(){ if(window._toggleToki) window._toggleToki(); }
     <span class="lb-count" id="lb-count">1 / 1</span>
     <button class="lb-btn" onclick="lbNav(1)">&#8594;</button>
   </div>
-  <div id="lb-cap" style="font-family:'Tenor Sans',sans-serif;font-size:17px;color:rgba(240,232,220,0.8);text-align:center;margin-top:8px;min-height:20px;letter-spacing:1px"></div>
+  <div id="lb-cap" style="font-family:'Tenor Sans',sans-serif;font-size:17px;color:var(--muted);text-align:center;margin-top:8px;min-height:20px;letter-spacing:1px"></div>
 </div>
 
 <!-- LANG BAR -->
@@ -961,277 +1000,6 @@ function toggleToki(){ if(window._toggleToki) window._toggleToki(); }
     </div>
   </div>
 </section>
-
-<!-- EXPLORE MAP -->
-<section id="explore">
-  <div class="explore-layout">
-  <div class="explore-left">
-  <div class="reveal">
-    <p class="sec-label">
-      <span data-lang="en" class="al">Explore the Region</span>
-      <span data-lang="it">Esplora la Regione</span>
-      <span data-lang="de">Die Region Entdecken</span>
-      <span data-lang="fr">Explorer la Région</span>
-    </p>
-    <h2 class="sec-title">
-      <span data-lang="en" class="al">Your gateway to<br><em>Salento</em></span>
-      <span data-lang="it">Il tuo portale verso<br><em>Salento</em></span>
-      <span data-lang="de">Ihr Tor zum<br><em>Salento</em></span>
-      <span data-lang="fr">Votre porte vers<br><em>Salento</em></span>
-    </h2>
-    <p class="explore-sub">
-      <span data-lang="en" class="al">From Torre Chianca, the treasures of Puglia unfold. Sun-bleached cities, mythic caves, crystal water — all within reach.</span>
-      <span data-lang="it">Da Torre Chianca, i tesori della Puglia si svelano. Città assolate, grotte leggendarie, acque cristalline — tutto a portata di mano.</span>
-      <span data-lang="de">Von Torre Chianca erschließen sich die Schätze Apuliens. Sonnengebleichte Städte, mythische Höhlen, kristallklares Wasser.</span>
-      <span data-lang="fr">Depuis Torre Chianca, les trésors des Pouilles se dévoilent. Villes ensoleillées, grottes légendaires, eaux cristallines.</span>
-    </p>
-  </div>
-
-  <!-- Category filter tabs -->
-  <div class="map-tabs">
-    <button class="map-tab active" onclick="mmFilter('all',this)">
-      <span data-lang="en" class="al">All</span><span data-lang="it">Tutti</span><span data-lang="de">Alle</span><span data-lang="fr">Tout</span>
-    </button>
-    <button class="map-tab" onclick="mmFilter('home',this)">
-      <span data-lang="en" class="al">Home</span><span data-lang="it">Casa</span><span data-lang="de">Basis</span><span data-lang="fr">Base</span>
-    </button>
-    <button class="map-tab" onclick="mmFilter('beach',this)">
-      <span data-lang="en" class="al">Our Beach</span><span data-lang="it">La Nostra Spiaggia</span><span data-lang="de">Unser Strand</span><span data-lang="fr">Notre Plage</span>
-    </button>
-    <button class="map-tab" onclick="mmFilter('city',this)">
-      <span data-lang="en" class="al">Cities</span><span data-lang="it">Città</span><span data-lang="de">Städte</span><span data-lang="fr">Villes</span>
-    </button>
-    <button class="map-tab" onclick="mmFilter('adriatic',this)">
-      <span data-lang="en" class="al">Adriatic</span><span data-lang="it">Adriatico</span><span data-lang="de">Adria</span><span data-lang="fr">Adriatique</span>
-    </button>
-    <button class="map-tab" onclick="mmFilter('ionian',this)">
-      <span data-lang="en" class="al">Ionian</span><span data-lang="it">Ionico</span><span data-lang="de">Ionisch</span><span data-lang="fr">Ionien</span>
-    </button>
-    <button class="map-tab" onclick="mmFilter('tip',this)">
-      <span data-lang="en" class="al">Land's End</span><span data-lang="it">Capo Sud</span><span data-lang="de">Südspitze</span><span data-lang="fr">Bout du Monde</span>
-    </button>
-    <button class="map-tab" onclick="mmFilter('airport',this)">
-      <span data-lang="en" class="al">Airports</span><span data-lang="it">Aeroporti</span><span data-lang="de">Flughäfen</span><span data-lang="fr">Aéroports</span>
-    </button>
-  </div>
-
-  </div><!-- end explore-left -->
-  <div class="explore-right">
-  <!-- SVG Map -->
-  <div class="map-svg-wrap">
-    <svg id="salento-svg" viewBox="0 -4 345 582" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="touch-action:manipulation;width:100%;height:100%;display:block;background:transparent">
-      <defs>
-        <linearGradient id="mmSeaA" x1="1" y1="0" x2="0.2" y2="1"><stop offset="0%" stop-color="#091525"/><stop offset="100%" stop-color="#0C1D32"/></linearGradient>
-        <linearGradient id="mmSeaI" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0%" stop-color="#0A1B2E"/><stop offset="100%" stop-color="#0D2138"/></linearGradient>
-        <linearGradient id="mmLand" x1="0" y1="0" x2="0.5" y2="1"><stop offset="0%" stop-color="#0e1e2e"/><stop offset="100%" stop-color="#091525"/></linearGradient>
-        <filter id="mmGlow"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        <filter id="mmGlowH"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        <filter id="mmGlowB"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        <clipPath id="mmClip"><rect width="340" height="570"/></clipPath>
-      </defs>
-      <rect width="340" height="570" fill="transparent"/>
-      <path d="M0,0 L55,0 L22,100 L6,200 L0,310 L0,570 L340,570 L340,0Z" fill="url(#mmSeaI)" opacity="0"/>
-      <g opacity="0.045" stroke="#7EB8D4" stroke-width="0.4" fill="none">
-        <path d="M0,95 Q170,85 340,100"/><path d="M0,185 Q170,175 340,190"/>
-        <path d="M0,275 Q170,265 340,280"/><path d="M0,365 Q170,355 340,370"/>
-        <path d="M0,455 Q170,445 340,460"/><path d="M0,540 Q170,530 340,545"/>
-      </g>
-      <g clip-path="url(#mmClip)">
-        <!-- Land mass -->
-        <path d="M60,0 L262,0 C278,10 294,24 308,46 C318,63 322,85 322,110 C322,132 318,152 314,168 C312,178 313,190 316,205 C320,222 323,242 322,262 C321,280 316,298 310,314 C306,326 305,338 308,352 C310,365 308,378 302,390 C294,405 284,418 274,432 C265,446 256,460 248,475 C238,492 226,508 212,522 C200,534 187,544 175,552 C167,558 161,564 158,570 L112,570 C109,565 103,557 95,547 C84,533 72,516 60,498 C49,481 38,462 28,442 C20,425 12,405 7,384 C3,365 1,344 3,322 C5,302 10,283 8,262 C6,242 3,220 3,198 C3,176 6,154 4,132 C2,108 5,82 13,58 C22,36 38,16 60,0Z" fill="url(#mmLand)" stroke="transparent" stroke-width="0"/>
-        <!-- Interior -->
-        <path d="M85,0 L242,0 C265,18 298,55 310,105 C320,148 318,200 318,245 C316,290 306,330 290,368 C272,408 250,445 225,478 C205,504 180,525 162,542 L148,570 L118,570 L100,548 C78,518 54,476 34,432 C16,392 4,346 3,298 C2,250 10,202 6,156 C3,118 10,72 32,38Z" fill="rgba(255,255,255,0.014)"/>
-        <!-- Terrain -->
-        <g opacity="0.05" fill="none" stroke="#C8963E" stroke-width="0.4">
-          <ellipse cx="148" cy="105" rx="27" ry="10"/><ellipse cx="215" cy="138" rx="22" ry="8"/>
-          <ellipse cx="155" cy="215" rx="24" ry="9"/><ellipse cx="198" cy="285" rx="19" ry="7"/>
-          <ellipse cx="135" cy="350" rx="17" ry="6"/><ellipse cx="168" cy="430" rx="13" ry="5"/>
-        </g>
-        <!-- Roads -->
-        <g opacity="0.22" fill="none" stroke="rgba(200,150,62,0.4)" stroke-width="0.6" stroke-dasharray="4,3">
-          <path d="M190,25 Q224,65 236,108 Q244,138 242,168"/>
-          <path d="M242,168 Q239,200 237,235"/>
-          <path d="M237,235 Q220,272 208,312 Q195,352 180,392 Q165,432 158,472 Q150,508 148,545"/>
-          <path d="M95,295 Q132,283 168,276 Q202,270 237,265"/>
-          <path d="M28,378 Q65,368 100,362 Q135,356 162,365"/>
-        </g>
-        <!-- City name overlays -->
-        <text x="138" y="202" font-family="Cormorant Garamond,serif" font-size="10" font-style="italic" fill="rgba(200,150,62,0.1)" letter-spacing="0.18em">SALENTO</text>
-        <!-- Water labels -->
-        <text x="330" y="245" class="wn" transform="rotate(90,330,245)">ADRIATIC SEA</text>
-        <text x="14" y="435" class="wn" transform="rotate(-90,14,435)">IONIAN SEA</text>
-      </g>
-
-      <!-- ── HOME BASE: Torre Chianca — RED pin ── -->
-      <g class="pin-grp" data-mm="torre-chianca" data-cat="home" onclick="mmOpen('torre-chianca')" filter="url(#mmGlowH)">
-        <circle class="pin-ring" cx="316" cy="248" r="13" fill="none" stroke="#E8534A" stroke-width="1.3" opacity="0.55"/>
-        <circle cx="316" cy="248" r="7" fill="#E8534A" opacity="0.18"/>
-        <circle cx="316" cy="248" r="5" fill="#E8534A"/>
-        <!-- house icon -->
-        <polygon points="316,238 321,244 321,252 311,252 311,244" fill="none" stroke="rgba(10,10,18,0.9)" stroke-width="1"/>
-        <polygon points="316,235 324,243 308,243" fill="rgba(10,10,18,0.7)"/>
-        <text x="303" y="252" class="ml ml-r" text-anchor="end">Torre Chianca</text>
-      </g>
-
-      <!-- ── BEACH: 400m ── -->
-      <g class="pin-grp" data-mm="spiaggia-torre-chianca" data-cat="beach" onclick="mmOpen('spiaggia-torre-chianca')" filter="url(#mmGlowB)">
-        <circle class="pin-ring" cx="320" cy="262" r="8" fill="none" stroke="#5BC4D8" stroke-width="1" opacity="0.65"/>
-        <circle cx="320" cy="262" r="3.5" fill="#5BC4D8"/>
-        <text x="307" y="266" class="ml ml-b" text-anchor="end">Beach 400m</text>
-      </g>
-
-      <!-- ── AIRPORTS ── -->
-      <g class="pin-grp" data-mm="brindisi-airport" data-cat="airport" onclick="mmOpen('brindisi-airport')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="242" cy="162" r="9" fill="none" stroke="#7EB8D4" stroke-width="1"/>
-        <circle cx="242" cy="162" r="3.5" fill="#7EB8D4"/>
-        <text x="230" y="166" class="ml ml-ap" text-anchor="end">Brindisi Airport ✈ <tspan class="ml-t">40 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="bari-airport" data-cat="airport" onclick="mmOpen('bari-airport')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="125" cy="18" r="9" fill="none" stroke="#7EB8D4" stroke-width="1"/>
-        <circle cx="125" cy="18" r="3.5" fill="#7EB8D4"/>
-        <text x="133" y="22" class="ml ml-ap">Bari Airport ✈ <tspan class="ml-t">120 min</tspan></text>
-      </g>
-
-      <!-- ── CITIES ── -->
-      <g class="pin-grp" data-mm="lecce" data-cat="city" onclick="mmOpen('lecce')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="237" cy="232" r="9" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="237" cy="232" r="3.5" fill="#C8963E"/>
-        <text x="226" y="236" class="ml ml-g" text-anchor="end">Lecce <tspan class="ml-t">25 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="ostuni" data-cat="city" onclick="mmOpen('ostuni')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="175" cy="115" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="175" cy="115" r="3.5" fill="#C8963E"/>
-        <text x="164" y="119" class="ml ml-g" text-anchor="end">Ostuni <tspan class="ml-t">55 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="alberobello" data-cat="city" onclick="mmOpen('alberobello')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="130" cy="82" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="130" cy="82" r="3.5" fill="#C8963E"/>
-        <text x="119" y="86" class="ml ml-g" text-anchor="end">Alberobello <tspan class="ml-t">75 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="nardo" data-cat="city" onclick="mmOpen('nardo')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="170" cy="345" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="170" cy="345" r="3.5" fill="#C8963E"/>
-        <text x="159" y="349" class="ml ml-g" text-anchor="end">Nardò <tspan class="ml-t">40 min</tspan></text>
-      </g>
-
-      <!-- ── ADRIATIC — labels on LEFT side ── -->
-      <g class="pin-grp" data-mm="polignano" data-cat="adriatic" onclick="mmOpen('polignano')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="315" cy="32" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="315" cy="32" r="3.5" fill="#C8963E"/>
-        <text x="303" y="36" class="ml ml-g" text-anchor="end">Polignano a Mare <tspan class="ml-t">90 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="monopoli" data-cat="adriatic" onclick="mmOpen('monopoli')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="318" cy="60" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="318" cy="60" r="3.5" fill="#C8963E"/>
-        <text x="306" y="64" class="ml ml-g" text-anchor="end">Monopoli <tspan class="ml-t">80 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="torre-orso" data-cat="adriatic" onclick="mmOpen('torre-orso')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="322" cy="278" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="322" cy="278" r="3.5" fill="#C8963E"/>
-        <text x="310" y="282" class="ml ml-g" text-anchor="end">Torre dell'Orso <tspan class="ml-t">35 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="grotta-poesia" data-cat="adriatic" onclick="mmOpen('grotta-poesia')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="324" cy="310" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="324" cy="310" r="3.5" fill="#C8963E"/>
-        <text x="312" y="314" class="ml ml-g" text-anchor="end">Grotta della Poesia <tspan class="ml-t">40 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="otranto" data-cat="adriatic" onclick="mmOpen('otranto')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="318" cy="352" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="318" cy="352" r="3.5" fill="#C8963E"/>
-        <text x="306" y="356" class="ml ml-g" text-anchor="end">Otranto <tspan class="ml-t">50 min</tspan></text>
-      </g>
-
-      <!-- ── TIP ── -->
-      <g class="pin-grp" data-mm="leuca" data-cat="tip" onclick="mmOpen('leuca')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="178" cy="562" r="9" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="178" cy="562" r="5" fill="#C8963E" opacity="0.14"/>
-        <circle cx="178" cy="562" r="3.5" fill="#C8963E"/>
-        <text x="167" y="566" class="ml ml-g" text-anchor="end">S.M. di Leuca <tspan class="ml-t">80 min</tspan></text>
-      </g>
-
-      <!-- ── IONIAN — pins moved inward ── -->
-      <g class="pin-grp" data-mm="porto-cesareo" data-cat="ionian" onclick="mmOpen('porto-cesareo')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="22" cy="332" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="22" cy="332" r="3.5" fill="#C8963E"/>
-        <text x="30" y="336" class="ml ml-g">Porto Cesareo <tspan class="ml-t">50 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="punta-prosciutto" data-cat="ionian" onclick="mmOpen('punta-prosciutto')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="18" cy="362" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="18" cy="362" r="3.5" fill="#C8963E"/>
-        <text x="26" y="366" class="ml ml-g">Punta Prosciutto <tspan class="ml-t">60 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="santa-maria-bagno" data-cat="ionian" onclick="mmOpen('santa-maria-bagno')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="16" cy="393" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="16" cy="393" r="3.5" fill="#C8963E"/>
-        <text x="24" y="397" class="ml ml-g">S.M. al Bagno <tspan class="ml-t">35 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="gallipoli" data-cat="ionian" onclick="mmOpen('gallipoli')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="18" cy="425" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="18" cy="425" r="3.5" fill="#C8963E"/>
-        <text x="26" y="429" class="ml ml-g">Gallipoli <tspan class="ml-t">50 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="torre-sg" data-cat="ionian" onclick="mmOpen('torre-sg')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="25" cy="462" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="25" cy="462" r="3.5" fill="#C8963E"/>
-        <text x="33" y="466" class="ml ml-g">Torre San Giovanni <tspan class="ml-t">60 min</tspan></text>
-      </g>
-
-      <!-- Compass -->
-      <g opacity="0.34" transform="translate(295,530)">
-        <circle r="11" fill="none" stroke="rgba(200,150,62,0.25)" stroke-width="0.7"/>
-        <polygon points="0,-9 1.8,-3.5 0,-5.5 -1.8,-3.5" fill="#C8963E"/>
-        <polygon points="0,9 1.8,3.5 0,5.5 -1.8,3.5" fill="rgba(240,232,216,0.2)"/>
-        <text x="0" y="-12" text-anchor="middle" fill="#C8963E" font-size="5" font-family="Tenor Sans,sans-serif" letter-spacing="0.1em">N</text>
-      </g>
-      <!-- Scale -->
-      <g opacity="0.28" transform="translate(30,556)">
-        <line x1="0" y1="0" x2="50" y2="0" stroke="rgba(200,150,62,0.6)" stroke-width="0.8"/>
-        <line x1="0" y1="-3" x2="0" y2="3" stroke="rgba(200,150,62,0.6)" stroke-width="0.8"/>
-        <line x1="50" y1="-3" x2="50" y2="3" stroke="rgba(200,150,62,0.6)" stroke-width="0.8"/>
-        <text x="25" y="-5" text-anchor="middle" fill="rgba(240,232,216,0.4)" font-size="4.8" font-family="Tenor Sans,sans-serif">~50 km</text>
-      </g>
-    </svg>
-  </div>
-
-  <!-- Legend -->
-  <div class="map-legend-row">
-    <div class="map-leg-item"><div class="map-leg-dot" style="background:#E8534A;box-shadow:0 0 5px #E8534A;"></div>
-      <span data-lang="en" class="al">Home Base</span><span data-lang="it">Casa</span><span data-lang="de">Basis</span><span data-lang="fr">Base</span>
-    </div>
-    <div class="map-leg-item"><div class="map-leg-dot" style="background:#5BC4D8;box-shadow:0 0 5px #5BC4D8;"></div>
-      <span data-lang="en" class="al">Our Beach</span><span data-lang="it">La Nostra Spiaggia</span><span data-lang="de">Unser Strand</span><span data-lang="fr">Notre Plage</span>
-    </div>
-    <div class="map-leg-item"><div class="map-leg-dot" style="background:#C8963E;"></div>
-      <span data-lang="en" class="al">Destinations</span><span data-lang="it">Destinazioni</span><span data-lang="de">Ziele</span><span data-lang="fr">Destinations</span>
-    </div>
-    <div class="map-leg-item"><div class="map-leg-dot" style="background:#7EB8D4;"></div>
-      <span data-lang="en" class="al">Airports</span><span data-lang="it">Aeroporti</span><span data-lang="de">Flughäfen</span><span data-lang="fr">Aéroports</span>
-    </div>
-  </div><!-- end map-legend-row -->
-  <div class="fade-bottom"></div>
-  </div><!-- end explore-right -->
-  </div><!-- end explore-layout -->
-</section>
-
-<!-- EXPLORE INFO CARD OVERLAY -->
-<div class="exp-overlay" id="expOverlay" onclick="mmHandleOverlay(event)">
-  <div class="exp-card-wrap">
-    <button class="exp-close" onclick="mmClose()">✕</button>
-    <div class="exp-card" id="expCard">
-      <div class="exp-handle"></div>
-      <div class="exp-img" id="expImg"></div>
-      <div class="exp-body">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-          <span class="exp-cat" id="expCat"></span>
-          <span class="exp-dist" id="expDist"></span>
-        </div>
-        <h3 class="exp-title" id="expTitle"></h3>
-        <p class="exp-desc" id="expDesc"></p>
-        <div class="exp-hl" id="expHl"></div>
-      </div>
-    </div>
-  </div>
-</div>
 
 <!-- SUITES -->
 <section id="suites">
@@ -1488,6 +1256,277 @@ window.setLang=function(l){if(_slOrig)_slOrig(l);updateStripCaptions();};
   </div>
 </section>
 
+<!-- EXPLORE MAP -->
+<section id="explore">
+  <div class="explore-layout">
+  <div class="explore-left">
+  <div class="reveal">
+    <p class="sec-label">
+      <span data-lang="en" class="al">Explore the Region</span>
+      <span data-lang="it">Esplora la Regione</span>
+      <span data-lang="de">Die Region Entdecken</span>
+      <span data-lang="fr">Explorer la Région</span>
+    </p>
+    <h2 class="sec-title">
+      <span data-lang="en" class="al">Your gateway to<br><em>Salento</em></span>
+      <span data-lang="it">Il tuo portale verso<br><em>Salento</em></span>
+      <span data-lang="de">Ihr Tor zum<br><em>Salento</em></span>
+      <span data-lang="fr">Votre porte vers<br><em>Salento</em></span>
+    </h2>
+    <p class="explore-sub">
+      <span data-lang="en" class="al">From Torre Chianca, the treasures of Puglia unfold. Sun-bleached cities, mythic caves, crystal water — all within reach.</span>
+      <span data-lang="it">Da Torre Chianca, i tesori della Puglia si svelano. Città assolate, grotte leggendarie, acque cristalline — tutto a portata di mano.</span>
+      <span data-lang="de">Von Torre Chianca erschließen sich die Schätze Apuliens. Sonnengebleichte Städte, mythische Höhlen, kristallklares Wasser.</span>
+      <span data-lang="fr">Depuis Torre Chianca, les trésors des Pouilles se dévoilent. Villes ensoleillées, grottes légendaires, eaux cristallines.</span>
+    </p>
+  </div>
+
+  <!-- Category filter tabs -->
+  <div class="map-tabs">
+    <button class="map-tab active" onclick="mmFilter('all',this)">
+      <span data-lang="en" class="al">All</span><span data-lang="it">Tutti</span><span data-lang="de">Alle</span><span data-lang="fr">Tout</span>
+    </button>
+    <button class="map-tab" onclick="mmFilter('home',this)">
+      <span data-lang="en" class="al">Home</span><span data-lang="it">Casa</span><span data-lang="de">Basis</span><span data-lang="fr">Base</span>
+    </button>
+    <button class="map-tab" onclick="mmFilter('beach',this)">
+      <span data-lang="en" class="al">Our Beach</span><span data-lang="it">La Nostra Spiaggia</span><span data-lang="de">Unser Strand</span><span data-lang="fr">Notre Plage</span>
+    </button>
+    <button class="map-tab" onclick="mmFilter('city',this)">
+      <span data-lang="en" class="al">Cities</span><span data-lang="it">Città</span><span data-lang="de">Städte</span><span data-lang="fr">Villes</span>
+    </button>
+    <button class="map-tab" onclick="mmFilter('adriatic',this)">
+      <span data-lang="en" class="al">Adriatic</span><span data-lang="it">Adriatico</span><span data-lang="de">Adria</span><span data-lang="fr">Adriatique</span>
+    </button>
+    <button class="map-tab" onclick="mmFilter('ionian',this)">
+      <span data-lang="en" class="al">Ionian</span><span data-lang="it">Ionico</span><span data-lang="de">Ionisch</span><span data-lang="fr">Ionien</span>
+    </button>
+    <button class="map-tab" onclick="mmFilter('tip',this)">
+      <span data-lang="en" class="al">Land's End</span><span data-lang="it">Capo Sud</span><span data-lang="de">Südspitze</span><span data-lang="fr">Bout du Monde</span>
+    </button>
+    <button class="map-tab" onclick="mmFilter('airport',this)">
+      <span data-lang="en" class="al">Airports</span><span data-lang="it">Aeroporti</span><span data-lang="de">Flughäfen</span><span data-lang="fr">Aéroports</span>
+    </button>
+  </div>
+
+  </div><!-- end explore-left -->
+  <div class="explore-right">
+  <!-- SVG Map -->
+  <div class="map-svg-wrap">
+    <svg id="salento-svg" viewBox="0 -24 345 624" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="touch-action:manipulation;width:100%;height:100%;display:block;background:transparent">
+      <defs>
+        <linearGradient id="mmSeaA" x1="1" y1="0" x2="0.2" y2="1"><stop offset="0%" stop-color="#091525"/><stop offset="100%" stop-color="#0C1D32"/></linearGradient>
+        <linearGradient id="mmSeaI" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0%" stop-color="#0A1B2E"/><stop offset="100%" stop-color="#0D2138"/></linearGradient>
+        <linearGradient id="mmLand" x1="0" y1="0" x2="0.5" y2="1"><stop offset="0%" stop-color="#0e1e2e"/><stop offset="100%" stop-color="#091525"/></linearGradient>
+        <filter id="mmGlow"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="mmGlowH"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="mmGlowB"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <clipPath id="mmClip"><rect width="340" height="570"/></clipPath>
+      </defs>
+      <rect width="340" height="570" fill="transparent"/>
+      <path d="M0,0 L55,0 L22,100 L6,200 L0,310 L0,570 L340,570 L340,0Z" fill="url(#mmSeaI)" opacity="0"/>
+      <g opacity="0.045" stroke="#7EB8D4" stroke-width="0.4" fill="none">
+        <path d="M0,95 Q170,85 340,100"/><path d="M0,185 Q170,175 340,190"/>
+        <path d="M0,275 Q170,265 340,280"/><path d="M0,365 Q170,355 340,370"/>
+        <path d="M0,455 Q170,445 340,460"/><path d="M0,540 Q170,530 340,545"/>
+      </g>
+      <g clip-path="url(#mmClip)">
+        <!-- Land mass -->
+        <path d="M60,0 L262,0 C278,10 294,24 308,46 C318,63 322,85 322,110 C322,132 318,152 314,168 C312,178 313,190 316,205 C320,222 323,242 322,262 C321,280 316,298 310,314 C306,326 305,338 308,352 C310,365 308,378 302,390 C294,405 284,418 274,432 C265,446 256,460 248,475 C238,492 226,508 212,522 C200,534 187,544 175,552 C167,558 161,564 158,570 L112,570 C109,565 103,557 95,547 C84,533 72,516 60,498 C49,481 38,462 28,442 C20,425 12,405 7,384 C3,365 1,344 3,322 C5,302 10,283 8,262 C6,242 3,220 3,198 C3,176 6,154 4,132 C2,108 5,82 13,58 C22,36 38,16 60,0Z" fill="url(#mmLand)" stroke="transparent" stroke-width="0"/>
+        <!-- Interior -->
+        <path d="M85,0 L242,0 C265,18 298,55 310,105 C320,148 318,200 318,245 C316,290 306,330 290,368 C272,408 250,445 225,478 C205,504 180,525 162,542 L148,570 L118,570 L100,548 C78,518 54,476 34,432 C16,392 4,346 3,298 C2,250 10,202 6,156 C3,118 10,72 32,38Z" fill="rgba(255,255,255,0.014)"/>
+        <!-- Terrain -->
+        <g opacity="0.05" fill="none" stroke="#C8963E" stroke-width="0.4">
+          <ellipse cx="148" cy="105" rx="27" ry="10"/><ellipse cx="215" cy="138" rx="22" ry="8"/>
+          <ellipse cx="155" cy="215" rx="24" ry="9"/><ellipse cx="198" cy="285" rx="19" ry="7"/>
+          <ellipse cx="135" cy="350" rx="17" ry="6"/><ellipse cx="168" cy="430" rx="13" ry="5"/>
+        </g>
+        <!-- Roads -->
+        <g opacity="0.22" fill="none" stroke="rgba(200,150,62,0.4)" stroke-width="0.6" stroke-dasharray="4,3">
+          <path d="M190,25 Q224,65 236,108 Q244,138 242,168"/>
+          <path d="M242,168 Q239,200 237,235"/>
+          <path d="M237,235 Q220,272 208,312 Q195,352 180,392 Q165,432 158,472 Q150,508 148,545"/>
+          <path d="M95,295 Q132,283 168,276 Q202,270 237,265"/>
+          <path d="M28,378 Q65,368 100,362 Q135,356 162,365"/>
+        </g>
+        <!-- City name overlays -->
+        <text x="138" y="202" font-family="Cormorant Garamond,serif" font-size="10" font-style="italic" fill="rgba(200,150,62,0.1)" letter-spacing="0.18em">SALENTO</text>
+        <!-- Water labels -->
+        <text x="330" y="245" class="wn" transform="rotate(90,330,245)">ADRIATIC SEA</text>
+        <text x="14" y="435" class="wn" transform="rotate(-90,14,435)">IONIAN SEA</text>
+      </g>
+
+      <!-- ── HOME BASE: Torre Chianca — RED pin ── -->
+      <g class="pin-grp" data-mm="torre-chianca" data-cat="home" onclick="mmOpen('torre-chianca')" filter="url(#mmGlowH)">
+        <circle class="pin-ring" cx="316" cy="248" r="13" fill="none" stroke="#E8534A" stroke-width="1.3" opacity="0.55"/>
+        <circle cx="316" cy="248" r="7" fill="#E8534A" opacity="0.18"/>
+        <circle cx="316" cy="248" r="5" fill="#E8534A"/>
+        <!-- house icon -->
+        <polygon points="316,238 321,244 321,252 311,252 311,244" fill="none" stroke="rgba(10,10,18,0.9)" stroke-width="1"/>
+        <polygon points="316,235 324,243 308,243" fill="rgba(10,10,18,0.7)"/>
+        <text x="303" y="252" class="ml ml-r" text-anchor="end">Torre Chianca</text>
+      </g>
+
+      <!-- ── BEACH: 400m ── -->
+      <g class="pin-grp" data-mm="spiaggia-torre-chianca" data-cat="beach" onclick="mmOpen('spiaggia-torre-chianca')" filter="url(#mmGlowB)">
+        <circle class="pin-ring" cx="320" cy="262" r="8" fill="none" stroke="#5BC4D8" stroke-width="1" opacity="0.65"/>
+        <circle cx="320" cy="262" r="3.5" fill="#5BC4D8"/>
+        <text x="307" y="266" class="ml ml-b" text-anchor="end">Beach 400m</text>
+      </g>
+
+      <!-- ── AIRPORTS ── -->
+      <g class="pin-grp" data-mm="brindisi-airport" data-cat="airport" onclick="mmOpen('brindisi-airport')" filter="url(#mmGlow)">
+        <circle class="pin-ring" cx="242" cy="162" r="9" fill="none" stroke="#7EB8D4" stroke-width="1"/>
+        <circle cx="242" cy="162" r="3.5" fill="#7EB8D4"/>
+        <text x="230" y="166" class="ml ml-ap" text-anchor="end">Brindisi Airport ✈ <tspan class="ml-t">40 min</tspan></text>
+      </g>
+      <g class="pin-grp" data-mm="bari-airport" data-cat="airport" onclick="mmOpen('bari-airport')" filter="url(#mmGlow)">
+        <circle class="pin-ring" cx="125" cy="18" r="9" fill="none" stroke="#7EB8D4" stroke-width="1"/>
+        <circle cx="125" cy="18" r="3.5" fill="#7EB8D4"/>
+        <text x="133" y="22" class="ml ml-ap">Bari Airport ✈ <tspan class="ml-t">120 min</tspan></text>
+      </g>
+
+      <!-- ── CITIES ── -->
+      <g class="pin-grp" data-mm="lecce" data-cat="city" onclick="mmOpen('lecce')" filter="url(#mmGlow)">
+        <circle class="pin-ring" cx="237" cy="232" r="9" fill="none" stroke="#C8963E" stroke-width="1"/>
+        <circle cx="237" cy="232" r="3.5" fill="#C8963E"/>
+        <text x="226" y="236" class="ml ml-g" text-anchor="end">Lecce <tspan class="ml-t">25 min</tspan></text>
+      </g>
+      <g class="pin-grp" data-mm="ostuni" data-cat="city" onclick="mmOpen('ostuni')" filter="url(#mmGlow)">
+        <circle class="pin-ring" cx="175" cy="115" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
+        <circle cx="175" cy="115" r="3.5" fill="#C8963E"/>
+        <text x="164" y="119" class="ml ml-g" text-anchor="end">Ostuni <tspan class="ml-t">55 min</tspan></text>
+      </g>
+      <g class="pin-grp" data-mm="alberobello" data-cat="city" onclick="mmOpen('alberobello')" filter="url(#mmGlow)">
+        <circle class="pin-ring" cx="130" cy="82" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
+        <circle cx="130" cy="82" r="3.5" fill="#C8963E"/>
+        <text x="119" y="86" class="ml ml-g" text-anchor="end">Alberobello <tspan class="ml-t">75 min</tspan></text>
+      </g>
+      <g class="pin-grp" data-mm="nardo" data-cat="city" onclick="mmOpen('nardo')" filter="url(#mmGlow)">
+        <circle class="pin-ring" cx="170" cy="345" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
+        <circle cx="170" cy="345" r="3.5" fill="#C8963E"/>
+        <text x="159" y="349" class="ml ml-g" text-anchor="end">Nardò <tspan class="ml-t">40 min</tspan></text>
+      </g>
+
+      <!-- ── ADRIATIC — labels on LEFT side ── -->
+      <g class="pin-grp" data-mm="polignano" data-cat="adriatic" onclick="mmOpen('polignano')" filter="url(#mmGlow)">
+        <circle class="pin-ring" cx="315" cy="32" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
+        <circle cx="315" cy="32" r="3.5" fill="#C8963E"/>
+        <text x="303" y="36" class="ml ml-g" text-anchor="end">Polignano a Mare <tspan class="ml-t">90 min</tspan></text>
+      </g>
+      <g class="pin-grp" data-mm="monopoli" data-cat="adriatic" onclick="mmOpen('monopoli')" filter="url(#mmGlow)">
+        <circle class="pin-ring" cx="318" cy="60" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
+        <circle cx="318" cy="60" r="3.5" fill="#C8963E"/>
+        <text x="306" y="64" class="ml ml-g" text-anchor="end">Monopoli <tspan class="ml-t">80 min</tspan></text>
+      </g>
+      <g class="pin-grp" data-mm="torre-orso" data-cat="adriatic" onclick="mmOpen('torre-orso')" filter="url(#mmGlow)">
+        <circle class="pin-ring" cx="322" cy="278" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
+        <circle cx="322" cy="278" r="3.5" fill="#C8963E"/>
+        <text x="310" y="282" class="ml ml-g" text-anchor="end">Torre dell'Orso <tspan class="ml-t">35 min</tspan></text>
+      </g>
+      <g class="pin-grp" data-mm="grotta-poesia" data-cat="adriatic" onclick="mmOpen('grotta-poesia')" filter="url(#mmGlow)">
+        <circle class="pin-ring" cx="324" cy="310" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
+        <circle cx="324" cy="310" r="3.5" fill="#C8963E"/>
+        <text x="312" y="314" class="ml ml-g" text-anchor="end">Grotta della Poesia <tspan class="ml-t">40 min</tspan></text>
+      </g>
+      <g class="pin-grp" data-mm="otranto" data-cat="adriatic" onclick="mmOpen('otranto')" filter="url(#mmGlow)">
+        <circle class="pin-ring" cx="318" cy="352" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
+        <circle cx="318" cy="352" r="3.5" fill="#C8963E"/>
+        <text x="306" y="356" class="ml ml-g" text-anchor="end">Otranto <tspan class="ml-t">50 min</tspan></text>
+      </g>
+
+      <!-- ── TIP ── -->
+      <g class="pin-grp" data-mm="leuca" data-cat="tip" onclick="mmOpen('leuca')" filter="url(#mmGlow)">
+        <circle class="pin-ring" cx="178" cy="562" r="9" fill="none" stroke="#C8963E" stroke-width="1"/>
+        <circle cx="178" cy="562" r="5" fill="#C8963E" opacity="0.14"/>
+        <circle cx="178" cy="562" r="3.5" fill="#C8963E"/>
+        <text x="167" y="566" class="ml ml-g" text-anchor="end">S.M. di Leuca <tspan class="ml-t">80 min</tspan></text>
+      </g>
+
+      <!-- ── IONIAN — pins moved inward ── -->
+      <g class="pin-grp" data-mm="porto-cesareo" data-cat="ionian" onclick="mmOpen('porto-cesareo')" filter="url(#mmGlow)">
+        <circle class="pin-ring" cx="22" cy="332" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
+        <circle cx="22" cy="332" r="3.5" fill="#C8963E"/>
+        <text x="30" y="336" class="ml ml-g">Porto Cesareo <tspan class="ml-t">50 min</tspan></text>
+      </g>
+      <g class="pin-grp" data-mm="punta-prosciutto" data-cat="ionian" onclick="mmOpen('punta-prosciutto')" filter="url(#mmGlow)">
+        <circle class="pin-ring" cx="18" cy="362" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
+        <circle cx="18" cy="362" r="3.5" fill="#C8963E"/>
+        <text x="26" y="366" class="ml ml-g">Punta Prosciutto <tspan class="ml-t">60 min</tspan></text>
+      </g>
+      <g class="pin-grp" data-mm="santa-maria-bagno" data-cat="ionian" onclick="mmOpen('santa-maria-bagno')" filter="url(#mmGlow)">
+        <circle class="pin-ring" cx="16" cy="393" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
+        <circle cx="16" cy="393" r="3.5" fill="#C8963E"/>
+        <text x="24" y="397" class="ml ml-g">S.M. al Bagno <tspan class="ml-t">35 min</tspan></text>
+      </g>
+      <g class="pin-grp" data-mm="gallipoli" data-cat="ionian" onclick="mmOpen('gallipoli')" filter="url(#mmGlow)">
+        <circle class="pin-ring" cx="18" cy="425" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
+        <circle cx="18" cy="425" r="3.5" fill="#C8963E"/>
+        <text x="26" y="429" class="ml ml-g">Gallipoli <tspan class="ml-t">50 min</tspan></text>
+      </g>
+      <g class="pin-grp" data-mm="torre-sg" data-cat="ionian" onclick="mmOpen('torre-sg')" filter="url(#mmGlow)">
+        <circle class="pin-ring" cx="25" cy="462" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
+        <circle cx="25" cy="462" r="3.5" fill="#C8963E"/>
+        <text x="33" y="466" class="ml ml-g">Torre San Giovanni <tspan class="ml-t">60 min</tspan></text>
+      </g>
+
+      <!-- Compass -->
+      <g opacity="0.34" transform="translate(295,530)">
+        <circle r="11" fill="none" stroke="rgba(200,150,62,0.25)" stroke-width="0.7"/>
+        <polygon points="0,-9 1.8,-3.5 0,-5.5 -1.8,-3.5" fill="#C8963E"/>
+        <polygon points="0,9 1.8,3.5 0,5.5 -1.8,3.5" fill="rgba(240,232,216,0.2)"/>
+        <text x="0" y="-12" text-anchor="middle" fill="#C8963E" font-size="5" font-family="Tenor Sans,sans-serif" letter-spacing="0.1em">N</text>
+      </g>
+      <!-- Scale -->
+      <g opacity="0.28" transform="translate(30,556)">
+        <line x1="0" y1="0" x2="50" y2="0" stroke="rgba(200,150,62,0.6)" stroke-width="0.8"/>
+        <line x1="0" y1="-3" x2="0" y2="3" stroke="rgba(200,150,62,0.6)" stroke-width="0.8"/>
+        <line x1="50" y1="-3" x2="50" y2="3" stroke="rgba(200,150,62,0.6)" stroke-width="0.8"/>
+        <text x="25" y="-5" text-anchor="middle" fill="rgba(240,232,216,0.4)" font-size="4.8" font-family="Tenor Sans,sans-serif">~50 km</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Legend -->
+  <div class="map-legend-row">
+    <div class="map-leg-item"><div class="map-leg-dot" style="background:#E8534A;box-shadow:0 0 5px #E8534A;"></div>
+      <span data-lang="en" class="al">Home Base</span><span data-lang="it">Casa</span><span data-lang="de">Basis</span><span data-lang="fr">Base</span>
+    </div>
+    <div class="map-leg-item"><div class="map-leg-dot" style="background:#5BC4D8;box-shadow:0 0 5px #5BC4D8;"></div>
+      <span data-lang="en" class="al">Our Beach</span><span data-lang="it">La Nostra Spiaggia</span><span data-lang="de">Unser Strand</span><span data-lang="fr">Notre Plage</span>
+    </div>
+    <div class="map-leg-item"><div class="map-leg-dot" style="background:#C8963E;"></div>
+      <span data-lang="en" class="al">Destinations</span><span data-lang="it">Destinazioni</span><span data-lang="de">Ziele</span><span data-lang="fr">Destinations</span>
+    </div>
+    <div class="map-leg-item"><div class="map-leg-dot" style="background:#7EB8D4;"></div>
+      <span data-lang="en" class="al">Airports</span><span data-lang="it">Aeroporti</span><span data-lang="de">Flughäfen</span><span data-lang="fr">Aéroports</span>
+    </div>
+  </div><!-- end map-legend-row -->
+  <div class="fade-bottom"></div>
+  </div><!-- end explore-right -->
+  </div><!-- end explore-layout -->
+</section>
+
+<!-- EXPLORE INFO CARD OVERLAY -->
+<div class="exp-overlay" id="expOverlay" onclick="mmHandleOverlay(event)">
+  <div class="exp-card-wrap">
+    <button class="exp-close" onclick="mmClose()">✕</button>
+    <div class="exp-card" id="expCard">
+      <div class="exp-handle"></div>
+      <div class="exp-img" id="expImg"></div>
+      <div class="exp-body">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <span class="exp-cat" id="expCat"></span>
+          <span class="exp-dist" id="expDist"></span>
+        </div>
+        <h3 class="exp-title" id="expTitle"></h3>
+        <p class="exp-desc" id="expDesc"></p>
+        <div class="exp-hl" id="expHl"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- LOCATION -->
 <section id="location">
   <div class="reveal">
@@ -1645,8 +1684,7 @@ window.setLang=function(l){if(_slOrig)_slOrig(l);updateStripCaptions();};
       <span data-lang="de"><em>Was Gäste</em><br>sagen.</span>
       <span data-lang="fr"><em>Ce que disent</em><br>les hôtes.</span>
     </h2></div>
-  <div class="rev-track" id="revTrack">
-  </div>
+  <div class="rev-track" id="revTrack"></div>
   <div style="padding:24px 20px 0;text-align:center">
     <button onclick="revOpenForm()" style="background:transparent;border:1px solid rgba(200,150,62,0.35);color:var(--gold);font-family:'Tenor Sans',sans-serif;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:11px 22px;border-radius:2px;cursor:pointer;transition:all 0.2s" onmouseover="this.style.background='rgba(200,150,62,0.1)'" onmouseout="this.style.background='transparent'">
       <span data-lang="en" class="al">Leave a Review</span>
@@ -2658,7 +2696,7 @@ if(!location.hash)window.scrollTo(0,0);
   </div>
 
   <div class="toki-messages" id="tokiMessages"></div>
-  <div style="padding:6px 14px;font-size:13px;color:rgba(240,232,220,0.8);text-align:center;letter-spacing:0.5px;border-top:1px solid rgba(200,185,154,0.06)">Conversations may be saved to improve our service</div>
+  <div style="padding:6px 14px;font-size:13px;color:var(--muted);text-align:center;letter-spacing:0.5px;border-top:1px solid rgba(200,185,154,0.06)">Conversations may be saved to improve our service</div>
 
   <div class="toki-input-wrap">
     <textarea class="toki-input" id="tokiInput" 
@@ -4570,6 +4608,6 @@ window.setLang = function(l) {
 })();
 </script>
 
-<script>setLang(window.PAGE_LANG||'en');</script>
+<script>setLang(window.PAGE_LANG||'en');updateStripCaptions();</script>
 </body>
 </html>
