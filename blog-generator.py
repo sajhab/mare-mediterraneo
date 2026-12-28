@@ -21,7 +21,6 @@ import random
 import urllib.request
 import urllib.error
 import urllib.parse
-import xml.etree.ElementTree as ET
 import base64
 
 # ── CONFIGURATION ────────────────────────────────────────────
@@ -81,24 +80,8 @@ LANG_CONFIG = {
     }
 }
 
-RSS_FEEDS = [
-    # Puglia / Salento local news
-    "https://www.leccenews24.it/feed",
-    "https://www.brindisireport.it/feed",
-    # Italian national travel
-    "https://www.viaggiart.com/feed",
-    "https://feeds.feedburner.com/turismo-italia",
-    # International travel — high quality open feeds
-    "https://www.theguardian.com/travel/italy/rss",
-    "https://www.theguardian.com/travel/rss",
-    "https://feeds.lonelyplanet.com/lonelyplanet/news",
-    # Official Italian tourism
-    "https://www.italia.it/en/rss.xml",
-]
-
 # ── ARTICLE FORMAT ROTATION ──────────────────────────────────
-# One format is picked randomly each day to vary article structure.
-# This keeps content natural and avoids repetitive patterns.
+# A topic can name its format in topics.json; otherwise one is picked at random.
 ARTICLE_FORMATS = [
     {
         "name": "standard",
@@ -113,10 +96,6 @@ ARTICLE_FORMATS = [
         "instruction": "Write as a Q&A article. Open with a brief intro, then structure the body as a series of questions (in bold or H2) with helpful answers. Use questions a real tourist would ask."
     },
     {
-        "name": "personal_story",
-        "instruction": "Write in a first-person narrative style, as if a knowledgeable local is telling the story of a real experience or visit. Warm, personal, anecdotal — with practical tips woven in naturally."
-    },
-    {
         "name": "comparison",
         "instruction": "Write as a comparison article (e.g. 'A vs B', 'Option 1 vs Option 2'). Use H2s for each option, cover pros and cons, and end with a clear recommendation for different types of travellers."
     },
@@ -126,26 +105,44 @@ ARTICLE_FORMATS = [
     },
 ]
 
-ARTICLE_PROMPT = """You are a warm, knowledgeable local travel writer for Mare Mediterraneo, a vacation rental in Torre Chianca, Salento, 25 minutes from Lecce.
+# Facts about the house. The articles may state nothing else about it.
+# Keep the prices in line with admin and _site-src/build.py.
+PROPERTY_FACTS = """- Mare Mediterraneo: two independent holiday apartments in one stone house in Torre Chianca, a seaside village in the municipality of Lecce, on the Adriatic coast of Salento
+- Beach: 400 m, about 5 minutes on foot
+- Suite Pietra: ground floor, private garden, outdoor table, sun beds, outdoor shower, 2 bedrooms, 1 bathroom, full kitchen, washing machine, 2 air conditioners, up to 4 guests, from 140 EUR per night plus 100 EUR one-time cleaning fee
+- Suite Cielo: first floor, large private terrace with furniture, outdoor shower, 2 bedrooms, 1 bathroom, open kitchen and living area, washing machine, 2 air conditioners, up to 4 guests, from 140 EUR per night plus 100 EUR one-time cleaning fee
+- Villa Completa: both apartments together, 4 bedrooms, 2 bathrooms, 2 kitchens, garden and terrace, up to 8 guests, from 280 EUR per night plus 200 EUR one-time cleaning fee
+- Prices are "from" prices and vary by date; the booking form shows the exact price
+- Minimum stay 4 nights. Check-in from 15:00, check-out by 10:00
+- WiFi and parking at the property. No pets. No smoking inside
+- Cancellation: full refund up to 14 days before arrival from October to May, up to 30 days before arrival from June to September
+- One free date change per booking, subject to availability
+- Booking direct on the website: no platform fee, direct contact with the owners, card payment through Stripe
+- By car from the house: Lecce 25 min, Torre dell'Orso 35, Santa Maria al Bagno 35, Brindisi airport 40, Grotta della Poesia 40, Nardò 40, Otranto 50, Gallipoli 50, Porto Cesareo 50, Ostuni 55, Punta Prosciutto 60, Alberobello 75, Monopoli 80, Santa Maria di Leuca 80, Polignano a Mare 90, Bari airport 120"""
+
+ARTICLE_PROMPT = """You write the travel guide of Mare Mediterraneo, holiday apartments in Torre Chianca near Lecce, Salento.
 
 Write a {word_count} word article in {language} about: {topic}
 
-CONTEXT AND ANGLE: {angle}
+The reader is planning a holiday in Salento and has not booked yet. Answer the question behind the topic in the first two sentences, then help them decide.
 
-SEO KEYWORDS TO USE NATURALLY: {keywords}
+WHAT TO COVER: {angle}
+
+SEARCH PHRASES TO USE NATURALLY, one of them in the title: {keywords}
+
+FACTS ABOUT THE PROPERTY (the only facts you may state about it):
+{facts}
 
 REQUIREMENTS:
-- Genuinely useful to tourists visiting Salento — specific local details, real place names, distances, practical tips
-- Naturally mention Mare Mediterraneo as the perfect base for exploring the area (not forced, maximum 2-3 mentions total)
-- End with a soft, natural call to action to check availability at Mare Mediterraneo
-- Warm, knowledgeable tone — like a local friend sharing insider knowledge, not a marketing brochure
-- Never sound like AI or generic travel copy
-- Include specific distances: Torre Chianca is 400m from the sea, 25 minutes from Lecce, 60 min from Punta Prosciutto, 50 min from Porto Cesareo, 50 min from Otranto, 50 min from Gallipoli
-- When mentioning Mare Mediterraneo prices: Suite Pietra and Suite Cielo from 200 EUR per night, Villa Completa (4 beds, up to 8 guests) from 350 EUR per night. Minimum stay 4 nights.
-- Value framing: a week for 4 people from 1550 EUR total — that is 55 EUR per person per night, less than a single hotel room in Lecce
-- Mention direct booking saves 12-15% versus Airbnb fees
-- Write in {language} — native quality, NOT translated, freshly written for {language}-speaking readers
-- Structure with H2 subheadings for readability
+- Be specific and practical: real place names, driving times from the list above, what to check, honest downsides
+- Never invent anything: no guest quotes or reviews, no personal experiences, no awards, no statistics, no amenities that are not in the list
+- Do not name other hotels, rentals or restaurants, and do not quote their prices. Do not give exact prices, dates, timetables or tax amounts for anything except the property; tell the reader to check them
+- When you calculate a stay, include the cleaning fee and say that prices start from this amount
+- Mention Mare Mediterraneo two or three times, where it truly fits the reader's question. Say who it does not suit when that is relevant
+- Link once in the body to the booking form with this exact HTML address: <a href="{booking_url}">
+- Plain, warm language. Short paragraphs. No clichés such as "hidden gem", "discover the magic" or "unforgettable"
+- Write directly in {language} for {language}-speaking readers, not as a translation
+- Use H2 subheadings that match what people type into a search engine
 - ARTICLE FORMAT: {format_instruction}
 - Total article word count: approximately {word_count} words
 
@@ -189,34 +186,28 @@ def slugify(text):
     return text.strip("-")[:80]
 
 
-# ── RSS FETCHING ─────────────────────────────────────────────
+# ── PER-LANGUAGE HELPERS ─────────────────────────────────────
 
-def fetch_rss_headline():
-    for feed_url in RSS_FEEDS:
-        try:
-            req = urllib.request.Request(feed_url)
-            req.add_header("User-Agent", "MareMediterraneo-BlogBot/1.0")
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                content = resp.read()
-            root = ET.fromstring(content)
-            items = root.findall(".//item")
-            if not items:
-                ns = {"atom": "http://www.w3.org/2005/Atom"}
-                items = root.findall(".//atom:entry", ns)
-            if items:
-                item = items[0]
-                title_el = item.find("title")
-                desc_el  = item.find("description")
-                if title_el is not None and title_el.text:
-                    headline = title_el.text.strip()
-                    summary  = ""
-                    if desc_el is not None and desc_el.text:
-                        summary = re.sub("<[^>]+>", "", desc_el.text).strip()[:300]
-                    return {"headline": headline, "summary": summary, "source": feed_url}
-        except Exception as e:
-            log("RSS failed for " + feed_url + ": " + str(e))
-            continue
-    return None
+def booking_url(lang):
+    return "https://maremediterraneo.com/" + ("" if lang == "en" else lang + "/") + "#booking"
+
+def topic_keywords(topic, lang):
+    keywords = topic.get("target_keywords", "")
+    if isinstance(keywords, dict):
+        return keywords.get(lang) or keywords.get("en", "")
+    return keywords
+
+def build_prompt(topic, lang, language, article_format):
+    return ARTICLE_PROMPT.format(
+        word_count=topic.get("word_count", 900),
+        language=language,
+        topic=topic["topic"],
+        angle=topic.get("angle", topic["topic"]),
+        keywords=topic_keywords(topic, lang),
+        facts=PROPERTY_FACTS,
+        booking_url=booking_url(lang),
+        format_instruction=article_format["instruction"]
+    )
 
 
 # ── TOPIC SELECTION ──────────────────────────────────────────
@@ -227,9 +218,7 @@ def pick_topic(topics):
     for topic in topics:
         if topic["id"] not in used_ids:
             return topic
-    log("All topics used — resetting cycle")
-    save_json(USED_TOPICS_PATH, {"used_ids": []})
-    return topics[0]
+    return None
 
 def mark_topic_used(topic_id):
     used = load_json(USED_TOPICS_PATH, {"used_ids": []})
@@ -382,7 +371,7 @@ def build_article_html(template, article_data, lang, slug, topic_info, today, im
         "{{OG_LOCALE}}":          cfg["og_locale"],
         "{{ARTICLE_TITLE}}":      article_data.get("title", ""),
         "{{META_DESCRIPTION}}":   article_data.get("meta_description", ""),
-        "{{TARGET_KEYWORDS}}":    topic_info.get("target_keywords", ""),
+        "{{TARGET_KEYWORDS}}":    topic_keywords(topic_info, lang),
         "{{ARTICLE_SLUG}}":       slug,
         "{{PUBLISH_DATE_ISO}}":   publish_date_iso,
         "{{PUBLISH_DATE_HUMAN}}": publish_date_human,
@@ -391,6 +380,7 @@ def build_article_html(template, article_data, lang, slug, topic_info, today, im
         "{{ARTICLE_BODY}}":       article_data.get("body_html", ""),
         "{{CTA_TITLE}}":          cfg["cta_title"],
         "{{CTA_TEXT}}":           cfg["cta_text"],
+        "{{BOOKING_URL}}":        booking_url(lang),
         "{{CTA_BUTTON_LABEL}}":   cfg["cta_button"],
         "{{SHARE_LABEL}}":        cfg["share_label"],
         "{{WHATSAPP_SHARE_TEXT}}": whatsapp_msg,
@@ -545,42 +535,24 @@ def main():
         log("ERROR: topics.json empty or missing")
         sys.exit(1)
 
-    # Try RSS first, fall back to topics
-    news_angle  = None
-    rss_result  = fetch_rss_headline()
-    if rss_result:
-        log("RSS success: " + rss_result["headline"])
-        news_angle = rss_result["headline"]
-        if rss_result["summary"]:
-            news_angle += " — " + rss_result["summary"]
-
     topic = pick_topic(topics)
+    if topic is None:
+        # Repeating old topics only creates near-identical pages, so stop here.
+        log("ERROR: all topics in topics.json are used — add new ones")
+        sys.exit(1)
     log("Using topic #" + str(topic["id"]) + ": " + topic["topic"])
-
-    if news_angle:
-        write_angle = (
-            "Inspired by recent Salento/Puglia news: " + news_angle +
-            ". Add tourism and travel context relevant to visitors."
-        )
-    else:
-        write_angle = topic.get("angle", topic["topic"])
 
     # ── STEP 1: Generate the first language article (EN as master)
     #            Extract image_prompt from it, then generate image once
     log("Generating master article (EN) to extract image prompt...")
     lang_names = {"it": "Italian", "de": "German", "fr": "French", "en": "English"}
 
-    article_format = random.choice(ARTICLE_FORMATS)
+    article_format = next(
+        (f for f in ARTICLE_FORMATS if f["name"] == topic.get("format")), None
+    ) or random.choice(ARTICLE_FORMATS)
     log("Article format for today: " + article_format["name"])
 
-    master_prompt = ARTICLE_PROMPT.format(
-        word_count=topic.get("word_count", 900),
-        language="English",
-        topic=topic["topic"],
-        angle=write_angle,
-        keywords=topic.get("target_keywords", ""),
-        format_instruction=article_format["instruction"]
-    )
+    master_prompt = build_prompt(topic, "en", "English", article_format)
     master_data = call_claude(master_prompt, "en")
     if not master_data:
         log("ERROR: Failed to generate master article")
@@ -644,14 +616,7 @@ def main():
 
     for lang in ["it", "de", "fr"]:
         log("Generating article in: " + lang)
-        prompt = ARTICLE_PROMPT.format(
-            word_count=topic.get("word_count", 900),
-            language=lang_names[lang],
-            topic=topic["topic"],
-            angle=write_angle,
-            keywords=topic.get("target_keywords", ""),
-            format_instruction=article_format["instruction"]
-        )
+        prompt = build_prompt(topic, lang, lang_names[lang], article_format)
         data = call_claude(prompt, lang)
         if data:
             articles_by_lang[lang] = data

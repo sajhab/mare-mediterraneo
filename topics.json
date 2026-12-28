@@ -1,62 +1,626 @@
 [
-  {"id": 1, "topic": "The best beaches near Lecce and Torre Chianca", "angle": "Practical guide for guests — which beaches to go to, how far, what to expect, best time of day", "target_keywords": "beaches near Lecce, Torre Chianca beach, Salento coast, best beaches Puglia", "word_count": 900},
-  {"id": 2, "topic": "What to do in Lecce — the complete visitor guide", "angle": "Baroque architecture, best streets, markets, aperitivo spots, how long to spend there from Torre Chianca", "target_keywords": "cosa vedere Lecce, what to see in Lecce, Lecce travel guide, Lecce day trip", "word_count": 950},
-  {"id": 3, "topic": "Gallipoli — beaches, old town and nightlife guide", "angle": "The island old town, best beaches north and south, evening atmosphere, how far from Torre Chianca", "target_keywords": "Gallipoli Puglia guide, Gallipoli beaches, Gallipoli old town", "word_count": 900},
-  {"id": 4, "topic": "Otranto — the easternmost city in Italy", "angle": "Cathedral mosaic, castle, harbour swimming, sunrise over Albania, day trip logistics from Salento", "target_keywords": "Otranto travel guide, Otranto cathedral, day trip Otranto Salento", "word_count": 900},
-  {"id": 5, "topic": "Porto Cesareo and the Ionian lagoon — Salento's Maldives", "angle": "Marine reserve, turquoise lagoons, sandbars, flamingos, how to get there, best season", "target_keywords": "Porto Cesareo beaches, Salento Maldives, Ionian coast Puglia", "word_count": 850},
-  {"id": 6, "topic": "Punta Prosciutto — the finest white sand in Salento", "angle": "What makes it special, how to get there early, nearby Torre Lapillo, parking tips", "target_keywords": "Punta Prosciutto beach, white sand Salento, best beach Puglia", "word_count": 850},
-  {"id": 7, "topic": "Salento food guide — what to eat and where", "angle": "Rustico leccese, orecchiette, frisella, pasticciotto, puccia, local masserie restaurants, markets", "target_keywords": "Salento food guide, cosa mangiare Salento, Puglia cucina tipica, orecchiette Puglia", "word_count": 950},
-  {"id": 8, "topic": "The trulli of Alberobello — day trip from Salento", "angle": "What they are, why they're unique, how far, what to see beyond the tourist street, combine with Locorotondo", "target_keywords": "Alberobello trulli guide, day trip Alberobello Salento, Valle d'Itria", "word_count": 900},
-  {"id": 9, "topic": "Matera — the ancient cave city of Basilicata", "angle": "Sassi districts, best viewpoints, what to eat, 2-hour drive from Torre Chianca, worth the trip", "target_keywords": "Matera travel guide, Sassi di Matera, day trip Matera Puglia", "word_count": 950},
-  {"id": 10, "topic": "Polignano a Mare — cliffs, caves and Adriatic views", "angle": "Old town over the cliffs, swimming spots, best photos, combine with Monopoli, drive from Salento", "target_keywords": "Polignano a Mare guide, Polignano beaches, cliff town Puglia", "word_count": 900},
-  {"id": 11, "topic": "Puglia in August — what to really expect", "angle": "Heat, crowds, beach strategy, best times of day, festivals, price reality, what's worth it", "target_keywords": "Puglia agosto vacanze, Puglia in August tips, Salento August holiday", "word_count": 900},
-  {"id": 12, "topic": "September in Salento — the best kept secret", "angle": "Why September beats August — warm sea, no crowds, lower prices, harvest season, what's still open", "target_keywords": "Salento settembre, Puglia September holiday, off season Salento", "word_count": 900},
-  {"id": 13, "topic": "June in Puglia — early summer before the crowds", "angle": "Sea already warm, everything open, half the price, no queues, wildflowers still in bloom", "target_keywords": "Puglia giugno vacanze, Salento June holiday, early summer Puglia", "word_count": 850},
-  {"id": 14, "topic": "Family holiday in Salento — beaches and activities with kids", "angle": "Shallow clear water, sandcastles, gelato, kid-friendly towns, distances, what age works best", "target_keywords": "Salento family holiday, Puglia bambini vacanze, family beach Puglia", "word_count": 950},
-  {"id": 15, "topic": "Puglia for couples — a romantic guide to Salento", "angle": "Sunset spots, masseria dinners, quiet beaches, evening walks in Lecce, wine and sea views", "target_keywords": "Puglia coppia romantica, romantic holiday Salento, Puglia honeymoon", "word_count": 900},
-  {"id": 16, "topic": "Bari — the capital of Puglia worth stopping for", "angle": "Old town fish market, San Nicola basilica, fresh focaccia barese, how to combine with Salento stay", "target_keywords": "Bari travel guide, cosa vedere Bari, Bari day trip Puglia", "word_count": 900},
-  {"id": 17, "topic": "Santa Maria di Leuca — the tip of Italy where two seas meet", "angle": "Finibus Terrae, lighthouse, Belle Époque villas, boat trips to sea caves, the symbolic end of the boot", "target_keywords": "Santa Maria di Leuca, tip of Italy, Finibus Terrae Puglia", "word_count": 850},
-  {"id": 18, "topic": "The Grotta della Poesia — prehistoric art on the Adriatic cliffs", "angle": "What makes it unique, 3000+ Bronze Age inscriptions, location, combine with Torre dell'Orso", "target_keywords": "Grotta della Poesia Salento, prehistoric cave Puglia, Roca Vecchia", "word_count": 850},
-  {"id": 19, "topic": "Torre dell'Orso — Le Due Sorelle and the best family beach in Salento", "angle": "The two sea stacks, crystal water, dunes, how early to arrive in summer, parking", "target_keywords": "Torre dell'Orso spiaggia, Le Due Sorelle Salento, Adriatic beach Puglia", "word_count": 850},
-  {"id": 20, "topic": "Renting a car in Puglia — everything you need to know", "angle": "Which airport, ZTL zones in Lecce, parking in Torre Chianca, road conditions, fuel prices", "target_keywords": "noleggio auto Puglia, rent car Puglia, driving Salento tips, ZTL Lecce", "word_count": 900},
-  {"id": 21, "topic": "Getting to Torre Chianca from Brindisi and Bari airports", "angle": "Transfer options, taxi cost, car hire, train to Lecce then taxi, exact driving time and route", "target_keywords": "Brindisi airport transfer Lecce, come arrivare Torre Chianca, Bari airport Salento", "word_count": 850},
-  {"id": 22, "topic": "Ostuni — the white city of Puglia", "angle": "Why it's white, hilltop old town, views over the olive groves, masseria country, how far from Salento", "target_keywords": "Ostuni white city Puglia, cosa vedere Ostuni, Città Bianca Puglia", "word_count": 900},
-  {"id": 23, "topic": "Locorotondo, Alberobello and the Valle d'Itria road trip", "angle": "The most scenic drive in Puglia — trulli, vineyards, Primitivo wine, charming hilltop towns", "target_keywords": "Valle d'Itria road trip, Locorotondo guide, Puglia trulli wine route", "word_count": 950},
-  {"id": 24, "topic": "Puglia wine — Primitivo, Negroamaro and where to taste them", "angle": "Why Puglia wine is underrated, best DOC areas, wine tastings near Lecce, pairing with local food", "target_keywords": "Puglia wine guide, Primitivo Manduria, Negroamaro Salento, vino Puglia enoteca", "word_count": 900},
-  {"id": 25, "topic": "Olive oil in Puglia — why it's the best in Italy", "angle": "Ancient olive trees, Coratina variety, frantoio visits near Lecce, how to buy and bring home", "target_keywords": "olio extravergine Puglia, olive oil Salento, Puglia olive groves, frantoio Lecce", "word_count": 850},
-  {"id": 26, "topic": "The best masserie restaurants near Lecce", "angle": "What a masseria is, atmosphere, typical menu, price range, reservations, 3 specific recommendations near Torre Chianca", "target_keywords": "masseria ristorante Lecce, masseria Salento cena, Puglia farm restaurant", "word_count": 900},
-  {"id": 27, "topic": "Taranto — the city of two seas and ancient Greek ruins", "angle": "Magna Graecia history, National Archaeological Museum, swing bridge, seafood market, 45 min from Torre Chianca", "target_keywords": "Taranto travel guide, cosa vedere Taranto, Magna Graecia Puglia", "word_count": 900},
-  {"id": 28, "topic": "Monopoli — the authentic harbour town of Puglia", "angle": "Less touristy than Polignano, working port, castle by the sea, Porto Bianco beach, great seafood", "target_keywords": "Monopoli Puglia guide, Monopoli beaches, Adriatic coast day trip", "word_count": 850},
-  {"id": 29, "topic": "Snorkelling and diving in Salento — the best spots", "angle": "Underwater caves, Adriatic vs Ionian clarity, best months, equipment hire near Torre Chianca", "target_keywords": "snorkelling Salento, diving Puglia, underwater Ionian Adriatic", "word_count": 850},
-  {"id": 30, "topic": "Puglia festivals and events — what's on in summer", "angle": "Notte della Taranta, Sagra del Pesce, Lecce baroque music festival, local sagre by month", "target_keywords": "Puglia festivals summer, Notte della Taranta, sagra Salento eventi estate", "word_count": 900},
-  {"id": 31, "topic": "The Notte della Taranta — Puglia's greatest folk festival", "angle": "What it is, Pizzica music origins, Melpignano finale, how to attend, when it happens", "target_keywords": "Notte della Taranta guida, Pizzica Salento, festival Puglia agosto", "word_count": 900},
-  {"id": 32, "topic": "Baroque architecture in Lecce — a walking tour", "angle": "Piazza del Duomo, Santa Croce, the stone that glows gold at sunset, best hour to visit, free vs paid", "target_keywords": "Lecce barocco architettura, Lecce walking tour, pietra leccese, Santa Croce Lecce", "word_count": 950},
-  {"id": 33, "topic": "Direct booking vs Airbnb in Salento — what guests need to know", "angle": "Platform fees explained, what you get booking direct, price comparison, flexibility, personal service", "target_keywords": "prenotazione diretta Salento, Airbnb vs direct booking Puglia, affitto diretto Salento", "word_count": 900},
-  {"id": 34, "topic": "How to spend one week in Salento — the perfect itinerary", "angle": "Day by day from Torre Chianca — beaches, towns, food, drives, evenings — balanced for first-time visitors", "target_keywords": "itinerario Salento una settimana, Puglia 7 days itinerary, cosa fare Salento", "word_count": 1000},
-  {"id": 35, "topic": "10 days in Puglia — the complete road trip itinerary", "angle": "Bari → Alberobello → Matera → Taranto → Salento → Lecce — with distances and overnight suggestions", "target_keywords": "Puglia road trip 10 giorni, itinerario Puglia completo, viaggio Puglia auto", "word_count": 1050},
-  {"id": 36, "topic": "The best sunsets in Salento — where to watch them", "angle": "West-facing Ionian coast spots, rooftop bars in Lecce, Torre San Giovanni, best months", "target_keywords": "tramonto Salento, sunset Puglia Ionian coast, Salento evening views", "word_count": 850},
-  {"id": 37, "topic": "Swimming in Salento — Adriatic vs Ionian coast compared", "angle": "Water temperature, waves, clarity, seabed, best for snorkelling vs families, distance from Torre Chianca", "target_keywords": "Adriatico Ionico differenze, nuotare Salento, mare Puglia quale spiaggia", "word_count": 900},
-  {"id": 38, "topic": "Cycling in Puglia — routes, rental and tips", "angle": "Flat Salento peninsula ideal for cycling, Via Appia Traiana route, bike rental in Lecce, morning rides to the sea", "target_keywords": "ciclismo Puglia, bike tour Salento, cycling Lecce, affitto biciclette Puglia", "word_count": 850},
-  {"id": 39, "topic": "What to pack for a Puglia holiday", "angle": "Weather reality by month, UV in July, reef shoes for rocky beaches, light layers for evenings, mosquito tips", "target_keywords": "cosa portare Puglia vacanza, Salento packing list, valigia Puglia estate", "word_count": 850},
-  {"id": 40, "topic": "Puglia in spring — why April and May are underrated", "angle": "Wildflowers, no crowds, sea warming up, olive blossoms, perfect for sightseeing without heat", "target_keywords": "Puglia primavera vacanze, Salento aprile maggio, Puglia low season spring", "word_count": 850},
-  {"id": 41, "topic": "The Murgia plateau and Castel del Monte — inland Puglia", "angle": "UNESCO octagonal castle, wild moorland, birds of prey, complete contrast to the coast, 90 min drive", "target_keywords": "Castel del Monte guida, Murgia Puglia, inland Puglia road trip", "word_count": 900},
-  {"id": 42, "topic": "Puglia for foodies — markets, street food and cooking classes", "angle": "Mercato di Lecce, street food in Bari, orecchiette making classes, burrata at source in Andria", "target_keywords": "food tour Puglia, street food Lecce Bari, cucina pugliese cooking class", "word_count": 950},
-  {"id": 43, "topic": "The salt flats of Margherita di Savoia — flamingos in Puglia", "angle": "Largest salt pans in Europe, pink flamingos, bizarre surreal landscape, easy drive from inland Puglia", "target_keywords": "saline Margherita di Savoia, fenicotteri Puglia, flamingos Italy", "word_count": 850},
-  {"id": 44, "topic": "Boat trips and excursions from Salento — sea caves and coast", "angle": "Day trips from Santa Maria di Leuca, Grotta Zinzulusa, boat hire in Otranto and Gallipoli, what to book ahead", "target_keywords": "gite in barca Salento, escursioni mare Puglia, grotte marine Salento", "word_count": 900},
-  {"id": 45, "topic": "The best gelato in Lecce and Salento", "angle": "Pasticciotto ice cream, caffè leccese with granita, historic bars, the ritual of afternoon gelato in Puglia", "target_keywords": "gelato Lecce, pasticciotto gelato Salento, gelateria Puglia migliore", "word_count": 800},
-  {"id": 46, "topic": "Puglia's olive trees — the ancient giants of Salento", "angle": "Trees over 2000 years old, the Xylella crisis, where to see the oldest specimens, symbolism in Puglia culture", "target_keywords": "ulivi millenari Puglia, ancient olive trees Salento, Xylella Puglia", "word_count": 900},
-  {"id": 47, "topic": "A weekend in Lecce — 48 hours in the baroque capital", "angle": "Friday evening arrival, Saturday sightseeing + lunch, Sunday market + drive back — perfect short break", "target_keywords": "weekend Lecce itinerario, 48 ore Lecce, short break Puglia Lecce", "word_count": 950},
-  {"id": 48, "topic": "Torre Chianca and the villages of the Lecce coast", "angle": "Torre Chianca, San Cataldo, San Foca, Torre dell'Orso — the quiet coast villages 25 minutes from Lecce", "target_keywords": "Torre Chianca Lecce, San Cataldo spiaggia, costa Lecce villaggi", "word_count": 900},
-  {"id": 49, "topic": "How to avoid the crowds in Puglia in peak season", "angle": "Timing beaches, lesser-known spots, early morning vs evening, inland alternatives when coast is packed", "target_keywords": "Puglia evitare folla agosto, quiet beaches Salento, Puglia without crowds", "word_count": 900},
-  {"id": 50, "topic": "Puglia on a budget — how to holiday well without overspending", "angle": "Free beaches, market food, cooking in your apartment, free sights in Lecce, shoulder season savings", "target_keywords": "Puglia low cost vacanze, budget holiday Salento, Puglia economico estate", "word_count": 900},
-  {"id": 51, "topic": "The Adriatic coast of Puglia — from Brindisi to Otranto", "angle": "The lesser-visited stretch, Torre dell'Orso, Roca Vecchia, San Foca, cliff walks, what's different from the Ionian side", "target_keywords": "costa adriatica Puglia, Adriatic Salento coastline, Brindisi Otranto coast", "word_count": 900},
-  {"id": 52, "topic": "Pizzica — the ancient music and dance of Salento", "angle": "Origins in tarantism, rhythm, how to find a live performance, the Notte della Taranta connection", "target_keywords": "Pizzica Salento musica, Tarantismo Puglia, musica tradizionale Salento", "word_count": 850},
-  {"id": 53, "topic": "What Germans love about Puglia — and why so many return", "angle": "Why Puglia is the number 1 Italian destination for German tourists, what they come for, the community feeling", "target_keywords": "Puglia deutsche Touristen, Apulien Urlaub Deutsche, warum Puglia beliebt", "word_count": 900},
-  {"id": 54, "topic": "Best restaurants in the Lecce area for fresh fish", "angle": "Harbour restaurants in San Cataldo and Torre Chianca, how to order fresh catch, price expectations", "target_keywords": "ristorante pesce Lecce, migliori ristoranti Salento mare, fresh fish restaurant Puglia", "word_count": 900},
-  {"id": 55, "topic": "The history of Salento — Greeks, Romans, Normans and Baroque", "angle": "Why Lecce's stone glows gold, why there are so many Greek place names, the layers of civilization guests walk through", "target_keywords": "storia Salento Puglia, Magna Graecia Salento, history Lecce Puglia", "word_count": 950},
-  {"id": 56, "topic": "Massafra and the cave churches of inland Puglia", "angle": "The ravine city, Byzantine frescoes, complete contrast to the beach, 40 min from Torre Chianca", "target_keywords": "Massafra Puglia guida, chiese rupestri Puglia, cave churches Salento", "word_count": 850},
-  {"id": 57, "topic": "Swimming with sea turtles in Puglia — where and when", "angle": "Caretta caretta nesting beaches, Torre Guaceto marine reserve, responsible watching tips, best months", "target_keywords": "tartarughe marine Puglia, sea turtles Salento, Torre Guaceto snorkelling", "word_count": 850},
-  {"id": 58, "topic": "The best Airbnb alternatives in Salento — why direct rentals win", "angle": "What you lose booking through platforms, what a direct booking with an owner actually feels like, real examples", "target_keywords": "affitto diretto Salento, alternative Airbnb Puglia, prenotazione diretta casa vacanze", "word_count": 900},
-  {"id": 59, "topic": "Puglia in October — the underrated autumn holiday", "angle": "Harvest season, wine and olive oil pressing, warm sea still swimmable, zero crowds, autumn light", "target_keywords": "Puglia ottobre vacanze, Salento autunno, autumn holiday Puglia October", "word_count": 850},
-  {"id": 60, "topic": "Lecce street food — what to eat walking around the old town", "angle": "Rustico leccese, pittule, puccia, cold coffee tradition, where to find each, price guide", "target_keywords": "street food Lecce, rustico leccese ricetta, puccia Lecce, cibo di strada Puglia", "word_count": 850}
+  {
+    "id": 101,
+    "topic": "Where to stay near Lecce: city centre or by the sea",
+    "angle": "Help the reader choose between sleeping in Lecce and sleeping on the coast 25 minutes away: evenings, parking, beach time, who each suits",
+    "format": "comparison",
+    "target_keywords": {
+      "en": "where to stay near Lecce, Lecce accommodation by the sea",
+      "it": "dove dormire vicino Lecce, alloggio Lecce mare",
+      "de": "Unterkunft Lecce am Meer, wo übernachten bei Lecce",
+      "fr": "où loger près de Lecce, hébergement Lecce mer"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 102,
+    "topic": "Family apartments in Salento: what to look for before you book",
+    "angle": "Checklist for parents: distance to the beach, bedrooms, washing machine, kitchen, outdoor space, air conditioning, questions to ask the host",
+    "format": "standard",
+    "target_keywords": {
+      "en": "family apartment Salento, family accommodation Puglia",
+      "it": "appartamento per famiglie Salento, casa vacanze bambini Puglia",
+      "de": "Ferienwohnung Salento Familie, Apulien Urlaub mit Kindern Unterkunft",
+      "fr": "appartement famille Salento, location vacances Pouilles enfants"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 103,
+    "topic": "Adriatic or Ionian side: where to base your Salento holiday",
+    "angle": "Compare staying on each coast: beaches, wind, driving times, evenings, airports",
+    "format": "comparison",
+    "target_keywords": {
+      "en": "where to stay in Salento, Adriatic or Ionian coast Salento",
+      "it": "dove alloggiare in Salento, Adriatico o Ionio",
+      "de": "wo übernachten im Salento, Adria oder Ionisches Meer",
+      "fr": "où loger dans le Salento, côte adriatique ou ionienne"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 104,
+    "topic": "Torre Chianca: is it a good place to stay?",
+    "angle": "Honest guide to the village as a base: quiet, walkable to the beach, car useful, livelier in summer than in winter, who will like it and who will not",
+    "format": "qa",
+    "target_keywords": {
+      "en": "Torre Chianca where to stay, Torre Chianca holiday apartment",
+      "it": "Torre Chianca case vacanza, Torre Chianca dove dormire",
+      "de": "Torre Chianca Ferienwohnung, Torre Chianca Unterkunft",
+      "fr": "Torre Chianca location vacances, Torre Chianca où loger"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 105,
+    "topic": "Holiday apartment or hotel in Salento: which suits your trip",
+    "angle": "Kitchen, space, breakfast, daily cleaning, privacy, minimum stays, who should pick which",
+    "format": "comparison",
+    "target_keywords": {
+      "en": "apartment or hotel Salento, self catering Puglia",
+      "it": "appartamento o hotel Salento, casa vacanze Puglia",
+      "de": "Ferienwohnung oder Hotel Salento, Selbstversorger Apulien",
+      "fr": "appartement ou hôtel Salento, location Pouilles"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 106,
+    "topic": "What a week in Salento costs for four people",
+    "angle": "Explain the budget line by line: accommodation, cleaning fee, car, fuel, food, beach. Calculate only the accommodation in euros, from the property facts, and explain how to estimate the rest",
+    "format": "standard",
+    "target_keywords": {
+      "en": "Salento holiday cost, week in Puglia budget family",
+      "it": "quanto costa una settimana in Salento, vacanza Salento prezzi",
+      "de": "Salento Urlaub Kosten, eine Woche Apulien Kosten",
+      "fr": "combien coûte une semaine dans les Pouilles, budget Salento"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 107,
+    "topic": "How far ahead to book a Salento holiday",
+    "angle": "Booking windows for July and August, June and September, and the quieter months; flights, car and apartment in which order",
+    "format": "seasonal_guide",
+    "target_keywords": {
+      "en": "when to book Puglia holiday, book Salento summer",
+      "it": "quando prenotare vacanze Salento, prenotare Puglia estate",
+      "de": "wann Apulien Urlaub buchen, Salento Sommer buchen",
+      "fr": "quand réserver vacances Pouilles, réserver Salento été"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 108,
+    "topic": "Which month to choose for your Salento holiday",
+    "angle": "Month by month from April to October: heat, sea, crowds, which travellers each month suits",
+    "format": "seasonal_guide",
+    "target_keywords": {
+      "en": "best time to visit Salento, when to go to Puglia",
+      "it": "quando andare in Salento, periodo migliore Salento",
+      "de": "beste Reisezeit Salento, wann nach Apulien",
+      "fr": "quand partir dans les Pouilles, meilleure période Salento"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 109,
+    "topic": "A villa for eight in Salento: planning a group holiday",
+    "angle": "Two families or friends together: sharing costs, two kitchens, two entrances, cars, deciding on a base",
+    "format": "standard",
+    "target_keywords": {
+      "en": "villa for 8 Salento, large holiday home Puglia near the beach",
+      "it": "villa per 8 persone Salento, casa vacanze gruppi Puglia",
+      "de": "Ferienhaus 8 Personen Salento, Villa Apulien am Meer",
+      "fr": "villa 8 personnes Pouilles, maison de vacances Salento groupe"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 110,
+    "topic": "Two families, one holiday home: how to make it work in Salento",
+    "angle": "Splitting rooms and bills, meals, bedtimes, independent apartments in one house, day plans for different ages",
+    "format": "listicle",
+    "target_keywords": {
+      "en": "holiday home two families Puglia, multi family holiday Italy",
+      "it": "casa vacanze due famiglie Salento, vacanza due famiglie Puglia",
+      "de": "Ferienhaus zwei Familien Apulien, Urlaub mit zwei Familien Italien",
+      "fr": "location vacances deux familles Pouilles, maison deux familles Italie"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 111,
+    "topic": "Staying near the beach in Salento without a resort",
+    "angle": "What life in an apartment near the sea is like: walking to the beach, shade, showers, cooking, compared with a resort",
+    "format": "comparison",
+    "target_keywords": {
+      "en": "apartment near beach Salento, Puglia beach accommodation",
+      "it": "appartamento vicino mare Salento, casa vacanze a piedi dal mare",
+      "de": "Ferienwohnung strandnah Salento, Apulien Unterkunft am Strand",
+      "fr": "appartement proche plage Salento, logement bord de mer Pouilles"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 112,
+    "topic": "Do you need a car if you stay near Lecce?",
+    "angle": "When a car is needed and when it is not, what to check about buses, parking, driving into Lecce. Tell readers to check current timetables",
+    "format": "qa",
+    "target_keywords": {
+      "en": "Salento without a car, do you need a car in Puglia",
+      "it": "Salento senza auto, serve la macchina in Salento",
+      "de": "Salento ohne Auto, braucht man in Apulien ein Auto",
+      "fr": "Salento sans voiture, faut-il une voiture dans les Pouilles"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 113,
+    "topic": "Brindisi or Bari airport for a Salento holiday",
+    "angle": "Drive times to Torre Chianca, late arrivals, car hire, how to weigh a cheaper flight against a longer drive",
+    "format": "comparison",
+    "target_keywords": {
+      "en": "Brindisi or Bari airport Salento, nearest airport to Lecce",
+      "it": "aeroporto Brindisi o Bari per Salento, aeroporto più vicino Lecce",
+      "de": "Flughafen Brindisi oder Bari Salento, nächster Flughafen Lecce",
+      "fr": "aéroport Brindisi ou Bari Salento, aéroport le plus proche de Lecce"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 114,
+    "topic": "Ground floor with garden or first floor with terrace",
+    "angle": "Compare the two apartments fairly using only the property facts: who suits a garden, who suits a terrace",
+    "format": "comparison",
+    "target_keywords": {
+      "en": "holiday apartment with garden Salento, apartment with terrace Puglia",
+      "it": "appartamento con giardino Salento, casa vacanze con terrazza",
+      "de": "Ferienwohnung mit Garten Salento, Ferienwohnung mit Terrasse Apulien",
+      "fr": "appartement avec jardin Salento, location avec terrasse Pouilles"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 115,
+    "topic": "Questions to ask before you book a holiday home in Puglia",
+    "angle": "Cleaning fees, minimum stay, cancellation, parking, air conditioning, linen, city tax, registration of guests at check-in",
+    "format": "qa",
+    "target_keywords": {
+      "en": "questions before booking holiday rental Italy, booking holiday home Puglia",
+      "it": "cosa chiedere prima di prenotare casa vacanze, casa vacanze Puglia consigli",
+      "de": "Ferienhaus Italien buchen worauf achten, Ferienwohnung Apulien Fragen",
+      "fr": "questions avant de louer maison vacances Italie, louer dans les Pouilles"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 116,
+    "topic": "Booking a holiday home in Italy directly with the owner: how to stay safe",
+    "angle": "How to check a listing is real: address, contact, secure card payment, written terms, warning signs such as pressure to pay by bank transfer",
+    "format": "listicle",
+    "target_keywords": {
+      "en": "book direct holiday rental Italy safely, avoid rental scams",
+      "it": "prenotare casa vacanze direttamente, evitare truffe case vacanza",
+      "de": "Ferienwohnung direkt beim Eigentümer buchen, Betrug Ferienwohnung vermeiden",
+      "fr": "réserver en direct location Italie, éviter arnaque location vacances"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 117,
+    "topic": "Four nights near Lecce: a short break by the sea",
+    "angle": "A realistic plan for a four-night stay with one city day, one coast day and time on the beach",
+    "format": "standard",
+    "target_keywords": {
+      "en": "short break Lecce, 4 days in Salento",
+      "it": "4 giorni in Salento, weekend lungo Lecce mare",
+      "de": "Kurzurlaub Lecce, 4 Tage Salento",
+      "fr": "court séjour Lecce, 4 jours dans le Salento"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 118,
+    "topic": "Ten days in Salento from one base",
+    "angle": "Why not to change accommodation, day trips grouped by direction with drive times, rest days",
+    "format": "standard",
+    "target_keywords": {
+      "en": "10 days Salento itinerary one base, Salento base for day trips",
+      "it": "10 giorni in Salento itinerario, base per visitare il Salento",
+      "de": "10 Tage Salento Reiseplan, Standort Salento Rundreise",
+      "fr": "10 jours dans le Salento, itinéraire Salento point de chute"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 119,
+    "topic": "Two weeks in Puglia: one base or two",
+    "angle": "How to split two weeks between Salento and the Valle d'Itria, and when a single base is better",
+    "format": "comparison",
+    "target_keywords": {
+      "en": "two weeks in Puglia where to stay, Puglia itinerary base",
+      "it": "due settimane in Puglia dove alloggiare, itinerario Puglia",
+      "de": "zwei Wochen Apulien wo übernachten, Apulien Rundreise Unterkunft",
+      "fr": "deux semaines dans les Pouilles où loger, itinéraire Pouilles"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 120,
+    "topic": "Salento with a baby or toddler: choosing accommodation",
+    "angle": "Naps, shade, washing machine, kitchen, stairs, distance to the beach, what to ask the host about cots and high chairs without claiming they are available",
+    "format": "qa",
+    "target_keywords": {
+      "en": "Salento with a baby, toddler friendly accommodation Puglia",
+      "it": "Salento con neonato, vacanza Puglia bambini piccoli",
+      "de": "Salento mit Baby, Apulien mit Kleinkind Unterkunft",
+      "fr": "Salento avec bébé, Pouilles avec jeune enfant logement"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 121,
+    "topic": "Salento with teenagers: where to stay and what to plan",
+    "angle": "Space, wifi, beach, evenings in Lecce, activities, avoiding long drives every day",
+    "format": "listicle",
+    "target_keywords": {
+      "en": "Puglia with teenagers, family holiday teens Italy",
+      "it": "Salento con adolescenti, vacanze Puglia ragazzi",
+      "de": "Apulien mit Teenagern, Familienurlaub Jugendliche Italien",
+      "fr": "Pouilles avec adolescents, vacances ados Italie"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 122,
+    "topic": "Where couples should stay in Salento",
+    "angle": "Quiet coast, Lecce old town, countryside masseria: how each feels, terrace evenings, what a couple gains with an apartment",
+    "format": "comparison",
+    "target_keywords": {
+      "en": "where to stay in Salento for couples, romantic stay near Lecce",
+      "it": "dove dormire in Salento in coppia, soggiorno romantico Lecce",
+      "de": "Salento Unterkunft für Paare, romantischer Urlaub Lecce",
+      "fr": "où loger dans le Salento en couple, séjour romantique Lecce"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 123,
+    "topic": "Travelling with grandparents: a three-generation holiday in Salento",
+    "angle": "Bedrooms, stairs, heat, short drives, meals at home, independent apartments in one house",
+    "format": "standard",
+    "target_keywords": {
+      "en": "multigenerational holiday Puglia, family villa with grandparents Italy",
+      "it": "vacanza con i nonni Salento, casa vacanze tre generazioni",
+      "de": "Mehrgenerationenurlaub Apulien, Urlaub mit Großeltern Italien",
+      "fr": "vacances avec grands-parents Pouilles, séjour multigénérationnel Italie"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 124,
+    "topic": "Masseria or seaside apartment in Puglia",
+    "angle": "Countryside estate or home near the beach: atmosphere, cost structure, driving, meals, who suits which",
+    "format": "comparison",
+    "target_keywords": {
+      "en": "masseria or apartment Puglia, where to stay in Puglia",
+      "it": "masseria o appartamento Puglia, dove soggiornare in Puglia",
+      "de": "Masseria oder Ferienwohnung Apulien, Unterkunft Apulien",
+      "fr": "masseria ou appartement Pouilles, où séjourner dans les Pouilles"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 125,
+    "topic": "Gallipoli, Otranto or the Lecce coast: where to stay",
+    "angle": "Compare the three as a base: evenings, beaches, driving times, summer crowds",
+    "format": "comparison",
+    "target_keywords": {
+      "en": "stay in Gallipoli or Otranto, best town to stay in Salento",
+      "it": "meglio Gallipoli o Otranto, dove soggiornare Salento",
+      "de": "Gallipoli oder Otranto Urlaub, bester Ort Salento",
+      "fr": "Gallipoli ou Otrante où loger, meilleure ville Salento"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 126,
+    "topic": "Salento or the Valle d'Itria: which part of Puglia to choose",
+    "angle": "Beaches and baroque against trulli and hill towns, how to see both",
+    "format": "comparison",
+    "target_keywords": {
+      "en": "Salento or Valle d'Itria, which part of Puglia to stay in",
+      "it": "Salento o Valle d'Itria, quale zona della Puglia",
+      "de": "Salento oder Valle d'Itria, welche Region Apulien",
+      "fr": "Salento ou vallée d'Itria, quelle région des Pouilles"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 127,
+    "topic": "Working remotely from Salento: what to check first",
+    "angle": "Wifi, desk space, quiet, air conditioning, off-season months, calls and time zones; do not state internet speeds",
+    "format": "qa",
+    "target_keywords": {
+      "en": "remote work Puglia, workation Salento apartment",
+      "it": "smart working Salento, lavorare da remoto Puglia",
+      "de": "Workation Apulien, Homeoffice Salento Ferienwohnung",
+      "fr": "télétravail Pouilles, workation Salento"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 128,
+    "topic": "A longer stay in Salento outside summer",
+    "angle": "Autumn to spring by the sea: what is open, weather, heating questions to ask, day trips, slower rhythm",
+    "format": "seasonal_guide",
+    "target_keywords": {
+      "en": "long stay Puglia winter, monthly rental Salento",
+      "it": "soggiorno lungo Salento inverno, casa vacanze Salento bassa stagione",
+      "de": "Langzeiturlaub Apulien, Überwintern Salento",
+      "fr": "long séjour Pouilles hiver, location longue durée Salento"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 129,
+    "topic": "Easter near Lecce: planning a spring stay by the sea",
+    "angle": "Weather, Holy Week traditions in general terms, what is open, day trips; tell readers to check the dates for the year",
+    "format": "qa",
+    "target_keywords": {
+      "en": "Easter in Puglia, Easter Lecce accommodation",
+      "it": "Pasqua in Salento, Pasqua Lecce dove dormire",
+      "de": "Ostern in Apulien, Osterurlaub Salento",
+      "fr": "Pâques dans les Pouilles, Pâques Lecce logement"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 130,
+    "topic": "May half-term and early summer in Salento for families",
+    "angle": "Weather, sea temperature in general terms, quiet beaches, playground of day trips, what to pack",
+    "format": "standard",
+    "target_keywords": {
+      "en": "May half term Puglia, Salento in May with kids",
+      "it": "Salento a maggio con bambini, ponte 2 giugno Salento",
+      "de": "Pfingstferien Apulien, Salento im Mai mit Kindern",
+      "fr": "Pouilles en mai avec enfants, vacances de mai Salento"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 131,
+    "topic": "July in Salento: how to plan a stay by the beach",
+    "angle": "Heat, mornings and evenings, parking at beaches, booking terms in high season",
+    "format": "standard",
+    "target_keywords": {
+      "en": "Salento in July, Puglia July holiday apartment",
+      "it": "Salento a luglio, vacanze luglio Puglia mare",
+      "de": "Salento im Juli, Apulien Juli Ferienwohnung",
+      "fr": "Salento en juillet, Pouilles juillet location"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 132,
+    "topic": "Autumn half-term in Salento: is it warm enough?",
+    "angle": "Late October with children: realistic weather, swimming maybe, towns, food, quiet roads",
+    "format": "qa",
+    "target_keywords": {
+      "en": "October half term Puglia, Salento October family",
+      "it": "Salento a ottobre con bambini, ponte ognissanti Puglia",
+      "de": "Herbstferien Apulien, Salento Oktober Familie",
+      "fr": "vacances de la Toussaint Pouilles, Salento octobre famille"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 133,
+    "topic": "Cooking at home on holiday in Salento",
+    "angle": "Markets, fish, vegetables, simple local dishes, what an apartment kitchen saves a family",
+    "format": "listicle",
+    "target_keywords": {
+      "en": "self catering Salento, holiday apartment with kitchen Puglia",
+      "it": "casa vacanze con cucina Salento, fare la spesa in Salento",
+      "de": "Selbstversorgung Salento, Ferienwohnung mit Küche Apulien",
+      "fr": "location avec cuisine Salento, faire ses courses dans les Pouilles"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 134,
+    "topic": "Italian holiday rental rules guests should know",
+    "angle": "ID at check-in, tourist tax, rubbish sorting, quiet hours, cleaning fee; general guidance, no exact amounts, tell readers to confirm with the host",
+    "format": "qa",
+    "target_keywords": {
+      "en": "Italy holiday rental rules guests, tourist tax Puglia",
+      "it": "regole casa vacanze ospiti, tassa di soggiorno Lecce",
+      "de": "Ferienwohnung Italien Regeln Gäste, Kurtaxe Lecce",
+      "fr": "règles location vacances Italie, taxe de séjour Lecce"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 135,
+    "topic": "Cancellation terms for holiday homes in Italy, explained",
+    "angle": "How free cancellation windows work, low and high season, date changes, travel insurance; use this property's terms as the example",
+    "format": "standard",
+    "target_keywords": {
+      "en": "holiday rental cancellation policy Italy, flexible booking Puglia",
+      "it": "cancellazione casa vacanze, prenotazione flessibile Salento",
+      "de": "Ferienwohnung stornieren Italien, flexible Buchung Apulien",
+      "fr": "annulation location vacances Italie, réservation flexible Pouilles"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 136,
+    "topic": "Your first day in Salento: from the airport to the beach",
+    "angle": "Landing, car hire, groceries, check-in from 15:00, first swim, easy first evening",
+    "format": "standard",
+    "target_keywords": {
+      "en": "arriving in Salento, Brindisi airport to Lecce coast",
+      "it": "arrivare in Salento, da aeroporto Brindisi al mare Lecce",
+      "de": "Anreise Salento, Flughafen Brindisi Lecce Küste",
+      "fr": "arriver dans le Salento, aéroport de Brindisi côte de Lecce"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 137,
+    "topic": "Driving to Puglia from Germany, Austria or France",
+    "angle": "Route planning, overnight stops, tolls in general, arriving on a changeover day, benefits of having your own car",
+    "format": "standard",
+    "target_keywords": {
+      "en": "drive to Puglia, Puglia by car from Europe",
+      "it": "in auto in Puglia, viaggio in macchina Salento",
+      "de": "mit dem Auto nach Apulien, Anreise Salento Auto",
+      "fr": "aller dans les Pouilles en voiture, route vers le Salento"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 138,
+    "topic": "Reaching Lecce by train and staying by the sea",
+    "angle": "Rail to Lecce, reaching the coast afterwards, luggage, when to hire a car; tell readers to check timetables",
+    "format": "qa",
+    "target_keywords": {
+      "en": "train to Lecce, Lecce by train beach stay",
+      "it": "treno per Lecce e mare, Lecce in treno dove dormire",
+      "de": "mit dem Zug nach Lecce, Lecce Bahn Strandurlaub",
+      "fr": "train pour Lecce, Lecce en train séjour mer"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 139,
+    "topic": "Day trips from Torre Chianca by driving time",
+    "angle": "Group places under 45 minutes, about an hour, and longer, using only the drive times in the property facts",
+    "format": "listicle",
+    "target_keywords": {
+      "en": "day trips from Lecce coast, Salento day trips by car",
+      "it": "gite da Lecce in auto, cosa vedere vicino Torre Chianca",
+      "de": "Tagesausflüge Lecce, Ausflüge Salento mit dem Auto",
+      "fr": "excursions depuis Lecce, que voir près de Torre Chianca"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 140,
+    "topic": "A quiet seaside holiday in Puglia: where to find it",
+    "angle": "Small villages, months, times of day, what quiet means in practice, honest downsides",
+    "format": "standard",
+    "target_keywords": {
+      "en": "quiet seaside Puglia, peaceful holiday Salento",
+      "it": "vacanza tranquilla mare Puglia, Salento posti tranquilli",
+      "de": "ruhiger Urlaub am Meer Apulien, Salento ruhig",
+      "fr": "vacances tranquilles mer Pouilles, Salento calme"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 141,
+    "topic": "Parking and driving in Salento when you stay in an apartment",
+    "angle": "Parking at the house, blue and white lines, restricted zones in old towns, beach parking in summer",
+    "format": "qa",
+    "target_keywords": {
+      "en": "parking Lecce holiday apartment, driving in Salento",
+      "it": "parcheggio casa vacanze Lecce, guidare in Salento",
+      "de": "Parken Lecce Ferienwohnung, Autofahren Salento",
+      "fr": "parking location Lecce, conduire dans le Salento"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 142,
+    "topic": "Air conditioning, heat and sleep: staying comfortable in a Puglia summer",
+    "angle": "What to check before booking, how stone houses behave, shutters, daily rhythm",
+    "format": "listicle",
+    "target_keywords": {
+      "en": "air conditioned apartment Puglia, Puglia summer heat accommodation",
+      "it": "appartamento con aria condizionata Salento, caldo Puglia estate",
+      "de": "Ferienwohnung Klimaanlage Apulien, Hitze Apulien Sommer",
+      "fr": "appartement climatisé Pouilles, chaleur été Pouilles"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 143,
+    "topic": "A stone house in Salento: what pietra leccese means for your stay",
+    "angle": "The local limestone, how it is used in Lecce and in homes, light and texture, staying in one",
+    "format": "standard",
+    "target_keywords": {
+      "en": "stone house Salento, pietra leccese holiday home",
+      "it": "casa in pietra leccese, casa vacanze pietra Salento",
+      "de": "Steinhaus Salento, Pietra Leccese Ferienhaus",
+      "fr": "maison en pierre Salento, pietra leccese location"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 144,
+    "topic": "A sports or activity week in Salento from one base",
+    "angle": "Running, cycling, swimming, sailing in general, storing gear, washing machine, best months",
+    "format": "listicle",
+    "target_keywords": {
+      "en": "active holiday Salento, cycling base Puglia apartment",
+      "it": "vacanza attiva Salento, base ciclismo Salento",
+      "de": "Aktivurlaub Salento, Radurlaub Apulien Unterkunft",
+      "fr": "vacances actives Salento, séjour vélo Pouilles"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 145,
+    "topic": "Guests coming for a wedding near Lecce: where to stay",
+    "angle": "Groups, minimum stay, transfers, getting ready, turning the wedding into a holiday",
+    "format": "qa",
+    "target_keywords": {
+      "en": "wedding guest accommodation Lecce, stay near Lecce wedding",
+      "it": "dove dormire matrimonio Lecce, alloggio invitati Salento",
+      "de": "Unterkunft Hochzeit Lecce, Hochzeitsgäste Apulien",
+      "fr": "hébergement mariage Lecce, invités mariage Pouilles"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 146,
+    "topic": "A birthday or reunion in Salento: booking a house for the group",
+    "angle": "Up to eight guests, meals together, arrivals, respecting neighbours and house rules",
+    "format": "standard",
+    "target_keywords": {
+      "en": "group house Salento, birthday holiday Puglia villa",
+      "it": "casa per gruppi Salento, compleanno in villa Puglia",
+      "de": "Gruppenhaus Salento, Geburtstag Ferienhaus Apulien",
+      "fr": "maison pour groupe Salento, anniversaire villa Pouilles"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 147,
+    "topic": "Packing for a self-catering stay in Salento",
+    "angle": "What is usually in a holiday apartment, what to confirm with the host, what to bring for the beach and for children",
+    "format": "listicle",
+    "target_keywords": {
+      "en": "what to pack self catering Italy, packing list Puglia apartment",
+      "it": "cosa portare in casa vacanze, valigia Salento appartamento",
+      "de": "Packliste Ferienwohnung Italien, was mitnehmen Apulien",
+      "fr": "que prendre location vacances Italie, valise Pouilles"
+    },
+    "word_count": 900
+  },
+  {
+    "id": 148,
+    "topic": "Coming back to Salento: how to plan a different second trip",
+    "angle": "New directions from the same coast, different season, slower days, places first-time visitors miss",
+    "format": "listicle",
+    "target_keywords": {
+      "en": "second trip to Puglia, Salento beyond the highlights",
+      "it": "tornare in Salento, Salento insolito",
+      "de": "zweiter Urlaub Apulien, Salento Geheimtipps",
+      "fr": "retourner dans les Pouilles, Salento hors des sentiers battus"
+    },
+    "word_count": 900
+  }
 ]
