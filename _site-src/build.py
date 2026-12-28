@@ -49,7 +49,7 @@ FAQ = {
     "en": [
         ("Where is Mare Mediterraneo?", "In Torre Chianca, a seaside village in the municipality of Lecce, on the Adriatic coast of Salento in Puglia, southern Italy."),
         ("How far is the beach?", "Torre Chianca beach is 400 metres away, about a 5-minute walk."),
-        ("How far are Lecce and the airports?", "By car, Lecce is about 25 minutes away, Brindisi airport about 40 minutes and Bari airport about 2 hours."),
+        ("How far are Lecce and the airports?", "By car, Lecce is about 25 minutes away, Brindisi airport about 45 minutes and Bari airport about 2 hours 15 minutes."),
         ("How many people can stay?", "Suite Pietra and Suite Cielo each sleep up to 4 guests in 2 bedrooms. Villa Completa is both apartments together and sleeps up to 8 guests in 4 bedrooms."),
         ("How much does it cost?", "Suite Pietra starts at €{pietra} a night, Suite Cielo at €{cielo} and Villa Completa at €{villa}. A one-time cleaning fee of €{c_pietra} per apartment, or €{c_villa} for the villa, is added. The booking form shows the current price for your dates."),
         ("What is the minimum stay?", "4 nights, for each apartment and for the whole villa."),
@@ -61,7 +61,7 @@ FAQ = {
     "it": [
         ("Dove si trova Mare Mediterraneo?", "A Torre Chianca, località di mare nel comune di Lecce, sulla costa adriatica del Salento, in Puglia."),
         ("Quanto dista la spiaggia?", "La spiaggia di Torre Chianca è a 400 metri, circa 5 minuti a piedi."),
-        ("Quanto distano Lecce e gli aeroporti?", "In auto Lecce è a circa 25 minuti, l’aeroporto di Brindisi a circa 40 minuti e quello di Bari a circa 2 ore."),
+        ("Quanto distano Lecce e gli aeroporti?", "In auto Lecce è a circa 25 minuti, l’aeroporto di Brindisi a circa 45 minuti e quello di Bari a circa 2 ore e 15 minuti."),
         ("Quante persone possono soggiornare?", "Suite Pietra e Suite Cielo ospitano fino a 4 persone ciascuna in 2 camere. Villa Completa unisce i due appartamenti e ospita fino a 8 persone in 4 camere."),
         ("Quanto costa?", "Suite Pietra parte da €{pietra} a notte, Suite Cielo da €{cielo} e Villa Completa da €{villa}. Si aggiungono le pulizie una tantum: €{c_pietra} per appartamento o €{c_villa} per la villa. Il modulo di prenotazione mostra il prezzo attuale per le tue date."),
         ("Qual è il soggiorno minimo?", "4 notti, sia per i singoli appartamenti sia per l’intera villa."),
@@ -73,7 +73,7 @@ FAQ = {
     "de": [
         ("Wo liegt Mare Mediterraneo?", "In Torre Chianca, einem Küstenort in der Gemeinde Lecce, an der Adriaküste des Salento in Apulien, Süditalien."),
         ("Wie weit ist es zum Strand?", "Der Strand von Torre Chianca ist 400 Meter entfernt, etwa 5 Minuten zu Fuß."),
-        ("Wie weit sind Lecce und die Flughäfen entfernt?", "Mit dem Auto sind es nach Lecce etwa 25 Minuten, zum Flughafen Brindisi etwa 40 Minuten und zum Flughafen Bari etwa 2 Stunden."),
+        ("Wie weit sind Lecce und die Flughäfen entfernt?", "Mit dem Auto sind es nach Lecce etwa 25 Minuten, zum Flughafen Brindisi etwa 45 Minuten und zum Flughafen Bari etwa 2 Stunden und 15 Minuten."),
         ("Wie viele Personen können übernachten?", "Suite Pietra und Suite Cielo bieten jeweils Platz für bis zu 4 Gäste in 2 Schlafzimmern. Villa Completa umfasst beide Apartments für bis zu 8 Gäste in 4 Schlafzimmern."),
         ("Was kostet der Aufenthalt?", "Suite Pietra gibt es ab €{pietra} pro Nacht, Suite Cielo ab €{cielo} und Villa Completa ab €{villa}. Hinzu kommt eine einmalige Reinigungsgebühr von €{c_pietra} pro Apartment oder €{c_villa} für die Villa. Das Buchungsformular zeigt den aktuellen Preis für Ihre Daten."),
         ("Wie lange ist der Mindestaufenthalt?", "4 Nächte, für jedes Apartment und für die ganze Villa."),
@@ -85,7 +85,7 @@ FAQ = {
     "fr": [
         ("Où se trouve Mare Mediterraneo ?", "À Torre Chianca, village balnéaire de la commune de Lecce, sur la côte adriatique du Salento, dans les Pouilles, en Italie du Sud."),
         ("À quelle distance est la plage ?", "La plage de Torre Chianca est à 400 mètres, soit environ 5 minutes à pied."),
-        ("À quelle distance sont Lecce et les aéroports ?", "En voiture, Lecce est à environ 25 minutes, l’aéroport de Brindisi à environ 40 minutes et celui de Bari à environ 2 heures."),
+        ("À quelle distance sont Lecce et les aéroports ?", "En voiture, Lecce est à environ 25 minutes, l’aéroport de Brindisi à environ 45 minutes et celui de Bari à environ 2 h 15."),
         ("Combien de personnes peuvent séjourner ?", "Suite Pietra et Suite Cielo accueillent chacune jusqu’à 4 personnes dans 2 chambres. Villa Completa réunit les deux appartements et accueille jusqu’à 8 personnes dans 4 chambres."),
         ("Combien coûte un séjour ?", "Suite Pietra est proposée dès €{pietra} la nuit, Suite Cielo dès €{cielo} et Villa Completa dès €{villa}. S’ajoutent des frais de ménage uniques de €{c_pietra} par appartement ou €{c_villa} pour la villa. Le formulaire affiche le prix actuel pour vos dates."),
         ("Quelle est la durée minimale du séjour ?", "4 nuits, pour chaque appartement comme pour la villa entière."),
