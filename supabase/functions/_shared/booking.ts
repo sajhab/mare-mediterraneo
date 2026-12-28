@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { PublicError } from "./http.ts";
+import "../../../prices.js"; // sets globalThis.MarePrices
 
 export type Suite = "pietra" | "cielo" | "villa";
 export const SUITE_NAMES: Record<Suite, string> = {
@@ -48,29 +49,29 @@ export function checkDates(checkin: unknown, checkout: unknown, minStay: number)
   return nights;
 }
 
-export interface Rates {
-  price: number;
+export interface Quote {
+  nights: number;
+  /** Nights in a row at the same price. */
+  parts: { list: number; price: number; nights: number }[];
+  nightsTotal: number;
   cleaning: number;
-  minStay: number;
+  total: number;
 }
 
-/** Nightly price (after any suite discount) and cleaning fee, from the admin's Pricing settings. */
-export async function loadRates(db: SupabaseClient, suite: Suite): Promise<Rates> {
+/** The admin's Pricing settings, with a default for anything missing. */
+export async function loadPrices(db: SupabaseClient): Promise<typeof DEFAULTS> {
   const { data, error } = await db.from("settings").select("value").eq("key", "prices").maybeSingle();
   if (error) throw error;
+  const saved = data?.value ?? {};
+  const prices = { ...saved };
+  for (const [key, value] of Object.entries(DEFAULTS)) prices[key] = Number(saved[key]) || value;
+  return prices;
+}
+
+/** What a stay costs, season by season and after any suite discount. */
+export function quoteStay(prices: typeof DEFAULTS, suite: Suite, checkin: string, checkout: string): Quote {
   // deno-lint-ignore no-explicit-any
-  const saved: any = data?.value ?? {};
-  // deno-lint-ignore no-explicit-any
-  const defaults: any = DEFAULTS;
-  const cap = suite[0].toUpperCase() + suite.slice(1);
-  const num = (key: string) => Number(saved[key]) || defaults[key];
-  const discount = Math.min(Math.max(Number(saved["discount" + cap]) || 0, 0), 100);
-  const base = num(suite);
-  return {
-    price: discount > 0 ? Math.round(base * (1 - discount / 100)) : base,
-    cleaning: num("cleaning" + cap),
-    minStay: num("minStay"),
-  };
+  return (globalThis as any).MarePrices.quote(prices, suite, checkin, checkout);
 }
 
 export async function requireAvailable(db: SupabaseClient, suite: Suite, checkin: string, checkout: string, excludeRef?: string) {

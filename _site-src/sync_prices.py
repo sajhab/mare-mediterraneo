@@ -4,8 +4,9 @@
     python3 _site-src/sync_prices.py
 
 Reads the public "prices" setting from the database, keeps the lowest nightly price
-of each apartment in prices.json and rebuilds the home pages and llms.txt if it changed.
+of each apartment and the highest of all in prices.json, and rebuilds the home pages and llms.txt if it changed.
 """
+import calendar
 import json
 import os
 import re
@@ -18,31 +19,47 @@ PRICES = os.path.join(HERE, "prices.json")
 SUITES = ["pietra", "cielo", "villa"]
 
 
-def lowest(value):
-    """Lowest amount in a price: a number, or a list or dict of numbers (e.g. one per season)."""
-    if isinstance(value, dict):
-        value = list(value.values())
-    if isinstance(value, list):
-        found = [n for n in (lowest(v) for v in value) if n]
-        return min(found) if found else None
+def amount(value):
     try:
         return float(value) or None
     except (TypeError, ValueError):
         return None
 
 
+def covers(season, day):
+    """Same rule as covers() in prices.js: both days included, every year, may run over New Year."""
+    start, end = season.get("from") or "", season.get("to") or ""
+    if not (re.fullmatch(r"\d\d-\d\d", start) and re.fullmatch(r"\d\d-\d\d", end)):
+        return False
+    end = "02-29" if end == "02-28" else end
+    return start <= day <= end if start <= end else day >= start or day <= end
+
+
+def year_prices(p, suite):
+    """The nightly price on each day of a year, before any discount."""
+    seasons = p.get("seasons") or []
+    out = []
+    for month in range(1, 13):
+        for d in range(1, calendar.monthrange(2028, month)[1] + 1):  # 2028 has a 29 February
+            day = "%02d-%02d" % (month, d)
+            season = next((s for s in seasons if covers(s, day)), {})
+            out.append(amount(season.get(suite)) or amount(p.get(suite)))
+    return out
+
+
 def from_settings(p):
-    out = {"price": {}, "cleaning": {}}
+    out = {"price": {}, "cleaning": {}, "highest": 0}
     for suite in SUITES:
         name = suite.capitalize()
-        price, cleaning = lowest(p.get(suite)), lowest(p.get("cleaning" + name))
-        if price is None or not 20 <= price <= 5000:
-            sys.exit("Unexpected nightly price for %s: %r" % (suite, p.get(suite)))
+        year, cleaning = year_prices(p, suite), amount(p.get("cleaning" + name))
+        if None in year or not 20 <= min(year) <= max(year) <= 5000:
+            sys.exit("Unexpected nightly price for %s: %r" % (suite, sorted(set(year), key=str)))
         if cleaning is None or not 0 < cleaning <= 2000:
             sys.exit("Unexpected cleaning fee for %s: %r" % (suite, p.get("cleaning" + name)))
         # same rounding as the booking form
-        price = int(price * (1 - (p.get("discount" + name) or 0) / 100) + 0.5)
-        out["price"][suite], out["cleaning"][suite] = price, int(cleaning)
+        low, high = (int(n * (1 - (p.get("discount" + name) or 0) / 100) + 0.5) for n in (min(year), max(year)))
+        out["price"][suite], out["cleaning"][suite] = low, int(cleaning)
+        out["highest"] = max(out["highest"], high)
     return out
 
 

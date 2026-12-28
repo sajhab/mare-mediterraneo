@@ -312,6 +312,7 @@ footer{background:#0B161A;border-top:1px solid var(--line);padding:56px 0 64px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 <script>window.PAGE_LANG='it';</script>
+<script src="prices.js"></script>
 <script>
 (function(){
   var q=new URLSearchParams(location.search).get('lang'),all=['en','it','de','fr'],want=all.indexOf(q)>=0?q:null,here=window.PAGE_LANG;
@@ -1346,12 +1347,23 @@ var CFG={
 };
 window.CFG = CFG; // expose to other scripts
 var SUITES={
-  pietra:{name:'Suite Pietra',   price:140,cleaning:100,maxG:4,discount:0},
-  cielo: {name:'Suite Cielo',    price:140,cleaning:100,maxG:4,discount:0},
-  villa: {name:'Villa Completa', price:280,cleaning:200,maxG:8,discount:0},
+  pietra:{name:'Suite Pietra',  maxG:4},
+  cielo: {name:'Suite Cielo',   maxG:4},
+  villa: {name:'Villa Completa',maxG:8},
 };
-window.SUITES = SUITES; // expose to other scripts
-var BK={suite:'pietra',checkin:'',checkout:'',nights:0,guests:2,price:0,cleaning:0,total:0,name:'',email:'',phone:'',message:''};
+// Replaced by the prices saved in the admin page as soon as they load. prices.js does the sums.
+var PRICES={pietra:140,cielo:140,villa:280,cleaningPietra:100,cleaningCielo:100,cleaningVilla:200};
+// The current prices in words, for the Toki chat
+window.mmPriceText=function(){
+  function all(day){return Object.keys(SUITES).map(function(k){return SUITES[k].name+' €'+MarePrices.nightly(PRICES,k,day).price;}).join(', ');}
+  var out=['LIVE PRICES per night (dates are MM-DD, both days included, the same every year):'];
+  (PRICES.seasons||[]).forEach(function(x){out.push('- '+x.from+' to '+x.to+': '+all(x.from));});
+  MarePrices.gaps(PRICES).forEach(function(g){out.push('- '+(PRICES.seasons&&PRICES.seasons.length?g[0]+' to '+g[1]:'All year')+': '+all(g[0]));});
+  out.push('One-time cleaning fee: Suite Pietra €'+PRICES.cleaningPietra+', Suite Cielo €'+PRICES.cleaningCielo+', Villa Completa €'+PRICES.cleaningVilla+'.');
+  return out.join('\n');
+};
+window.mmQuote=function(suite,ci,co){return MarePrices.quote(PRICES,suite,ci,co);};
+var BK={suite:'pietra',checkin:'',checkout:'',nights:0,guests:2,total:0,name:'',email:'',phone:'',message:''};
 var _bookings=[],_blocked=[],_panelOpen=false;
 
 function qs(id){return document.getElementById(id);}
@@ -1391,17 +1403,9 @@ function loadLivePrices(){
     .then(function(rows){
       if(!rows||!rows[0]||!rows[0].value)return;
       var p=rows[0].value;
-      if(p.pietra)         SUITES.pietra.price    =p.pietra;
-      if(p.cielo)          SUITES.cielo.price     =p.cielo;
-      if(p.villa)          SUITES.villa.price     =p.villa;
-      if(p.cleaningPietra) SUITES.pietra.cleaning =p.cleaningPietra;
-      if(p.cleaningCielo)  SUITES.cielo.cleaning  =p.cleaningCielo;
-      if(p.cleaningVilla)  SUITES.villa.cleaning  =p.cleaningVilla;
-      if(p.minStay)        CFG.MIN_NIGHTS         =p.minStay;
-      // Discount: set discountPietra / discountCielo / discountVilla (0-100) in Supabase settings
-      if(p.discountPietra) SUITES.pietra.discount =p.discountPietra;
-      if(p.discountCielo)  SUITES.cielo.discount  =p.discountCielo;
-      if(p.discountVilla)  SUITES.villa.discount  =p.discountVilla;
+      // Also holds seasons, and discountPietra / discountCielo / discountVilla (0-100) if set in Supabase
+      Object.keys(p).forEach(function(k){if(p[k])PRICES[k]=p[k];});
+      if(p.minStay)CFG.MIN_NIGHTS=p.minStay;
       bkRefreshDisplay();bkSyncCards();
     }).catch(function(){});
 }
@@ -1423,9 +1427,12 @@ function isConflict(suite,ci,co){
   return false;
 }
 
-function effPrice(s){
-  var disc=s.discount||0;
-  return disc>0?Math.round(s.price*(1-disc/100)):s.price;
+// What the nights cost, one line per price: "€140 × 3 nights = €420"
+function rateLines(q){
+  return q.parts.map(function(p){
+    var was=p.list!==p.price?'<s style="color:var(--muted);font-size:12px">€'+p.list+'</s> <span style="color:var(--gold)">€'+p.price+'</span>':'€'+p.price;
+    return was+' × '+bkN(p.nights,'n')+'  =  €'+(p.nights*p.price);
+  }).join('<br>');
 }
 
 var BK_TXT={
@@ -1437,20 +1444,20 @@ var BK_TXT={
 function bkT(k){return (BK_TXT[lang]||BK_TXT.en)[k];}
 function bkN(n,k){return n+' '+bkT(k)[n===1?0:1];}
 function bkSyncCards(){
-  document.querySelectorAll('[data-price]').forEach(function(e){e.textContent=effPrice(SUITES[e.getAttribute('data-price')]);});
-  document.querySelectorAll('[data-clean]').forEach(function(e){e.textContent=SUITES[e.getAttribute('data-clean')].cleaning;});
+  document.querySelectorAll('[data-price]').forEach(function(e){e.textContent=MarePrices.cheapest(PRICES,e.getAttribute('data-price')).price;});
+  document.querySelectorAll('[data-clean]').forEach(function(e){var c=e.getAttribute('data-clean');e.textContent=PRICES['cleaning'+c[0].toUpperCase()+c.slice(1)];});
 }
 function bkRefreshDisplay(){
-  var s=SUITES[BK.suite];
-  var disc=s.discount||0;
-  var ep=effPrice(s);
+  var disc=MarePrices.discount(PRICES,BK.suite);
+  var from=MarePrices.cheapest(PRICES,BK.suite);
+  var cleaning=PRICES['cleaning'+BK.suite[0].toUpperCase()+BK.suite.slice(1)];
   if(disc>0){
-    qs('bprice').innerHTML='<s style="font-size:22px;color:var(--muted);vertical-align:middle">€'+s.price+'</s>&nbsp;<span style="color:var(--gold)">€'+ep+'</span>';
+    qs('bprice').innerHTML='<s style="font-size:22px;color:var(--muted);vertical-align:middle">€'+from.list+'</s>&nbsp;<span style="color:var(--gold)">€'+from.price+'</span>';
   }else{
-    qs('bprice').textContent='€'+s.price;
+    qs('bprice').textContent='€'+from.price;
   }
   var discNote=disc>0?' · '+disc+'% off':'';
-  qs('cnote').textContent='+ €'+s.cleaning+' '+bkT('fee')+' · '+bkT('min')+' '+bkN(CFG.MIN_NIGHTS,'n')+discNote;
+  qs('cnote').textContent='+ €'+cleaning+' '+bkT('fee')+' · '+bkT('min')+' '+bkN(CFG.MIN_NIGHTS,'n')+discNote;
   bkCalcTotal();
 }
 
@@ -1467,13 +1474,11 @@ function bkCalcTotal(){
   if(n<CFG.MIN_NIGHTS){msg.textContent=bkT('minMsg').replace('{n}',CFG.MIN_NIGHTS);msg.className='bk-msg warn';qs('psummary').style.display='none';return;}
   if(isConflict(BK.suite,ci,co)){msg.textContent=bkT('taken').replace('{s}',SUITES[BK.suite].name);msg.className='bk-msg err';qs('psummary').style.display='none';return;}
   msg.className='bk-msg';
-  var s=SUITES[BK.suite];
-  var disc=s.discount||0;
-  var ep=effPrice(s);
-  BK.checkin=ci;BK.checkout=co;BK.nights=n;BK.price=ep;BK.cleaning=s.cleaning;BK.total=n*ep+s.cleaning;
-  var rateHtml=disc>0?'<s style="color:var(--muted);font-size:12px">€'+s.price+'</s> <span style="color:var(--gold)">€'+ep+'</span> × '+bkN(n,'n')+'  =  €'+(n*ep):'€'+ep+' × '+bkN(n,'n')+'  =  €'+(n*ep);
-  qs('ptotal').innerHTML=rateHtml;
-  qs('ctotal').textContent='€'+s.cleaning;
+  var disc=MarePrices.discount(PRICES,BK.suite);
+  var q=mmQuote(BK.suite,ci,co);
+  BK.checkin=ci;BK.checkout=co;BK.nights=n;BK.total=q.total;
+  qs('ptotal').innerHTML=rateLines(q);qs('ptotal').style.textAlign='right';
+  qs('ctotal').textContent='€'+q.cleaning;
   qs('gtotal').textContent='€'+BK.total;
   // Reset coupon discount row before reapplying
   var cRow=qs('couponRow'); if(cRow) cRow.style.display='none';
@@ -1481,7 +1486,7 @@ function bkCalcTotal(){
   else{qs('psummary').style.borderColor='';qs('psummary').style.background='';}
   qs('psummary').style.display='block';
   // Pass to coupon engine so discount recalcs if a code is applied
-  if(window.recalcCoupon) window.recalcCoupon(n, ep);
+  if(window.recalcCoupon) window.recalcCoupon(q.nightsTotal);
 }
 
 window.bkSelTab=function(s){
@@ -1504,14 +1509,14 @@ window.bkOpenPanel=function(){
   BK.nights=nCount(BK.checkin,BK.checkout);
   if(BK.nights<CFG.MIN_NIGHTS){msg.textContent=bkT('minMsg').replace('{n}',CFG.MIN_NIGHTS);msg.className='bk-msg warn';return;}
   if(isConflict(BK.suite,BK.checkin,BK.checkout)){msg.textContent=bkT('taken').replace('{s}',SUITES[BK.suite].name);msg.className='bk-msg err';return;}
-  var s=SUITES[BK.suite];var ep=effPrice(s);
-  BK.price=ep;BK.cleaning=s.cleaning;
+  var s=SUITES[BK.suite];
+  BK.quote=mmQuote(BK.suite,BK.checkin,BK.checkout);
   // Base total without coupon
-  var baseNights=BK.nights*ep;
+  var baseNights=BK.quote.nightsTotal;
   // Apply coupon if one is active — discount on nights only, NOT cleaning
   var coupon=window._BK_COUPON||null;
   var discountAmt=coupon?Math.round(baseNights*coupon.pct/100):0;
-  BK.total=baseNights-discountAmt+s.cleaning;
+  BK.total=baseNights-discountAmt+BK.quote.cleaning;
   BK.coupon=coupon||null;
   qs('bkR_suite').textContent=s.name;qs('bkR_in').textContent=fmtDate(BK.checkin);qs('bkR_out').textContent=fmtDate(BK.checkout);
   qs('bkR_guests').textContent=bkN(BK.guests,'g');qs('bkR_total').textContent='€'+BK.total+(coupon?' ('+coupon.pct+'% '+bkL('discountLabel').replace('{pct}',coupon.pct)+')':'');
@@ -1530,14 +1535,14 @@ window.bkToSummary=function(){
   if(!phone){err.textContent='Please enter your phone number.';err.className='bk-msg err';qs('bkPhone').focus();return;}
   err.className='bk-msg';
   BK.name=name;BK.email=email;BK.phone=phone;BK.message=qs('bkMsg').value.trim();
-  var s=SUITES[BK.suite];var disc=s.discount||0;var ep=effPrice(s);
+  var s=SUITES[BK.suite];var disc=MarePrices.discount(PRICES,BK.suite);
   qs('bkS_suite').textContent=s.name;qs('bkS_in').textContent=fmtDate(BK.checkin);qs('bkS_out').textContent=fmtDate(BK.checkout);
   qs('bkS_nights').textContent=bkN(BK.nights,'n');qs('bkS_guests').textContent=bkN(BK.guests,'g');
-  var rateLabel=disc>0?'€'+ep+' ('+disc+'% off €'+s.price+') × '+BK.nights:'€'+ep+' × '+BK.nights;
-  qs('bkS_rate').textContent=rateLabel;qs('bkS_cleaning').textContent='€'+s.cleaning;
+  var rateLabel=BK.quote.parts.map(function(p){return '€'+p.price+(disc>0?' ('+disc+'% off €'+p.list+')':'')+' × '+p.nights;}).join('<br>+ ');
+  qs('bkS_rate').innerHTML=rateLabel;qs('bkS_rate').style.textAlign='right';qs('bkS_cleaning').textContent='€'+BK.quote.cleaning;
   // Show coupon discount row if applied
   var coupon=BK.coupon||null;
-  var discountAmt=coupon?Math.round(BK.nights*ep*coupon.pct/100):0;
+  var discountAmt=coupon?Math.round(BK.quote.nightsTotal*coupon.pct/100):0;
   var bkSDiscount=document.getElementById('bkS_discountRow');
   if(bkSDiscount){bkSDiscount.style.display=coupon?'flex':'none';}
   var bkSDiscountVal=document.getElementById('bkS_discountVal');
@@ -2962,19 +2967,15 @@ if(!location.hash)window.scrollTo(0,0);
 
   // ── TOKI DIRECT BOOKING FLOW ──
   // Step machine: suite → dates → guests → name → email → phone → confirm
-  // getSuitesCfg reads live values from window.SUITES (updated by loadLivePrices)
-  function getSuitesCfg() {
-    var S = window.SUITES || { pietra:{price:140,cleaning:100}, cielo:{price:140,cleaning:100}, villa:{price:280,cleaning:200} };
-    return {
-      pietra: { name:'Suite Pietra',   price: S.pietra.price, cleaning: S.pietra.cleaning, maxG:4 },
-      cielo:  { name:'Suite Cielo',    price: S.cielo.price,  cleaning: S.cielo.cleaning,  maxG:4 },
-      villa:  { name:'Villa Completa', price: S.villa.price,  cleaning: S.villa.cleaning,  maxG:8 },
-    };
-  }
+  const TOKI_SUITES = {
+    pietra: { name:'Suite Pietra',   maxG:4 },
+    cielo:  { name:'Suite Cielo',    maxG:4 },
+    villa:  { name:'Villa Completa', maxG:8 },
+  };
 
   function startTokiBooking(suiteKey) {
-    const s = getSuitesCfg()[suiteKey];
-    tokiBooking = { suite: suiteKey, suiteName: s.name, price: s.price, cleaning: s.cleaning, maxG: s.maxG };
+    const s = TOKI_SUITES[suiteKey];
+    tokiBooking = { suite: suiteKey, suiteName: s.name, maxG: s.maxG };
     addMessage('toki',
       'Great choice — **' + s.name + '**! 🌊\n\nWhat dates are you thinking? Just tell me naturally:\n\n*"July 5 to July 12"* or *"5-12 August"*');
     awaitingDateChange = true; // reuse date parser
@@ -3004,17 +3005,16 @@ if(!location.hash)window.scrollTo(0,0);
       return;
     }
     // All collected — show summary and ask to confirm
-    const total = bk.nights * bk.price + bk.cleaning;
-    bk.total = total;
+    const q = mmQuote(bk.suite, bk.checkin, bk.checkout);
     addMessage('toki',
       'Perfetto! Here\'s your booking summary:\n\n' +
       '**' + bk.suiteName + '**\n' +
       'Check-in: ' + bk.checkin + ' (from 15:00)\n' +
       'Check-out: ' + bk.checkout + ' (by 10:00)\n' +
       'Nights: ' + bk.nights + ' · Guests: ' + bk.guests + '\n' +
-      'Nightly rate: €' + bk.price + ' × ' + bk.nights + ' = €' + (bk.price * bk.nights) + '\n' +
-      'Cleaning fee: €' + bk.cleaning + '\n' +
-      '**Total: €' + total + '**\n\n' +
+      'Nightly rate: ' + q.parts.map(p => '€' + p.price + ' × ' + p.nights).join(' + ') + ' = €' + q.nightsTotal + '\n' +
+      'Cleaning fee: €' + q.cleaning + '\n' +
+      '**Total: €' + q.total + '**\n\n' +
       'Name: ' + bk.name + '\nEmail: ' + bk.email + '\nPhone: ' + bk.phone + '\n\n' +
       'Shall I send this request to the owner?',
       ['Yes, send it!', 'No, change something']);
@@ -3148,10 +3148,10 @@ if(!location.hash)window.scrollTo(0,0);
       Object.entries(availabilityData.suites).forEach(([key, suite]) => {
         const upcoming = suite.bookings.filter(b => b.checkout >= today);
         if (upcoming.length === 0) {
-          availContext += suite.name + ': FULLY AVAILABLE (no bookings). Price: €' + suite.price + '/night + €' + suite.cleaningFee + ' cleaning fee.\n';
+          availContext += suite.name + ': FULLY AVAILABLE (no bookings).\n';
         } else {
           const bookedRanges = upcoming.map(b => '  - BOOKED from ' + b.checkin + ' to ' + b.checkout + ' (unavailable)').join('\n');
-          availContext += suite.name + ': AVAILABLE except:\n' + bookedRanges + '\n  Price: €' + suite.price + '/night + €' + suite.cleaningFee + ' cleaning fee.\n';
+          availContext += suite.name + ': AVAILABLE except:\n' + bookedRanges + '\n';
         }
       });
       availContext += '\nRULE: If a guest asks about a date range, check ONLY against the BOOKED ranges above. If the dates do not overlap any booked range, they ARE available. Never say dates are unavailable unless they overlap a listed booking.\n';
@@ -3159,9 +3159,9 @@ if(!location.hash)window.scrollTo(0,0);
 
     let tokiContext = tokiKnowledge ? JSON.stringify(tokiKnowledge, null, 2) :
       'Property: Mare Mediterraneo, Torre Chianca, Salento, Puglia, Italy\nSea: 400m\nLecce: 25 min\nBrindisi: 40 min\n'
-      + 'Suite Pietra: Ground floor, garden, €'+(window.SUITES&&window.SUITES.pietra?window.SUITES.pietra.price:200)+'/night + €'+(window.SUITES&&window.SUITES.pietra?window.SUITES.pietra.cleaning:150)+' cleaning, max 4 guests\n'
-      + 'Suite Cielo: First floor, terrace, €'+(window.SUITES&&window.SUITES.cielo?window.SUITES.cielo.price:200)+'/night + €'+(window.SUITES&&window.SUITES.cielo?window.SUITES.cielo.cleaning:150)+' cleaning, max 4 guests\n'
-      + 'Villa Completa: Both suites, €'+(window.SUITES&&window.SUITES.villa?window.SUITES.villa.price:350)+'/night + €'+(window.SUITES&&window.SUITES.villa?window.SUITES.villa.cleaning:250)+' cleaning, max 8 guests\n'
+      + 'Suite Pietra: Ground floor, garden, max 4 guests\n'
+      + 'Suite Cielo: First floor, terrace, max 4 guests\n'
+      + 'Villa Completa: Both suites, max 8 guests\n'
       + 'Min stay: '+((window.CFG&&window.CFG.MIN_NIGHTS)||4)+' nights. Check-in 15:00, check-out 10:00. No smoking, no pets, no parties.\n'
       + 'Cancellation: High season (Jun-Sep) full refund 30+ days before, no refund within 30 days. Low season (Oct-May) full refund 14+ days before, no refund within 14 days.\n'
       + 'Payment: 100% upfront via Stripe. Booking confirmed only after payment.\n'
@@ -3183,6 +3183,7 @@ if(!location.hash)window.scrollTo(0,0);
 
 PROPERTY KNOWLEDGE:
 ${tokiContext}
+${mmPriceText()}
 ${availContext}
 ${adminExtra}
 
@@ -3207,7 +3208,7 @@ VERIFIED GUEST SUPPORT:
 - Check-in 15:00, check-out 10:00.
 
 PRICING:
-- Always use live values from property knowledge above. Minimum stay: ${(window.CFG&&window.CFG.MIN_NIGHTS)||4} nights.
+- Use only the LIVE PRICES above. For a stay across two seasons, add up each night at its own price. Minimum stay: ${(window.CFG&&window.CFG.MIN_NIGHTS)||4} nights.
 - Never invent prices or availability.
 
 CONTACT:
@@ -3901,10 +3902,8 @@ window.setLang = function(l) {
 
   // ── Recalculate price with coupon ──
   function recalcWithCoupon(pct){
-    var nights = window._BK_NIGHTS || 0;
-    var rate   = window._BK_RATE   || 0;
-    if(!nights||!rate) return;
-    var nightsTotal  = nights * rate;
+    var nightsTotal  = window._BK_NIGHTS_TOTAL || 0;
+    if(!nightsTotal) return;
     var discountAmt  = Math.round(nightsTotal * pct / 100);
     var discountRow  = document.getElementById('couponRow');
     var discountVal  = document.getElementById('couponDiscount');
@@ -3927,8 +3926,8 @@ window.setLang = function(l) {
 
   // Expose for booking engine to call after price calc
   window.getCouponApplied = function(){ return appliedCoupon; };
-  window.recalcCoupon = function(nights, rate){ 
-    window._BK_NIGHTS=nights; window._BK_RATE=rate;
+  window.recalcCoupon = function(nightsTotal){
+    window._BK_NIGHTS_TOTAL=nightsTotal;
     if(appliedCoupon) recalcWithCoupon(appliedCoupon.pct);
   };
 

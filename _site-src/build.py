@@ -25,7 +25,7 @@ LOCALES = {"en": "en_GB", "it": "it_IT", "de": "de_DE", "fr": "fr_FR"}
 # hours (.github/workflows/sync-prices.yml), so do not edit the numbers by hand.
 with open(os.path.join(HERE, "prices.json"), encoding="utf-8") as _f:
     _prices = json.load(_f)
-PRICE, CLEANING = _prices["price"], _prices["cleaning"]
+PRICE, CLEANING, HIGHEST = _prices["price"], _prices["cleaning"], _prices["highest"]
 
 # Torre Chianca village, from OpenStreetMap (not the exact house).
 LAT, LON = 40.4629, 18.2022
@@ -146,7 +146,7 @@ def jsonld(lang):
                      "postalCode": "73100", "addressCountry": "IT"},
          "geo": {"@type": "GeoCoordinates", "latitude": LAT, "longitude": LON},
          "image": [SITE + "/" + f for f in ("img/sea.jpg", "img/house.jpg", "img/pietra-living.jpg", "img/pietra-garden.jpg", "img/cielo-kitchen.jpg", "img/cielo-terrace.jpg")],
-         "priceRange": "€%d–€%d per night" % (min(PRICE.values()), max(PRICE.values())),
+         "priceRange": "€%d–€%d per night" % (min(PRICE.values()), HIGHEST),
          "currenciesAccepted": "EUR", "checkinTime": "15:00", "checkoutTime": "10:00", "petsAllowed": False,
          "amenityFeature": feats(["Private garden", "Terrace", "Parking", "Air conditioning", "WiFi", "Full kitchen",
                                   "Washing machine", "Outdoor shower", "Outdoor dining", "Sun beds"]),

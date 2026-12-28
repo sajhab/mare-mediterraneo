@@ -1,5 +1,5 @@
 // Emails for booking changes and cancellations. The wording comes from the old pages.
-import { SUITE_NAMES, type Suite } from "./booking.ts";
+import { type Quote, SUITE_NAMES, type Suite } from "./booking.ts";
 
 export const FROM = "Mare Mediterraneo <hello@maremediterraneo.com>";
 export const OWNER_EMAIL = "online.mmarts@gmail.com";
@@ -50,13 +50,13 @@ export interface BookingRow {
 }
 
 export function changeEmails(booking: BookingRow, change: {
-  suite: Suite; checkin: string; checkout: string; nights: number; price: number; cleaning: number; total: number; diff: number;
+  suite: Suite; checkin: string; checkout: string; nights: number; parts: Quote["parts"]; nightsTotal: number; cleaning: number; total: number; diff: number;
 }, lang: Lang): Email[] {
   const b = { ...booking, guest: esc(booking.guest), email: esc(booking.email), phone: esc(booking.phone) };
   const ref = esc(booking.reference_id);
   const sr = change;
   const { checkin: newCi, checkout: newCo, nights: newNights, total: newTotal, diff: priceDiff } = change;
-  const newNightlyTotal = newNights * change.price;
+  const nightlyRate = change.parts.map((p) => '€' + p.price + ' × ' + p.nights).join('<br>+ ') + ' = €' + change.nightsTotal;
   const suiteChanged = change.suite !== booking.suite;
   const displaySuite = SUITE_NAMES[change.suite];
   const origSuiteName = SUITE_NAMES[booking.suite];
@@ -78,7 +78,7 @@ export function changeEmails(booking: BookingRow, change: {
     + eRowNew({en:'Check-in',it:'Check-in',de:'Anreise',fr:'Arrivee'}[lang]||'Check-in', newCi + ' · '+({en:'from 15:00',it:'dalle 15:00',de:'ab 15:00',fr:'a partir de 15h'}[lang]||'from 15:00'))
     + eRowNew({en:'Check-out',it:'Check-out',de:'Abreise',fr:'Depart'}[lang]||'Check-out', newCo + ' · '+({en:'by 10:00',it:'entro le 10:00',de:'bis 10:00',fr:'avant 10h'}[lang]||'by 10:00'))
     + eRowNew('Nights', newNights)
-    + eRow('Nightly rate', '€' + sr.price + ' × ' + newNights + ' = €' + newNightlyTotal)
+    + eRow('Nightly rate', nightlyRate)
     + eRow('Cleaning fee', '€' + sr.cleaning)
     + '<tr><td style="padding:10px 0;color:#C8963E;font-size:11px;text-transform:uppercase;font-weight:bold">New total</td><td style="padding:10px 0;color:#C8963E;font-size:20px;font-family:Georgia,serif;text-align:right">€' + newTotal + '</td></tr>'
     + '</table></div>';
@@ -103,7 +103,7 @@ export function changeEmails(booking: BookingRow, change: {
     + eRowNew(({en:'Check-in',it:'Check-in',de:'Anreise',fr:'Arrivée'})[lang]||'Check-in', newCi + ' · ' + ({en:'from 15:00',it:'dalle 15:00',de:'ab 15:00',fr:'à partir de 15h'})[lang]||'from 15:00')
     + eRowNew(({en:'Check-out',it:'Check-out',de:'Abreise',fr:'Départ'})[lang]||'Check-out', newCo + ' · ' + ({en:'by 10:00',it:'entro le 10:00',de:'bis 10:00',fr:'avant 10h'})[lang]||'by 10:00')
     + eRowNew(({en:'Nights',it:'Notti',de:'Nächte',fr:'Nuits'})[lang]||'Nights', newNights)
-    + eRow(({en:'Nightly rate',it:'Tariffa per notte',de:'Nachtpreis',fr:'Tarif par nuit'})[lang]||'Nightly rate', '€' + sr.price + ' × ' + newNights + ' = €' + newNightlyTotal)
+    + eRow(({en:'Nightly rate',it:'Tariffa per notte',de:'Nachtpreis',fr:'Tarif par nuit'})[lang]||'Nightly rate', nightlyRate)
     + eRow(({en:'Cleaning fee',it:'Pulizia',de:'Reinigungsgebühr',fr:'Frais de ménage'})[lang]||'Cleaning fee', '€' + sr.cleaning)
     + '<tr><td style="padding:12px 0 0;color:#C8963E;font-size:11px;text-transform:uppercase;letter-spacing:2px">' + (({en:'New total',it:'Nuovo totale',de:'Neuer Gesamtpreis',fr:'Nouveau total'})[lang]||'New total') + '</td><td style="padding:12px 0 0;color:#C8963E;font-size:22px;font-family:Georgia,serif;text-align:right">€' + newTotal + '</td></tr>'
     + '</table>'

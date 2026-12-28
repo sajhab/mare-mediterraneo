@@ -56,6 +56,14 @@ body{background:var(--notte);color:var(--text);font-family:'Tenor Sans',sans-ser
 .form-group.full{grid-column:1/-1}
 .form-label{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
 .form-input,.form-select,.form-textarea{background:rgba(200,185,154,0.06);border:1px solid var(--border);border-radius:3px;padding:10px 12px;font-family:'Tenor Sans',sans-serif;font-size:13px;color:var(--text);outline:none;width:100%}
+.season{border:1px solid var(--border);border-radius:4px;padding:14px;margin-bottom:12px}
+.season-dates{display:grid;gap:12px}
+@media(min-width:600px){.season-dates{grid-template-columns:1fr 1fr}}
+.season-day{display:grid;grid-template-columns:2fr 3fr;gap:6px}
+.season-prices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.season select option{background:var(--notte2)}
+.season-help{font-size:12px;line-height:1.7;color:var(--muted)}
+.season-error{font-size:12px;line-height:1.7;color:#e74c3c;margin-top:12px}
 .form-textarea{resize:vertical;min-height:80px}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:3px;font-family:'Tenor Sans',sans-serif;font-size:9px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border:none;font-weight:600}
 .btn-gold{background:var(--gold);color:var(--notte)}
@@ -588,6 +596,7 @@ body{background:var(--notte);color:var(--text);font-family:'Tenor Sans',sans-ser
       <div class="sec-sub">Property configuration</div>
       <div class="card">
         <div class="card-title">Pricing</div>
+        <p class="season-help" style="margin-bottom:14px">Standard prices. They apply on every night that is not in a season below.</p>
         <div class="form-grid">
           <div class="form-group"><label class="form-label">Suite Pietra / night</label><input type="number" class="form-input" id="pricePietra" value="200"></div>
           <div class="form-group"><label class="form-label">Suite Cielo / night</label><input type="number" class="form-input" id="priceCielo" value="180"></div>
@@ -596,6 +605,12 @@ body{background:var(--notte);color:var(--text);font-family:'Tenor Sans',sans-ser
           <div class="form-group"><label class="form-label">Cleaning Villa</label><input type="number" class="form-input" id="cleaningVilla" value="250"></div>
           <div class="form-group"><label class="form-label">Min stay (nights)</label><input type="number" class="form-input" id="minStay" value="4"></div>
         </div>
+        <div class="card-title" style="margin-top:28px">Seasons</div>
+        <p class="season-help" style="margin-bottom:14px">Prices are per night, and seasons repeat every year. The first and last night are both included. A stay across two seasons pays each night at its own price.</p>
+        <div id="seasonList"></div>
+        <button class="btn btn-outline" id="addSeasonBtn">+ Add a season</button>
+        <p class="season-help" id="seasonSummary" style="margin-top:16px"></p>
+        <p class="season-error" id="pricingError" role="alert" hidden></p>
         <button class="btn btn-gold" id="savePricingBtn" style="margin-top:16px">Save Pricing</button>
       </div>
       <div class="card">
@@ -678,6 +693,7 @@ body{background:var(--notte);color:var(--text);font-family:'Tenor Sans',sans-ser
 </div>
 
 <script src="staff-auth.js"></script>
+<script src="prices.js"></script>
 <script>
 var SB_URL = 'https://wbosfegdgizkygxjxjiz.supabase.co';
 var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indib3NmZWdkZ2l6a3lneGp4aml6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0OTQ5NjksImV4cCI6MjA5NDA3MDk2OX0.aQxHyA8NJmY0LAbRNo6EibF5zN5shQey-JNyI0t-GCg';
@@ -688,6 +704,7 @@ var bookings = []; // without the cancelled ones
 var cancelledBookings = [];
 var blockedDates = [];
 var prices = {pietra:200, cielo:180, villa:350, cleaningPietra:150, cleaningCielo:150, cleaningVilla:250, minStay:4};
+var pricesLoaded = false; // saving before they load would wipe the seasons
 var currentSuite = 'pietra';
 var currentMonth = new Date().getMonth();
 var currentYear = new Date().getFullYear();
@@ -795,6 +812,8 @@ function loadAll(callback) {
           document.getElementById('cleaningVilla').value = p.cleaningVilla || 250;
           document.getElementById('minStay').value = p.minStay || 4;
           prices = p;
+          pricesLoaded = true;
+          renderSeasons(p.seasons || []);
         }
         if (row.key === 'toki' && row.value) {
           document.getElementById('tokiAnnouncement').value = row.value.announcement || '';
@@ -952,10 +971,7 @@ function updateBookingCalc() {
   nightsEl.textContent = nights;
   // Only auto-fill price if user hasn't typed their own value
   if (!priceEl.dataset.userEdited) {
-    var nightlyRates = { pietra: prices.pietra||200, cielo: prices.cielo||180, villa: prices.villa||350 };
-    var cleaningFees = { pietra: prices.cleaningPietra||150, cielo: prices.cleaningCielo||150, villa: prices.cleaningVilla||250 };
-    var total = (nightlyRates[suite]||200) * nights + (cleaningFees[suite]||150);
-    priceEl.value = total;
+    priceEl.value = MarePrices.quote(prices, suite, checkin, checkout).total;
   }
 }
 // Auto-calc wiring handled by event listeners below
@@ -1022,14 +1038,18 @@ function bkEmailL(key, lang) {
 }
 
 function buildBookingEmailHtml(data) {
-  // data: { guest, suite, checkin, checkout, nights, guests, nightlyRate, totalPrice, status, referenceId, lang }
+  // data: { guest, suite, checkin, checkout, nights, guests, totalPrice, status, referenceId, lang }
   var lang       = data.lang || 'en';
   var L          = function(k) { return bkEmailL(k, lang); };
   var suiteLabel = { pietra: 'Suite Pietra', cielo: 'Suite Cielo', villa: 'Villa Completa' }[data.suite] || data.suite;
 
-  // Nightly rate: derive from totalPrice and nights if not passed explicitly
-  var nightlyRate = data.nightlyRate || (data.nights > 0 ? Math.round((parseFloat(data.totalPrice) - (data.cleaningFee || 0)) / data.nights) : 0);
-  var cleaningFee = data.cleaningFee || ({ pietra:150, cielo:150, villa:250 }[data.suite] || 150);
+  // Season by season when the total is the calculated one, otherwise an average
+  var quote = MarePrices.quote(prices, data.suite, data.checkin, data.checkout);
+  if (quote.total !== parseFloat(data.totalPrice)) quote = null;
+  var cleaningFee = prices[{ pietra: 'cleaningPietra', cielo: 'cleaningCielo', villa: 'cleaningVilla' }[data.suite]] || 150;
+  var average = data.nights > 0 ? Math.round((parseFloat(data.totalPrice) - cleaningFee) / data.nights) : 0;
+  var rateText = (quote ? quote.parts : [{ price: average, nights: data.nights }])
+    .map(function(part) { return '&euro;' + part.price + ' &times; ' + part.nights; }).join('<br>+ ');
 
   var headline = data.status === 'confirmed' ? L('bookingConfirmed') : L('bookingReceived');
 
@@ -1075,7 +1095,7 @@ function buildBookingEmailHtml(data) {
   ROW(L('checkout'), fmtShort(data.checkout) + ' &middot; ' + L('by')   + ' 10:00') +
   ROW(L('nights'),   data.nights) +
   ROW(L('guests'),   data.guests) +
-  ROW(L('nightlyRate'), '&euro;' + nightlyRate + ' &times; ' + data.nights) +
+  ROW(L('nightlyRate'), rateText) +
   ROW(L('cleaningFee'), '&euro;' + cleaningFee) +
   // Total row — bigger, gold
   '<tr><td style="padding:16px 32px" colspan="2">' +
@@ -1286,20 +1306,114 @@ function deleteEntry(id, type) {
     .catch(function(e) { showToast('Error: ' + e.message); });
 }
 
+// SEASONS
+var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var SUITE_LABELS = {pietra:'Suite Pietra', cielo:'Suite Cielo', villa:'Villa Completa'};
+
+function dayLabel(day) { return parseInt(day.slice(3), 10) + ' ' + MONTH_NAMES[parseInt(day.slice(0, 2), 10) - 1]; }
+
+function dayPicker(field, label, value) {
+  function options(names, chosen, first) {
+    return '<option value="">' + first + '</option>' + names.map(function(name, i) {
+      var v = ('0' + (i + 1)).slice(-2);
+      return '<option value="' + v + '"' + (v === chosen ? ' selected' : '') + '>' + name + '</option>';
+    }).join('');
+  }
+  var days = [];
+  for (var d = 1; d <= 31; d++) days.push(d);
+  var v = value || '';
+  return '<div class="form-group"><span class="form-label">' + label + '</span><div class="season-day">'
+    + '<select class="form-select" data-f="' + field + 'Day" aria-label="' + label + ', day">' + options(days, v.slice(3), 'Day') + '</select>'
+    + '<select class="form-select" data-f="' + field + 'Month" aria-label="' + label + ', month">' + options(MONTH_NAMES, v.slice(0, 2), 'Month') + '</select>'
+    + '</div></div>';
+}
+
+function addSeason(s) {
+  var box = document.createElement('div');
+  box.className = 'season';
+  box.innerHTML = '<div class="form-group" style="margin-bottom:12px"><label class="form-label">Season name'
+    + '<input type="text" class="form-input" data-f="name" maxlength="40" placeholder="For example High season" style="margin-top:6px" value="' + esc(s.name || '') + '"></label></div>'
+    + '<div class="season-dates">' + dayPicker('from', 'First night', s.from) + dayPicker('to', 'Last night', s.to) + '</div>'
+    + '<div class="season-prices">' + Object.keys(SUITE_LABELS).map(function(suite) {
+        return '<div class="form-group"><label class="form-label">' + SUITE_LABELS[suite].replace('Suite ', '').replace(' Completa', '') + ' €'
+          + '<input type="number" class="form-input" min="20" max="5000" data-f="' + suite + '" style="margin-top:6px" value="' + esc(s[suite] || '') + '"></label></div>';
+      }).join('') + '</div>'
+    + '<button class="btn btn-red" type="button">Remove</button>';
+  box.querySelector('.btn-red').addEventListener('click', function() { box.remove(); updateSeasonSummary(); });
+  document.getElementById('seasonList').appendChild(box);
+}
+
+function renderSeasons(seasons) {
+  document.getElementById('seasonList').innerHTML = '';
+  seasons.forEach(addSeason);
+  updateSeasonSummary();
+}
+
+// What is typed in the form right now, in the shape that is saved.
+function readPricing() {
+  function num(id) { return Number(document.getElementById(id).value); }
+  var seasons = Array.prototype.map.call(document.querySelectorAll('#seasonList .season'), function(box, i) {
+    function f(name) { return box.querySelector('[data-f="' + name + '"]').value.trim(); }
+    return {
+      name: f('name') || 'Season ' + (i + 1),
+      from: f('fromMonth') + '-' + f('fromDay'), to: f('toMonth') + '-' + f('toDay'),
+      pietra: Number(f('pietra')), cielo: Number(f('cielo')), villa: Number(f('villa'))
+    };
+  });
+  // Keeps anything else that is stored with the prices, such as a suite discount
+  return Object.assign({}, prices, {
+    pietra: num('pricePietra'), cielo: num('priceCielo'), villa: num('priceVilla'),
+    cleaningPietra: num('cleaningPietra'), cleaningCielo: num('cleaningPietra'), cleaningVilla: num('cleaningVilla'),
+    minStay: num('minStay'), seasons: seasons
+  });
+}
+
+// Returns what is wrong, or an empty string. The limits match _site-src/sync_prices.py.
+function pricingProblem(p) {
+  function badPrice(n) { return !(n % 1 === 0 && n >= 20 && n <= 5000); }
+  function badFee(n) { return !(n % 1 === 0 && n >= 1 && n <= 2000); }
+  for (var suite in SUITE_LABELS) {
+    if (badPrice(p[suite])) return 'The standard price of ' + SUITE_LABELS[suite] + ' must be a whole number from 20 to 5000.';
+  }
+  if (badFee(p.cleaningPietra) || badFee(p.cleaningVilla)) return 'The cleaning fees must be whole numbers from 1 to 2000.';
+  if (!(p.minStay % 1 === 0 && p.minStay >= 1)) return 'The minimum stay must be 1 night or more.';
+  for (var i = 0; i < p.seasons.length; i++) {
+    var s = p.seasons[i];
+    if (!MarePrices.validDay(s.from)) return s.name + ': choose a real date for the first night.';
+    if (!MarePrices.validDay(s.to)) return s.name + ': choose a real date for the last night.';
+    for (var key in SUITE_LABELS) {
+      if (badPrice(s[key])) return s.name + ': the price of ' + SUITE_LABELS[key] + ' must be a whole number from 20 to 5000.';
+    }
+  }
+  var clash = MarePrices.overlap(p.seasons);
+  if (clash) return clash[0].name + ' and ' + clash[1].name + ' share some dates. Each night can be in one season only.';
+  return '';
+}
+
+function updateSeasonSummary() {
+  var p = readPricing();
+  var el = document.getElementById('seasonSummary');
+  document.getElementById('pricingError').hidden = true;
+  if (!p.seasons.length) { el.textContent = 'No seasons yet: the standard prices apply all year.'; return; }
+  if (pricingProblem(p)) { el.textContent = ''; return; }
+  var gaps = MarePrices.gaps(p).map(function(g) { return g[0] === g[1] ? dayLabel(g[0]) : dayLabel(g[0]) + ' to ' + dayLabel(g[1]); });
+  el.textContent = (gaps.length ? 'Standard prices apply: ' + gaps.join(', ') + '.' : 'The seasons cover the whole year, so the standard prices are not used.')
+    + ' The website will show: ' + Object.keys(SUITE_LABELS).map(function(suite) {
+      return SUITE_LABELS[suite] + ' from €' + MarePrices.cheapest(p, suite).price;
+    }).join(', ') + '.';
+}
+
 // SAVE SETTINGS
 function savePricing() {
-  var p = {
-    pietra: parseInt(document.getElementById('pricePietra').value),
-    cielo: parseInt(document.getElementById('priceCielo').value),
-    villa: parseInt(document.getElementById('priceVilla').value),
-    cleaningPietra: parseInt(document.getElementById('cleaningPietra').value),
-    cleaningCielo: parseInt(document.getElementById('cleaningPietra').value),
-    cleaningVilla: parseInt(document.getElementById('cleaningVilla').value),
-    minStay: parseInt(document.getElementById('minStay').value)
-  };
-  prices = p;
+  if (!pricesLoaded) { showToast('The saved prices did not load. Reload the page first.'); return; }
+  var p = readPricing();
+  var problem = pricingProblem(p);
+  var errorEl = document.getElementById('pricingError');
+  errorEl.textContent = problem;
+  errorEl.hidden = !problem;
+  if (problem) return;
   sbUpsert('settings', {key:'prices', value:p})
-    .then(function() { showToast('Pricing saved'); })
+    .then(function() { prices = p; showToast('Pricing saved'); })
     .catch(function(e) { showToast('Error: ' + e.message); });
 }
 
@@ -1872,6 +1986,8 @@ document.getElementById('cancelBlockBtn').addEventListener('click', function() {
 document.getElementById('saveBookingBtn').addEventListener('click', saveBooking);
 document.getElementById('saveBlockBtn').addEventListener('click', saveBlock);
 document.getElementById('savePricingBtn').addEventListener('click', savePricing);
+document.getElementById('addSeasonBtn').addEventListener('click', function() { addSeason({}); updateSeasonSummary(); });
+document.getElementById('panel-settings').addEventListener('input', updateSeasonSummary);
 document.getElementById('saveIcalBtn').addEventListener('click', saveIcal);
 document.getElementById('saveContactBtn').addEventListener('click', saveContact);
 document.getElementById('saveTokiBtn').addEventListener('click', saveToki);

@@ -2,7 +2,7 @@
 // A guest proves a booking is theirs with their email and booking reference.
 import { CORS, email, errorResponse, json, language, limit, PublicError, serviceClient, text } from "../_shared/http.ts";
 import {
-  checkCoupon, checkDates, daysBetween, isHighSeason, loadRates, parseSuite, requireAvailable, today,
+  checkCoupon, checkDates, daysBetween, isHighSeason, loadPrices, parseSuite, quoteStay, requireAvailable, today,
 } from "../_shared/booking.ts";
 import { type BookingRow, cancelEmails, changeEmails, registrationEmail, sendEmails } from "../_shared/emails.ts";
 import { couponEmail } from "../_shared/coupon-email.ts";
@@ -43,8 +43,8 @@ const actions: Record<string, (req: Request, body: Body) => Promise<unknown>> = 
     const b = await findBooking(req, body);
     requireActive(b);
     const suite = body.suite ? parseSuite(body.suite) : b.suite;
-    const { price, cleaning, minStay } = await loadRates(db, suite);
-    const nights = checkDates(body.checkin, body.checkout, minStay);
+    const prices = await loadPrices(db);
+    const nights = checkDates(body.checkin, body.checkout, prices.minStay);
 
     const daysLeft = daysBetween(today(), b.checkin);
     const highSeason = isHighSeason(b.checkin);
@@ -59,7 +59,7 @@ const actions: Record<string, (req: Request, body: Body) => Promise<unknown>> = 
 
     await requireAvailable(db, suite, body.checkin, body.checkout, b.reference_id);
 
-    const total = nights * price + cleaning;
+    const { parts, nightsTotal, cleaning, total } = quoteStay(prices, suite, body.checkin, body.checkout);
     const diff = total - b.total_price;
     const dates = { checkin: body.checkin, checkout: body.checkout, nights };
     const { error } = await db.from("bookings").update({ ...dates, suite, total_price: total }).eq("id", b.id);
@@ -90,7 +90,7 @@ const actions: Record<string, (req: Request, body: Body) => Promise<unknown>> = 
     });
     if (eventError) throw eventError;
 
-    const change = { suite, ...dates, price, cleaning, total, diff };
+    const change = { suite, ...dates, parts, nightsTotal, cleaning, total, diff };
     await sendEmails(changeEmails(b, change, language(body.lang)));
     return { change, booking: { ...b, suite, ...dates, total_price: total } };
   },

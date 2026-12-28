@@ -51,3 +51,12 @@ Bookings made on the website or added by hand are never changed.
 
 To put it live: run `sql/03_calendar_sync.sql`, deploy `sync-ical`, merge the pages, and run `sql/04_calendar_schedule.sql`.
 To see what a sync would do without saving anything, send it `{"preview": true}`.
+
+## Prices and seasons
+
+The admin page saves prices and seasons in the `settings` row with the key `prices`. `prices.js` in the root of the
+repository turns them into the cost of a stay. The home page, the admin page and the functions all load that one file,
+so the guest is charged what the page shows. Without seasons the standard prices apply all year.
+
+After changing `prices.js`, redeploy `create-checkout-session` and `guest-api` too: the live functions are pinned to a
+commit. Deploy them before merging the pages.

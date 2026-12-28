@@ -1,7 +1,7 @@
 // Creates the Stripe payment page. The price, dates and availability are worked out here.
 import { CORS, email, errorResponse, json, language, limit, PublicError, serviceClient, text } from "../_shared/http.ts";
 import {
-  checkCoupon, checkDates, isHighSeason, loadRates, MAX_GUESTS, parseSuite, requireAvailable, SUITE_NAMES,
+  checkCoupon, checkDates, isHighSeason, loadPrices, MAX_GUESTS, parseSuite, quoteStay, requireAvailable, SUITE_NAMES,
 } from "../_shared/booking.ts";
 
 const db = serviceClient();
@@ -19,9 +19,9 @@ Deno.serve(async (req) => {
     await limit(req, db, "checkout", 20, 3600);
 
     const suite = parseSuite(booking.suite);
-    const { price, cleaning, minStay } = await loadRates(db, suite);
+    const prices = await loadPrices(db);
     const { checkin, checkout } = booking;
-    const nights = checkDates(checkin, checkout, minStay);
+    const nights = checkDates(checkin, checkout, prices.minStay);
     const guests = Number(booking.guests);
     if (!Number.isInteger(guests) || guests < 1 || guests > MAX_GUESTS[suite]) {
       throw new PublicError("bad_guests", `${SUITE_NAMES[suite]} takes up to ${MAX_GUESTS[suite]} guests.`);
@@ -33,7 +33,8 @@ Deno.serve(async (req) => {
 
     const coupon = text(booking.coupon, 20).toUpperCase();
     const pct = coupon ? await checkCoupon(db, coupon) : 0;
-    const total = nights * price - Math.round(nights * price * pct / 100) + cleaning;
+    const { nightsTotal, cleaning } = quoteStay(prices, suite, checkin, checkout);
+    const total = nightsTotal - Math.round(nightsTotal * pct / 100) + cleaning;
 
     const id = Date.now();
     const ref = "MM-" + crypto.randomUUID().replaceAll("-", "").slice(0, 10).toUpperCase();
