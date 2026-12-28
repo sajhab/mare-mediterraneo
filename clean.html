@@ -186,11 +186,14 @@ body{background:var(--notte);color:var(--text);font-family:'Tenor Sans',sans-ser
 
 <div class="toast" id="toast"></div>
 
+<script src="staff-auth.js"></script>
 <script>
 var CLEANER = 'Daniela';
+var CLEANER_EMAIL = 'cleaner@maremediterraneo.com'; // the cleaner only types the password
 var SB_URL  = 'https://wbosfegdgizkygxjxjiz.supabase.co';
 var SB_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indib3NmZWdkZ2l6a3lneGp4aml6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0OTQ5NjksImV4cCI6MjA5NDA3MDk2OX0.aQxHyA8NJmY0LAbRNo6EibF5zN5shQey-JNyI0t-GCg';
 var lang    = 'it';
+var auth = createStaffAuth(SB_URL, SB_KEY, 'cleaner', showLogin);
 var bookings = [];
 var sessions = {}; // { suite: [session,...] }
 var currentTab = 'today';
@@ -203,6 +206,7 @@ var TXT = {
   it:{
     sub:'Portale Pulizie', btn:'Entra', err:'Password errata', exit:'Esci',
     gm:'Buongiorno', ga:'Buon pomeriggio', ge:'Buonasera',
+    failed:'Non salvato, riprova',
     today:'Oggi', upcoming:'Prossime', history:'Storico',
     all:'Tutte', allH:'Tutto',
     needsClean:'Da Pulire', inProgress:'In Corso', done:'Completata', free:'Libera',
@@ -220,6 +224,7 @@ var TXT = {
   en:{
     sub:'Cleaner Portal', btn:'Enter', err:'Wrong password', exit:'Exit',
     gm:'Good morning', ga:'Good afternoon', ge:'Good evening',
+    failed:'Not saved, please try again',
     today:'Today', upcoming:'Upcoming', history:'History',
     all:'All', allH:'All',
     needsClean:'Clean Now', inProgress:'In Progress', done:'Done', free:'Free',
@@ -240,23 +245,21 @@ function dStr(d){ return d.toISOString().split('T')[0]; }
 function addDays(s,n){ var d=new Date(s+'T00:00:00'); d.setDate(d.getDate()+n); return dStr(d); }
 function fmtDate(s){ return new Date(s+'T00:00:00').toLocaleDateString(lang==='it'?'it-IT':'en-GB',{weekday:'short',day:'numeric',month:'short'}); }
 function fmtTime(ts){ if(!ts) return '—'; return new Date(ts).toLocaleTimeString(lang==='it'?'it-IT':'en-GB',{hour:'2-digit',minute:'2-digit'}); }
-function sbH(){ return {'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=representation'}; }
+function sbH(){ return {'apikey':SB_KEY,'Content-Type':'application/json','Prefer':'return=representation'}; }
 function showToast(m){ var t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(function(){t.classList.remove('show');},2500); }
 
 // ── SUPABASE ──────────────────────────────────────────────────
+function sbRead(r){
+  return r.json().then(function(d){ if(!r.ok) throw new Error(d.message||'Error '+r.status); return d; });
+}
 function sbGet(table, q){
-  return fetch(SB_URL+'/rest/v1/'+table+'?'+q, {headers:sbH()})
-    .then(function(r){ return r.json(); })
-    .then(function(d){ return Array.isArray(d)?d:[]; })
-    .catch(function(){ return []; });
+  return auth.fetch(SB_URL+'/rest/v1/'+table+'?'+q, {headers:sbH()}).then(sbRead);
 }
 function sbPost(table, data){
-  return fetch(SB_URL+'/rest/v1/'+table, {method:'POST',headers:sbH(),body:JSON.stringify(data)})
-    .then(function(r){ return r.json(); });
+  return auth.fetch(SB_URL+'/rest/v1/'+table, {method:'POST',headers:sbH(),body:JSON.stringify(data)}).then(sbRead);
 }
 function sbPatch(table, q, data){
-  return fetch(SB_URL+'/rest/v1/'+table+'?'+q, {method:'PATCH',headers:sbH(),body:JSON.stringify(data)})
-    .then(function(r){ return r.json(); });
+  return auth.fetch(SB_URL+'/rest/v1/'+table+'?'+q, {method:'PATCH',headers:sbH(),body:JSON.stringify(data)}).then(sbRead);
 }
 
 // ── LOAD ──────────────────────────────────────────────────────
@@ -264,7 +267,7 @@ function loadData(cb){
   var today = dStr(new Date());
   var far   = addDays(today, 365);
   Promise.all([
-    sbGet('bookings',  'order=checkin.asc&checkout=gte.'+addDays(today,-1)+'&checkin=lte.'+far+'&status=eq.confirmed'),
+    sbPost('rpc/cleaner_bookings', {from_date:addDays(today,-1), to_date:far}),
     sbGet('cleaning_sessions', 'order=date.desc')
   ]).then(function(res){
     bookings = res[0];
@@ -274,6 +277,9 @@ function loadData(cb){
       sessions[s.suite].push(s);
     });
     if(cb) cb();
+  }).catch(function(e){
+    console.error(e);
+    document.getElementById('todayContent').innerHTML='<div class="empty">'+(lang==='it'?'Errore di connessione. Ricarica la pagina.':'Connection error. Please reload the page.')+'</div>';
   });
 }
 
@@ -450,7 +456,9 @@ async function confirmStartCleaning(suite){
   if(getSession(suite, today)){ renderToday(); return; }
   var n = _pickerSelection[suite] || 1;
   var row = {suite:suite, date:today, status:'in_progress', started_at:new Date().toISOString(), cleaner:CLEANER, num_cleaners:n, checklist:{}, notes:''};
-  var result = await sbPost('cleaning_sessions', row);
+  var result;
+  try { result = await sbPost('cleaning_sessions', row); }
+  catch(e){ showToast(tx('failed')); return; }
   var s = Array.isArray(result) ? result[0] : result;
   if(!sessions[suite]) sessions[suite]=[];
   sessions[suite].unshift(s);
@@ -464,7 +472,8 @@ async function markDone(suite){
   var sess  = getSession(suite, today);
   if(!sess) return;
   var now = new Date().toISOString();
-  await sbPatch('cleaning_sessions', 'id=eq.'+sess.id, {status:'done', completed_at:now});
+  try { await sbPatch('cleaning_sessions', 'id=eq.'+sess.id, {status:'done', completed_at:now}); }
+  catch(e){ showToast(tx('failed')); return; }
   sess.status='done'; sess.completed_at=now;
   showToast(lang==='it'?'Pulizia completata ✓':'Done ✓');
   renderToday();
@@ -474,7 +483,8 @@ async function undoDone(suite){
   var today = dStr(new Date());
   var sess  = getSession(suite, today);
   if(!sess) return;
-  await sbPatch('cleaning_sessions', 'id=eq.'+sess.id, {status:'in_progress', completed_at:null});
+  try { await sbPatch('cleaning_sessions', 'id=eq.'+sess.id, {status:'in_progress', completed_at:null}); }
+  catch(e){ showToast(tx('failed')); return; }
   sess.status='in_progress'; sess.completed_at=null;
   renderToday();
 }
@@ -518,10 +528,10 @@ function renderUpcoming(){
     var tagLbl   = e.type==='out' ? tx('tout') : tx('tin');
     var action, sub;
     if(e.type==='out'){
-      action = e.guest ? e.guest+(lang==='it'?' lascia':' checks out') : tx('tout');
+      action = e.guest ? esc(e.guest)+(lang==='it'?' lascia':' checks out') : tx('tout');
       sub    = '10:00';
     } else {
-      action = e.guest ? e.guest+(lang==='it'?' arriva':' arrives') : tx('tin');
+      action = e.guest ? esc(e.guest)+(lang==='it'?' arriva':' arrives') : tx('tin');
       sub    = '15:00';
     }
     h += '<div class="upcoming-card">';
@@ -556,8 +566,8 @@ function renderHistory(){
       dur=mins+'m';
     }
     h+='<div class="hist-card">';
-    h+='<div class="hist-top"><div><div class="hist-suite">'+(SUITE_NAMES[s.suite]||s.suite)+'</div>';
-    h+='<div class="hist-cleaner">'+(s.cleaner||'—')+'</div></div>';
+    h+='<div class="hist-top"><div><div class="hist-suite">'+esc(SUITE_NAMES[s.suite]||s.suite)+'</div>';
+    h+='<div class="hist-cleaner">'+esc(s.cleaner||'—')+'</div></div>';
     h+='<div class="hist-date">'+fmtDate(s.date)+'</div></div>';
     h+='<div class="hist-meta">';
     if(s.started_at)   h+='<span>'+tx('started')+': '+fmtTime(s.started_at)+'</span>';
@@ -641,42 +651,41 @@ function initDateFilters(){
 }
 
 // ── LOGIN ─────────────────────────────────────────────────────
+function showLogin(){
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('app').style.display='none';
+}
+function showApp(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  renderHeader();
+  loadData(function(){ switchTab(currentTab); renderToday(); });
+}
 document.getElementById('loginBtn').addEventListener('click', async function(){
   var pass=document.getElementById('loginPass').value;
   if(!pass) return;
   var btn=this, errEl=document.getElementById('loginError');
   btn.disabled=true; errEl.style.display='none';
   try{
-    var res=await fetch(SB_URL+'/rest/v1/settings?key=eq.clean_password&select=value&apikey='+SB_KEY);
-    var rows=await res.json();
-    var stored=rows&&rows[0]&&rows[0].value?rows[0].value.hash:null;
-    if(!stored){ errEl.textContent='Password not configured'; errEl.style.display='block'; }
-    else{
-      var enc=new TextEncoder();
-      var buf=await crypto.subtle.digest('SHA-256',enc.encode(pass));
-      var hex=Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
-      if(hex===stored){
-        document.getElementById('loginPass').value='';
-        document.getElementById('loginScreen').style.display='none';
-        document.getElementById('app').style.display='block';
-        renderHeader();
-        initDateFilters();
-        loadData(function(){ renderToday(); });
-      } else {
-        errEl.style.display='block'; errEl.textContent=tx('err');
-        document.getElementById('loginPass').value='';
-      }
-    }
-  } catch(e){ errEl.textContent='Connection error'; errEl.style.display='block'; }
+    await auth.signIn(CLEANER_EMAIL, pass);
+    showApp();
+  } catch(e){
+    errEl.textContent = e.status===400 ? tx('err') : e.status===429 ? (lang==='it'?'Troppi tentativi, aspetta qualche minuto':'Too many attempts, wait a few minutes') : 'Connection error';
+    errEl.style.display='block';
+  }
+  document.getElementById('loginPass').value='';
   btn.disabled=false;
 });
 
 document.getElementById('loginPass').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('loginBtn').click(); });
-document.getElementById('exitBtn').addEventListener('click',function(){ document.getElementById('loginScreen').style.display='flex'; document.getElementById('app').style.display='none'; });
+document.getElementById('exitBtn').addEventListener('click',function(){ auth.signOut(); });
 document.getElementById('lLangIt').addEventListener('click',function(){ setLang('it',true); });
 document.getElementById('lLangEn').addEventListener('click',function(){ setLang('en',true); });
 document.getElementById('aLangIt').addEventListener('click',function(){ setLang('it',false); });
 document.getElementById('aLangEn').addEventListener('click',function(){ setLang('en',false); });
+
+initDateFilters();
+if(auth.signedIn()) showApp();
 </script>
 </body>
 </html>

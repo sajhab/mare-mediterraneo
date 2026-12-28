@@ -559,6 +559,21 @@
       return params.get(name);
     }
 
+    async function guestApi(action, data) {
+      const r = await fetch(SB_URL + '/functions/v1/guest-api', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY },
+        body: JSON.stringify({ action, ...data })
+      });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(out.error || 'Something went wrong. Please try again.');
+      return out;
+    }
+
+    function esc(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    }
+
 async function loadRegistration() {
   const token = getQueryParam('token');
   if (!token) {
@@ -568,39 +583,7 @@ async function loadRegistration() {
   }
 
   try {
-    const r = await fetch(SB_URL + '/rest/v1/guest_registrations?registration_token=eq.' + encodeURIComponent(token) + '&apikey=' + SB_KEY);
-    if (!r.ok) {
-      showError('Unable to load registration');
-      document.getElementById('registrationForm').style.display = 'none';
-      return;
-    }
-
-    const regs = await r.json();
-    if (!regs || regs.length === 0) {
-      showError('Registration not found. Please check your link.');
-      document.getElementById('registrationForm').style.display = 'none';
-      return;
-    }
-
-    currentRegistration = regs[0];
-
-    // Check if link has expired
-    if (currentRegistration.expires_at) {
-      const expiresAt = new Date(currentRegistration.expires_at);
-      const now = new Date();
-      if (now > expiresAt) {
-        showError('This registration link has expired. Please contact the property to register your guests.');
-        document.getElementById('registrationForm').style.display = 'none';
-        return;
-      }
-    }
-
-    // Check if already submitted
-    if (currentRegistration.submitted_at) {
-      showError('This registration has already been submitted. Thank you!');
-      document.getElementById('registrationForm').style.display = 'none';
-      return;
-    }
+    currentRegistration = await guestApi('registration_open', { token });
 
     document.getElementById('suiteName').textContent = currentRegistration.suite;
     document.getElementById('checkinDate').textContent = currentRegistration.checkin;
@@ -611,7 +594,7 @@ async function loadRegistration() {
 
   } catch (e) {
     console.error('Load error:', e);
-    showError('Error loading registration: ' + e.message);
+    showError(e.message);
     document.getElementById('registrationForm').style.display = 'none';
   }
 }
@@ -658,22 +641,22 @@ async function loadRegistration() {
           <div class="form-row">
             <div class="form-group">
               <label class="form-label">${t('firstName')} *</label>
-              <input type="text" class="form-input" placeholder="John" value="${guest.firstName}" onchange="guests[${index}].firstName = this.value" required>
+              <input type="text" class="form-input" placeholder="John" value="${esc(guest.firstName)}" onchange="guests[${index}].firstName = this.value" required>
             </div>
             <div class="form-group">
               <label class="form-label">${t('lastName')} *</label>
-              <input type="text" class="form-input" placeholder="Doe" value="${guest.lastName}" onchange="guests[${index}].lastName = this.value" required>
+              <input type="text" class="form-input" placeholder="Doe" value="${esc(guest.lastName)}" onchange="guests[${index}].lastName = this.value" required>
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-group">
               <label class="form-label">${t('dateOfBirth')} *</label>
-              <input type="date" class="form-input" value="${guest.dateOfBirth}" onchange="guests[${index}].dateOfBirth = this.value" required>
+              <input type="date" class="form-input" value="${esc(guest.dateOfBirth)}" onchange="guests[${index}].dateOfBirth = this.value" required>
             </div>
             <div class="form-group">
               <label class="form-label">${t('placeOfBirth')} *</label>
-              <input type="text" class="form-input" placeholder="London, UK" value="${guest.placeOfBirth}" onchange="guests[${index}].placeOfBirth = this.value" required>
+              <input type="text" class="form-input" placeholder="London, UK" value="${esc(guest.placeOfBirth)}" onchange="guests[${index}].placeOfBirth = this.value" required>
             </div>
           </div>
 
@@ -689,7 +672,7 @@ async function loadRegistration() {
             </div>
             <div class="form-group">
               <label class="form-label">${t('nationality')} *</label>
-              <input type="text" class="form-input" placeholder="Italian" value="${guest.nationality}" onchange="guests[${index}].nationality = this.value" required>
+              <input type="text" class="form-input" placeholder="Italian" value="${esc(guest.nationality)}" onchange="guests[${index}].nationality = this.value" required>
             </div>
           </div>
 
@@ -704,18 +687,18 @@ async function loadRegistration() {
             </div>
             <div class="form-group">
               <label class="form-label">${t('documentNumber')} *</label>
-              <input type="text" class="form-input" placeholder="AB123456" value="${guest.documentNumber}" onchange="guests[${index}].documentNumber = this.value" required>
+              <input type="text" class="form-input" placeholder="AB123456" value="${esc(guest.documentNumber)}" onchange="guests[${index}].documentNumber = this.value" required>
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-group">
               <label class="form-label">${t('issuingAuthority')} *</label>
-              <input type="text" class="form-input" placeholder="UK Home Office" value="${guest.issuingAuthority}" onchange="guests[${index}].issuingAuthority = this.value" required>
+              <input type="text" class="form-input" placeholder="UK Home Office" value="${esc(guest.issuingAuthority)}" onchange="guests[${index}].issuingAuthority = this.value" required>
             </div>
             <div class="form-group">
               <label class="form-label">${t('placeOfIssue')} *</label>
-              <input type="text" class="form-input" placeholder="London" value="${guest.placeOfIssue}" onchange="guests[${index}].placeOfIssue = this.value" required>
+              <input type="text" class="form-input" placeholder="London" value="${esc(guest.placeOfIssue)}" onchange="guests[${index}].placeOfIssue = this.value" required>
             </div>
           </div>
         `;
@@ -754,61 +737,18 @@ async function loadRegistration() {
       submitBtn.innerHTML = '<span class="loading"></span>Submitting...';
 
       try {
-        const r = await fetch(SB_URL + '/rest/v1/guest_registrations?registration_token=eq.' + encodeURIComponent(currentRegistration.registration_token), {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': SB_KEY,
-            'Authorization': 'Bearer ' + SB_KEY
-          },
-          body: JSON.stringify({
-            guests: guests,
-            submitted_at: new Date().toISOString()
-          })
-        });
-
-        if (!r.ok) {
-          const errText = await r.text();
-          console.error('Submit error:', r.status, errText);
-          showError('Error submitting registration (status ' + r.status + ')');
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = t('submit');
-          return;
-        }
+        await guestApi('registration_submit', { token: getQueryParam('token'), guests });
 
         document.getElementById('registrationForm').style.display = 'none';
         document.getElementById('errorBox').style.display = 'none';
         document.getElementById('successBox').textContent = t('success');
         document.getElementById('successBox').style.display = 'block';
 
-        sendNotificationEmail();
-
       } catch (e) {
         console.error('Error:', e);
-        showError('Error: ' + e.message);
+        showError(e.message);
         submitBtn.disabled = false;
         submitBtn.innerHTML = t('submit');
-      }
-    }
-
-    async function sendNotificationEmail() {
-      try {
-        await fetch(SB_URL + '/functions/v1/send-guest-registration-email', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + SB_KEY
-          },
-          body: JSON.stringify({
-            suite: currentRegistration.suite,
-            guests: guests,
-            checkin: currentRegistration.checkin,
-            checkout: currentRegistration.checkout,
-            owner_email: 'online.mmarts@gmail.com'
-          })
-        });
-      } catch (e) {
-        console.error('Email send error:', e);
       }
     }
 

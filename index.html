@@ -1870,6 +1870,7 @@ window.setLang=function(l){if(_slOrig)_slOrig(l);updateStripCaptions();};
 <script>
 var SB_URL_R='https://wbosfegdgizkygxjxjiz.supabase.co';
 var SB_KEY_R='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indib3NmZWdkZ2l6a3lneGp4aml6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0OTQ5NjksImV4cCI6MjA5NDA3MDk2OX0.aQxHyA8NJmY0LAbRNo6EibF5zN5shQey-JNyI0t-GCg';
+function revEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}
 function revOpenForm(){
   document.getElementById('revOverlay').style.display='flex';
   document.body.style.overflow='hidden';
@@ -1912,7 +1913,7 @@ function revSubmit(){
   });
 }
 (function loadApprovedReviews(){
-  fetch(SB_URL_R+'/rest/v1/reviews?status=eq.approved&order=created_at.desc&apikey='+SB_KEY_R,{headers:{'apikey':SB_KEY_R,'Authorization':'Bearer '+SB_KEY_R}})
+  fetch(SB_URL_R+'/rest/v1/reviews?status=eq.approved&order=created_at.desc',{headers:{'apikey':SB_KEY_R,'Authorization':'Bearer '+SB_KEY_R}})
     .then(function(r){return r.json();})
     .then(function(rows){
       if(!rows||!rows.length)return;
@@ -1922,7 +1923,7 @@ function revSubmit(){
         var card=document.createElement('div');
         card.className='rev-card';
         var stars='★★★★★'.slice(0,rv.rating||5);
-        card.innerHTML='<div class="rev-stars">'+stars+'</div><p class="rev-text">“'+rv.text+'”</p><p class="rev-by">'+rv.guest_name+'</p><p class="rev-suite">'+(sn[rv.suite]||rv.suite)+(rv.stay_month?' · '+rv.stay_month:'')+'</p>';
+        card.innerHTML='<div class="rev-stars">'+stars+'</div><p class="rev-text">“'+revEsc(rv.text)+'”</p><p class="rev-by">'+revEsc(rv.guest_name)+'</p><p class="rev-suite">'+revEsc(sn[rv.suite]||rv.suite)+(rv.stay_month?' · '+revEsc(rv.stay_month):'')+'</p>';
         track.insertBefore(card,track.firstChild);
       });
     }).catch(function(){});
@@ -2276,22 +2277,32 @@ function nCount(ci,co){return Math.round((new Date(co)-new Date(ci))/86400000);}
 function overlaps(s1,e1,s2,e2){return s1<e2&&e1>s2;}
 
 function sbHdrs(){return{'apikey':CFG.SB_KEY,'Authorization':'Bearer '+CFG.SB_KEY,'Content-Type':'application/json','Prefer':'return=representation'};}
-function sbGet(table,extra){
-  var orderCol=table==='blocked_dates'?'from_date':'checkin';
-  var url=CFG.SB_URL+'/rest/v1/'+table+'?apikey='+CFG.SB_KEY+'&order='+orderCol+'.asc'+(extra?'&'+extra:'');
-  return fetch(url,{headers:sbHdrs()}).then(function(r){return r.json();});
+// Asks the server to do something with private data (bookings, coupons, chats).
+// Throws an Error with .code and .data when the server says no.
+async function guestApi(action,data){
+  var r=await fetch(CFG.SB_URL+'/functions/v1/guest-api',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':CFG.SB_KEY,'Authorization':'Bearer '+CFG.SB_KEY},
+    body:JSON.stringify(Object.assign({action:action},data))
+  });
+  var out=await r.json().catch(function(){return {};});
+  if(!r.ok){var e=new Error(out.error||'Something went wrong. Please try again.');e.code=out.code;e.data=out;throw e;}
+  return out;
 }
-function sbInsert(table,obj){
-  return fetch(CFG.SB_URL+'/rest/v1/'+table+'?apikey='+CFG.SB_KEY,{method:'POST',headers:sbHdrs(),body:JSON.stringify(obj)}).then(function(r){return r.json();});
-}
+window.guestApi=guestApi;
 
-function loadAvailability(){
-  sbGet('bookings').then(function(rows){_bookings=Array.isArray(rows)?rows:[];return sbGet('blocked_dates');})
-    .then(function(rows){_blocked=Array.isArray(rows)?rows:[];}).catch(function(){});
+// Taken dates only: no guest details reach the browser.
+function fetchAvailability(){
+  return fetch(CFG.SB_URL+'/rest/v1/rpc/get_availability',{method:'POST',headers:sbHdrs(),body:'{}'})
+    .then(function(r){if(!r.ok)throw new Error('Availability could not be loaded');return r.json();})
+    .then(function(a){_bookings=a.bookings;_blocked=a.blocked;});
 }
+window.mmIsAvailable=async function(suite,ci,co){await fetchAvailability();return !isConflict(suite,ci,co);};
+
+function loadAvailability(){fetchAvailability().catch(function(e){console.error('[MM]',e.message);});}
 
 function loadLivePrices(){
-  fetch(CFG.SB_URL+'/rest/v1/settings?apikey='+CFG.SB_KEY+'&key=eq.prices',{headers:sbHdrs()})
+  fetch(CFG.SB_URL+'/rest/v1/settings?key=eq.prices',{headers:sbHdrs()})
     .then(function(r){return r.json();})
     .then(function(rows){
       if(!rows||!rows[0]||!rows[0].value)return;
@@ -2449,18 +2460,11 @@ window.bkSubmit=async function(){
   btn.disabled=true;
   var loadingLabels={en:'Redirecting to payment...',it:'Reindirizzamento al pagamento...',de:'Weiterleitung zur Zahlung...',fr:'Redirection vers le paiement...'};
   btn.textContent=loadingLabels[lang]||'Redirecting...';
-  var id=Date.now();
-  var ref='MM-'+id.toString(36).toUpperCase();
-  var s=SUITES[BK.suite];
+  // The server works out the price and the booking reference.
   var bookingData={
-    id:id, ref:ref,
-    suite:BK.suite, suiteName:s.name,
-    checkin:BK.checkin, checkout:BK.checkout,
-    nights:BK.nights, guests:BK.guests,
-    total:BK.total, cleaning:s.cleaning,
-    name:BK.name, email:BK.email, phone:BK.phone,
-    message:BK.message||'',
-    lang:lang, source:'direct'
+    suite:BK.suite, checkin:BK.checkin, checkout:BK.checkout, guests:BK.guests,
+    name:BK.name, email:BK.email, phone:BK.phone, message:BK.message||'',
+    coupon:BK.coupon?BK.coupon.code:'', lang:lang, source:'direct'
   };
   try{
     var resp=await fetch(CFG.SB_URL+'/functions/v1/create-checkout-session',{
@@ -2490,7 +2494,7 @@ function bkDots(step){var dots=[qs('bkDot1'),qs('bkDot2'),qs('bkDot3')];var line
 window.mmCloseOverlay=function(){var el=document.getElementById('mm-po');if(el)el.remove();history.replaceState(null,'',location.pathname);};
 (function(){
   var p=new URLSearchParams(location.search);
-  var pay=p.get('payment'), ref=p.get('ref'), pl=p.get('lang')||'en';
+  var pay=p.get('payment'), ref=(p.get('ref')||'').replace(/[^A-Za-z0-9-]/g,''), pl=p.get('lang')||'en';
   if(pay==='success'&&ref){
     var msgs={
       en:'Your booking is confirmed! Reference: <strong>'+ref+'</strong><br><br>A confirmation email is on its way.',
@@ -2999,32 +3003,16 @@ if(!localStorage.getItem('mm_lang_chosen')){
   async function saveTokiChat() {
     const sl = typeof siteLang === 'function' ? siteLang() : 'en';
     const email = verifiedGuest ? verifiedGuest.email : null;
-    const payload = {
-      session_id: tokiSessionId,
-      email:      email,
-      messages:   conversationHistory,
-      lang:       sl,
-      booked:     tokiBooked,
-      updated_at: new Date().toISOString()
-    };
     try {
-      if (!tokiChatDbId) {
-        // First save — INSERT
-        const r = await fetch(SB_URL + '/rest/v1/toki_chats?apikey=' + SB_KEY, {
-          method: 'POST',
-          headers: Object.assign({}, sbHdrs(), {'Prefer':'return=representation'}),
-          body: JSON.stringify(payload)
-        });
-        const rows = await r.json();
-        if (rows && rows[0]) tokiChatDbId = rows[0].id;
-      } else {
-        // Subsequent saves — UPDATE
-        await fetch(SB_URL + '/rest/v1/toki_chats?id=eq.' + tokiChatDbId + '&apikey=' + SB_KEY, {
-          method: 'PATCH',
-          headers: Object.assign({}, sbHdrs(), {'Prefer':'return=minimal'}),
-          body: JSON.stringify(payload)
-        });
-      }
+      const saved = await guestApi('save_chat', {
+        id:         tokiChatDbId,
+        session_id: tokiSessionId,
+        email:      email,
+        messages:   conversationHistory,
+        lang:       sl,
+        booked:     tokiBooked
+      });
+      tokiChatDbId = saved.id;
     } catch(e) { /* non-critical, fail silently */ }
   }
 
@@ -3477,77 +3465,6 @@ if(!localStorage.getItem('mm_lang_chosen')){
     return kw.some(k => lower.includes(k));
   }
 
-  // ── SUPABASE HELPERS ──
-  function sbHdrs() {
-    return { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' };
-  }
-  async function sbFetch(url) {
-    const res = await fetch(url, { headers: sbHdrs() });
-    if (!res.ok) return [];
-    return res.json();
-  }
-  async function sbInsert(table, obj) {
-    const res = await fetch(SB_URL + '/rest/v1/' + table + '?apikey=' + SB_KEY, {
-      method: 'POST', headers: sbHdrs(), body: JSON.stringify(obj)
-    });
-    return res.json();
-  }
-  async function sendEmail(emails) {
-    await fetch(SB_URL + '/functions/v1/send-booking-email', {
-      method: 'POST',
-      headers: { 'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY },
-      body: JSON.stringify({ emails })
-    });
-  }
-
-  // ── AVAILABILITY CHECK (Supabase live) ──
-  function overlaps(s1, e1, s2, e2) { return s1 < e2 && e1 > s2; }
-
-  async function checkAvailability(suite, checkin, checkout, excludeRef) {
-    // Query existing bookings
-    const url = SB_URL + '/rest/v1/bookings'
-      + '?select=suite,checkin,checkout,linked_to_villa,reference_id'
-      + '&or=(status.eq.confirmed,status.eq.pending)'
-      + '&apikey=' + SB_KEY;
-    const rows = await sbFetch(url);
-    const suitesToCheck = suite === 'villa' ? ['pietra','cielo','villa'] : [suite, 'villa'];
-    for (const row of rows) {
-      // Skip the guest's own booking being changed
-      if (excludeRef && row.reference_id === excludeRef) continue;
-      const rs = (row.suite || '').toLowerCase();
-      if (suite === 'villa') {
-        if (['pietra','cielo','villa'].includes(rs) && !row.linked_to_villa &&
-            overlaps(checkin, checkout, row.checkin, row.checkout)) return false;
-      } else {
-        if (suitesToCheck.includes(rs) &&
-            overlaps(checkin, checkout, row.checkin, row.checkout)) return false;
-      }
-    }
-    // Also check blocked_dates
-    const burl = SB_URL + '/rest/v1/blocked_dates?select=suite,from_date,to_date&apikey=' + SB_KEY;
-    const blocked = await sbFetch(burl);
-    for (const b of blocked) {
-      const bs = (b.suite || '').toLowerCase();
-      const applies = bs === 'all' || bs === suite ||
-        (suite === 'villa' && (bs === 'pietra' || bs === 'cielo')) ||
-        (suite !== 'villa' && bs === 'villa');
-      if (applies && overlaps(checkin, checkout, b.from_date, b.to_date)) return false;
-    }
-    return true;
-  }
-
-  // ── FETCH GUEST BOOKINGS (email + reference) ──
-  async function fetchGuestBookings(email, refId) {
-    const url = SB_URL + '/rest/v1/bookings'
-      + '?email=eq.' + encodeURIComponent(email)
-      + '&reference_id=eq.' + encodeURIComponent(refId.toUpperCase())
-      + '&linked_to_villa=eq.false'
-      + '&order=checkin.desc'
-      + '&select=id,suite,checkin,checkout,nights,guests,total_price,reference_id,guest,email,phone,notes,status,created_at'
-      + '&apikey=' + SB_KEY;
-    return sbFetch(url);
-  }
-
   // ── FORMAT BOOKING ──
   function formatBooking(b) {
     const sl = siteLang();
@@ -3606,8 +3523,15 @@ if(!localStorage.getItem('mm_lang_chosen')){
     if (!ref.startsWith('MM-')) ref = 'MM-' + ref;
     showTyping();
     let bookings = [];
-    try { bookings = await fetchGuestBookings(pendingEmail, ref); } catch(e) {}
+    let problem = '';
+    try { bookings = (await guestApi('find_booking', { email: pendingEmail, ref })).bookings; }
+    catch(e) { if (e.code !== 'not_found') problem = e.message; }
     hideTyping();
+    if (problem) {
+      addMessage('toki', problem, ['Try again', 'I need other help']);
+      awaitingRef = true;
+      return;
+    }
     if (!bookings || bookings.length === 0) {
       addMessage('toki', t('badRef'), ['Try again', 'I need other help']);
       awaitingRef = true;
@@ -3797,6 +3721,42 @@ if(!localStorage.getItem('mm_lang_chosen')){
     }
   }
 
+  // The server refused the change: explain why in the guest's language.
+  function showChangeRefused(e, ref, suiteName) {
+    const l = siteLang();
+    const contact  = {en:'Contact us', it:'Contattaci', de:'Kontakt', fr:'Nous contacter'}[l];
+    const question = {en:'I have a question', it:'Ho una domanda', de:'Ich habe eine Frage', fr:"J'ai une question"}[l];
+    if (e.code === 'too_late') {
+      const { daysLeft: daysUntilArrival, deadline: deadlineDays, highSeason } = e.data;
+      const season = highSeason
+        ? { en:'high season (Jun–Sep)', it:'alta stagione (Giu–Set)', de:'Hochsaison (Jun–Sep)', fr:'haute saison (Juin–Sep)' }
+        : { en:'low season (Oct–May)',  it:'bassa stagione (Ott–Mag)', de:'Nebensaison (Okt–Mai)', fr:'basse saison (Oct–Mai)' };
+      addMessage('toki', ({
+          en: 'Unfortunately it\'s too late to change these dates 😔\n\nFor **' + (season.en) + '** bookings, date changes must be requested at least **' + deadlineDays + ' days** before arrival. Your check-in is only **' + daysUntilArrival + ' day' + (daysUntilArrival === 1 ? '' : 's') + '** away.\n\nIf you need to make changes at this stage, please contact us directly.',
+          it: 'Purtroppo è troppo tardi per modificare queste date 😔\n\nPer le prenotazioni in **' + (season.it) + '**, le modifiche devono essere richieste almeno **' + deadlineDays + ' giorni** prima dell\'arrivo. Il tuo check-in è tra soli **' + daysUntilArrival + ' giorn' + (daysUntilArrival === 1 ? 'o' : 'i') + '**.\n\nSe hai bisogno di modifiche, contattaci direttamente.',
+          de: 'Leider ist es zu spät, diese Daten zu ändern 😔\n\nFür Buchungen in der **' + (season.de) + '** müssen Datumsänderungen mindestens **' + deadlineDays + ' Tage** vor der Anreise beantragt werden. Ihre Anreise ist in nur **' + daysUntilArrival + ' Tag' + (daysUntilArrival === 1 ? '' : 'en') + '**.\n\nFür Änderungen in dieser Phase kontaktieren Sie uns bitte direkt.',
+          fr: 'Malheureusement, il est trop tard pour modifier ces dates 😔\n\nPour les réservations en **' + (season.fr) + '**, les modifications doivent être demandées au moins **' + deadlineDays + ' jours** avant l\'arrivée. Votre arrivée est dans seulement **' + daysUntilArrival + ' jour' + (daysUntilArrival === 1 ? '' : 's') + '**.\n\nPour toute modification à ce stade, veuillez nous contacter directement.',
+        })[l], [contact, question]);
+    } else if (e.code === 'already_changed') {
+      addMessage('toki', ({
+          en: 'Mi dispiace! 😔 You have already used your **one free date change** for booking ' + ref + '.\n\nAs per our policy, only one date change is allowed per booking. If you need further assistance, please contact us directly.',
+          it: 'Mi dispiace! 😔 Hai già utilizzato la tua **modifica gratuita delle date** per la prenotazione ' + ref + '.\n\nCome da nostra politica, è consentita una sola modifica per prenotazione. Per ulteriore assistenza, contattaci direttamente.',
+          de: 'Mi dispiace! 😔 Sie haben Ihre **kostenlose Datumsänderung** für Buchung ' + ref + ' bereits genutzt.\n\nGemäß unserer Richtlinie ist pro Buchung nur eine Änderung erlaubt. Für weitere Hilfe kontaktieren Sie uns bitte direkt.',
+          fr: 'Mi dispiace! 😔 Vous avez déjà utilisé votre **modification gratuite** pour la réservation ' + ref + '.\n\nConformément à notre politique, une seule modification est autorisée par réservation. Pour toute aide, contactez-nous directement.',
+        })[l], [contact, question]);
+    } else if (e.code === 'not_available') {
+      const text = {
+          en: 'Mi dispiace! Those dates are **not available** for ' + suiteName + ' 😔\n\nWould you like to try different dates?',
+          it: 'Mi dispiace! Quelle date **non sono disponibili** per ' + suiteName + ' 😔\n\nVuoi provare date diverse?',
+          de: 'Mi dispiace! Diese Daten sind für ' + suiteName + ' **nicht verfügbar** 😔\n\nAndere Daten probieren?',
+          fr: 'Mi dispiace! Ces dates ne sont **pas disponibles** pour ' + suiteName + ' 😔\n\nEssayer d\'autres dates?',
+        }[l];
+      addMessage('toki', text, [{en:'Try different dates',it:'Prova altre date',de:'Andere Daten',fr:'Autres dates'}[l], question]);
+    } else {
+      addMessage('toki', e.message, ['Try again', question]);
+    }
+  }
+
   async function sendDateChangeRequest(newCi, newCo) {
     const b   = pendingDateChange.booking;
     const ref = b.reference_id || ('MM-' + parseInt(b.id).toString(36).toUpperCase());
@@ -3821,216 +3781,29 @@ if(!localStorage.getItem('mm_lang_chosen')){
       return;
     }
 
-    // ── DATE CHANGE DEADLINE POLICY ──
-    // Low season (Oct–May): must request 7+ days before original check-in
-    // High season (Jun–Sep): must request 21+ days before original check-in
-    const b_chk = pendingDateChange.booking;
-    if (b_chk && b_chk.checkin) {
-      const origCheckinDate = new Date(b_chk.checkin + 'T00:00:00');
-      const todayDate = new Date(todayStr + 'T00:00:00');
-      const daysUntilArrival = Math.round((origCheckinDate - todayDate) / 86400000);
-      const origMonth = origCheckinDate.getMonth() + 1; // 1–12
-      const isHighSeason = origMonth >= 6 && origMonth <= 9;
-      const deadlineDays = isHighSeason ? 21 : 7;
-      const seasonLabel = isHighSeason
-        ? { en:'high season (Jun–Sep)', it:'alta stagione (Giu–Set)', de:'Hochsaison (Jun–Sep)', fr:'haute saison (Juin–Sep)' }
-        : { en:'low season (Oct–May)',  it:'bassa stagione (Ott–Mag)', de:'Nebensaison (Okt–Mai)', fr:'basse saison (Oct–Mai)' };
-      const _sl_dc = siteLang();
-      if (daysUntilArrival < deadlineDays) {
-        const tooLateMsg = {
-          en: 'Unfortunately it\'s too late to change these dates 😔\n\nFor **' + (seasonLabel.en) + '** bookings, date changes must be requested at least **' + deadlineDays + ' days** before arrival. Your check-in is only **' + daysUntilArrival + ' day' + (daysUntilArrival === 1 ? '' : 's') + '** away.\n\nIf you need to make changes at this stage, please contact us directly.',
-          it: 'Purtroppo è troppo tardi per modificare queste date 😔\n\nPer le prenotazioni in **' + (seasonLabel.it) + '**, le modifiche devono essere richieste almeno **' + deadlineDays + ' giorni** prima dell\'arrivo. Il tuo check-in è tra soli **' + daysUntilArrival + ' giorn' + (daysUntilArrival === 1 ? 'o' : 'i') + '**.\n\nSe hai bisogno di modifiche, contattaci direttamente.',
-          de: 'Leider ist es zu spät, diese Daten zu ändern 😔\n\nFür Buchungen in der **' + (seasonLabel.de) + '** müssen Datumsänderungen mindestens **' + deadlineDays + ' Tage** vor der Anreise beantragt werden. Ihre Anreise ist in nur **' + daysUntilArrival + ' Tag' + (daysUntilArrival === 1 ? '' : 'en') + '**.\n\nFür Änderungen in dieser Phase kontaktieren Sie uns bitte direkt.',
-          fr: 'Malheureusement, il est trop tard pour modifier ces dates 😔\n\nPour les réservations en **' + (seasonLabel.fr) + '**, les modifications doivent être demandées au moins **' + deadlineDays + ' jours** avant l\'arrivée. Votre arrivée est dans seulement **' + daysUntilArrival + ' jour' + (daysUntilArrival === 1 ? '' : 's') + '**.\n\nPour toute modification à ce stade, veuillez nous contacter directement.',
-        };
-        pendingDateChange = null;
-        addMessage('toki', (tooLateMsg[_sl_dc] || tooLateMsg.en), [
-          { en:'Contact us', it:'Contattaci', de:'Kontakt', fr:'Nous contacter' }[_sl_dc] || 'Contact us',
-          { en:'I have a question', it:'Ho una domanda', de:'Ich habe eine Frage', fr:"J'ai une question" }[_sl_dc] || 'I have a question'
-        ]);
-        return;
-      }
-    }
-    // ── END DATE CHANGE DEADLINE POLICY ──
-
     showTyping();
     try {
-      // 0. Enforce one-free-change-per-booking policy
-      var _evUrl = SB_URL + '/rest/v1/booking_events?booking_ref=eq.' + encodeURIComponent(ref) + '&event_type=eq.changed&select=id&apikey=' + SB_KEY;
-      var _evRes = await fetch(_evUrl, { headers: sbHdrs() });
-      var _evRows = await _evRes.json();
-      var _changesMade = Array.isArray(_evRows) ? _evRows.length : 0;
-      if (_changesMade >= 1) {
+      var newSuite = pendingDateChange.newSuite || b.suite;
+      var result;
+      try {
+        result = await guestApi('change_booking', {
+          email: verifiedGuest.email, ref, suite: newSuite, checkin: newCi, checkout: newCo, lang: siteLang()
+        });
+      } catch(e) {
+        if (!e.code || e.code === 'server_error') throw e;
         hideTyping();
-        var _sl_lim = siteLang();
-        var _limitMsg = ({
-          en: 'Mi dispiace! 😔 You have already used your **one free date change** for booking ' + ref + '.\n\nAs per our policy, only one date change is allowed per booking. If you need further assistance, please contact us directly.',
-          it: 'Mi dispiace! 😔 Hai già utilizzato la tua **modifica gratuita delle date** per la prenotazione ' + ref + '.\n\nCome da nostra politica, è consentita una sola modifica per prenotazione. Per ulteriore assistenza, contattaci direttamente.',
-          de: 'Mi dispiace! 😔 Sie haben Ihre **kostenlose Datumsänderung** für Buchung ' + ref + ' bereits genutzt.\n\nGemäß unserer Richtlinie ist pro Buchung nur eine Änderung erlaubt. Für weitere Hilfe kontaktieren Sie uns bitte direkt.',
-          fr: 'Mi dispiace! 😔 Vous avez déjà utilisé votre **modification gratuite** pour la réservation ' + ref + '.\n\nConformément à notre politique, une seule modification est autorisée par réservation. Pour toute aide, contactez-nous directement.',
-        })[_sl_lim] || 'Mi dispiace! 😔 You have already used your one free date change for booking ' + ref + '. Please contact us directly.';
-        pendingDateChange = null;
-        addMessage('toki', _limitMsg, [
-          {en:'Contact us', it:'Contattaci', de:'Kontakt', fr:'Nous contacter'}[_sl_lim] || 'Contact us',
-          {en:'I have a question', it:'Ho una domanda', de:'Ich habe eine Frage', fr:"J'ai une question"}[_sl_lim] || 'I have a question'
-        ]);
-        return;
-      }
-      // ── END ONE-CHANGE POLICY ──
-
-      // 1. Check availability for new dates — use newSuite if changed
-      var newSuite   = pendingDateChange.newSuite || b.suite;
-      var suiteToCheck = newSuite || b.suite;
-      const avail = await checkAvailability(suiteToCheck, newCi, newCo, b.reference_id);
-      if (!avail) {
-        hideTyping();
-        const _sl2 = siteLang();
-        const _nam = {
-          en: 'Mi dispiace! Those dates are **not available** for ' + (sn[suiteToCheck]||suiteToCheck) + ' 😔\n\nWould you like to try different dates?',
-          it: 'Mi dispiace! Quelle date **non sono disponibili** per ' + (sn[suiteToCheck]||suiteToCheck) + ' 😔\n\nVuoi provare date diverse?',
-          de: 'Mi dispiace! Diese Daten sind für ' + (sn[suiteToCheck]||suiteToCheck) + ' **nicht verfügbar** 😔\n\nAndere Daten probieren?',
-          fr: 'Mi dispiace! Ces dates ne sont **pas disponibles** pour ' + (sn[suiteToCheck]||suiteToCheck) + ' 😔\n\nEssayer d\'autres dates?',
-        };
-        addMessage('toki', (_nam[_sl2]||_nam.en), [
-          {en:'Try different dates',it:'Prova altre date',de:'Andere Daten',fr:'Autres dates'}[_sl2]||'Try different dates',
-          {en:'I have a question',it:'Ho una domanda',de:'Ich habe eine Frage',fr:"J'ai une question"}[_sl2]||'I have a question'
-        ]);
+        showChangeRefused(e, ref, sn[newSuite] || newSuite);
         pendingDateChange = null;
         return;
       }
 
-      // 2. Update the booking row in Supabase
-      var newNights = Math.round((new Date(newCo) - new Date(newCi)) / 86400000);
-      var lp2 = window.LIVE_PRICES || {};
-      var sr2 = { pietra:{price:(lp2.pietra&&lp2.pietra.price)||200,cleaning:(lp2.pietra&&lp2.pietra.cleaning)||150}, cielo:{price:(lp2.cielo&&lp2.cielo.price)||200,cleaning:(lp2.cielo&&lp2.cielo.cleaning)||150}, villa:{price:(lp2.villa&&lp2.villa.price)||350,cleaning:(lp2.villa&&lp2.villa.cleaning)||250} };
-      var newRate = sr2[newSuite] || sr2[b.suite] || sr2.pietra;
-      var newTotalPrice = newNights * newRate.price + newRate.cleaning;
-      var patchBody  = { checkin: newCi, checkout: newCo, nights: newNights, total_price: newTotalPrice };
-      if (newSuite !== b.suite) patchBody.suite = newSuite;
-
-      await fetch(SB_URL + '/rest/v1/bookings?id=eq.' + b.id + '&apikey=' + SB_KEY, {
-        method: 'PATCH',
-        headers: Object.assign({}, sbHdrs(), { 'Prefer': 'return=minimal' }),
-        body: JSON.stringify(patchBody)
-      });
-      // Update linked villa sub-rows dates
-      if (b.suite === 'villa' || newSuite === 'villa') {
-        await fetch(SB_URL + '/rest/v1/bookings?reference_id=eq.' + encodeURIComponent(ref) + '&linked_to_villa=eq.true&apikey=' + SB_KEY, {
-          method: 'PATCH',
-          headers: Object.assign({}, sbHdrs(), { 'Prefer': 'return=minimal' }),
-          body: JSON.stringify({ checkin: newCi, checkout: newCo, nights: newNights })
-        });
-      }
-
-      // 3. Log funnel event
-      var changeType = (newSuite !== b.suite && newSuite) ? 'changed_suite_and_dates' : 'changed_dates';
-      await fetch(SB_URL + '/rest/v1/booking_events?apikey=' + SB_KEY, {
-        method: 'POST',
-        headers: Object.assign({}, sbHdrs(), {'Prefer':'return=minimal'}),
-        body: JSON.stringify({
-          booking_ref: ref,
-          event_type: 'changed',
-          old_data: {suite:b.suite, checkin:b.checkin, checkout:b.checkout, nights:b.nights, total:b.total_price},
-          new_data: {suite:newSuite||b.suite, checkin:newCi, checkout:newCo, nights:newNights, total:newTotalPrice},
-          notes: changeType
-        })
-      });
-
-      // 4. Update verifiedGuest cache so session reflects new dates
-      if (verifiedGuest) {
-        verifiedGuest.bookings = verifiedGuest.bookings.map(bk => {
-          if (bk.id !== b.id) return bk;
-          const updated = { checkin: newCi, checkout: newCo, nights: newNights };
-          if (newSuite && newSuite !== b.suite) updated.suite = newSuite;
-          return Object.assign({}, bk, updated);
-        });
-        saveSession();
-      }
-
-      // 4. Email owner (update notification) + guest (confirmation)
-      var displaySuite = sn[newSuite] || sn[b.suite] || b.suite;
-      var suiteChanged = newSuite && newSuite !== b.suite;
-      var finalSuite   = newSuite || b.suite;
-      // Calculate new price using live prices or fallback defaults
-      var lp = window.LIVE_PRICES || {};
-      var suiteRates = {
-        pietra: { price: (lp.pietra&&lp.pietra.price) || 200, cleaning: (lp.pietra&&lp.pietra.cleaning) || 150 },
-        cielo:  { price: (lp.cielo&&lp.cielo.price)   || 200, cleaning: (lp.cielo&&lp.cielo.cleaning)   || 150 },
-        villa:  { price: (lp.villa&&lp.villa.price)    || 350, cleaning: (lp.villa&&lp.villa.cleaning)   || 250 },
-      };
-      var sr = suiteRates[finalSuite] || suiteRates.pietra;
-      var newNightlyTotal = newNights * sr.price;
-      var newTotal        = newNightlyTotal + sr.cleaning;
-      // orig* must be declared before priceDiff
-      var origSuiteRates = suiteRates[b.suite] || suiteRates.pietra;
-      var origNights     = b.nights || Math.round((new Date(b.checkout) - new Date(b.checkin)) / 86400000);
-      var origTotal      = b.total_price || (origNights * origSuiteRates.price + origSuiteRates.cleaning);
-      var origSuiteName  = sn[b.suite] || b.suite;
-      var priceDiff       = newTotal - parseFloat(origTotal);
-      var eRow    = (k,v) => '<tr><td style="padding:7px 0;border-bottom:1px solid #1a1a2e;color:#888;font-size:11px;text-transform:uppercase">' + k + '</td><td style="padding:7px 0;border-bottom:1px solid #1a1a2e;color:#E8DDD0;text-align:right">' + v + '</td></tr>';
-      var eRowOld = (k,v) => '<tr><td style="padding:7px 0;border-bottom:1px solid #1a1a2e;color:#555;font-size:11px;text-transform:uppercase">' + k + '</td><td style="padding:7px 0;border-bottom:1px solid #1a1a2e;color:#555;text-align:right;text-decoration:line-through">' + v + '</td></tr>';
-      var eRowNew = (k,v) => '<tr><td style="padding:7px 0;border-bottom:1px solid #1a1a2e;color:#27ae60;font-size:11px;text-transform:uppercase">' + k + '</td><td style="padding:7px 0;border-bottom:1px solid #1a1a2e;color:#27ae60;text-align:right;font-weight:600">' + v + '</td></tr>';
-
-
-      // ── OWNER EMAIL ──
-      var ownerHtml = '<div style="background:#0A0A12;padding:28px;font-family:Arial,sans-serif;color:#E8DDD0;max-width:520px">'
-        + '<h2 style="font-family:Georgia,serif;color:#C8963E;margin:0 0 16px">📅 Booking Updated — ' + ref + '</h2>'
-        + eRow('Reference', ref) + eRow('Guest', b.guest) + eRow('Email', b.email) + eRow('Phone', b.phone||'—')
-        + '<tr><td colspan="2" style="padding:14px 0 6px;color:#888;font-size:9px;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid #1a1a2e">Original Booking</td></tr>'
-        + eRowOld('Suite', origSuiteName)
-        + eRowOld('Check-in', b.checkin)
-        + eRowOld('Check-out', b.checkout)
-        + eRowOld('Nights', origNights)
-        + eRowOld('Total', '€' + origTotal)
-        + '<tr><td colspan="2" style="padding:14px 0 6px;color:#27ae60;font-size:9px;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid #1a1a2e">Updated Booking</td></tr>'
-        + (suiteChanged ? eRowNew('Suite', displaySuite) : eRow('Suite', displaySuite))
-        + eRowNew({en:'Check-in',it:'Check-in',de:'Anreise',fr:'Arrivee'}[siteLang()]||'Check-in', newCi + ' · '+({en:'from 15:00',it:'dalle 15:00',de:'ab 15:00',fr:'a partir de 15h'}[siteLang()]||'from 15:00'))
-        + eRowNew({en:'Check-out',it:'Check-out',de:'Abreise',fr:'Depart'}[siteLang()]||'Check-out', newCo + ' · '+({en:'by 10:00',it:'entro le 10:00',de:'bis 10:00',fr:'avant 10h'}[siteLang()]||'by 10:00'))
-        + eRowNew('Nights', newNights)
-        + eRow('Nightly rate', '€' + sr.price + ' × ' + newNights + ' = €' + newNightlyTotal)
-        + eRow('Cleaning fee', '€' + sr.cleaning)
-        + '<tr><td style="padding:10px 0;color:#C8963E;font-size:11px;text-transform:uppercase;font-weight:bold">New total</td><td style="padding:10px 0;color:#C8963E;font-size:20px;font-family:Georgia,serif;text-align:right">€' + newTotal + '</td></tr>'
-        + '</table></div>';
-
-      // ── GUEST EMAIL ──
-      var guestHtml = '<div style="background:#0A0A12;padding:32px;font-family:Arial,sans-serif;color:#E8DDD0;max-width:520px;margin:0 auto">'
-        + '<p style="font-family:Georgia,serif;font-style:italic;font-size:26px;color:#C8B99A;margin:0 0 2px">Mare Mediterraneo</p>'
-        + '<p style="font-size:9px;letter-spacing:3px;color:#555;margin:0 0 24px">Torre Chianca · Salento · Puglia</p>'
-        + '<h2 style="font-family:Georgia,serif;font-weight:300;font-size:22px;color:#C8963E;margin:0 0 4px">'+({en:'Date Change Request Received ✅',it:'Richiesta Modifica Date Ricevuta ✅',de:'Datumsänderungsanfrage Erhalten ✅',fr:'Demande de Modification Recue ✅'}[siteLang()]||'Date Change Request Received ✅')+'</h2>'
-        + '<p style="color:#666;margin:0 0 22px;font-size:13px">'+({en:'Reference',it:'Riferimento',de:'Referenz',fr:'Reference'}[siteLang()]||'Reference')+': ' + ref + '</p>'
-        + '<p style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#555;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid #1a1a2e">'+({en:'Original booking',it:'Prenotazione originale',de:'Ursprüngliche Buchung',fr:'Reservation originale'}[siteLang()]||'Original booking')+'</p>'
-        + '<table style="border-collapse:collapse;width:100%;margin-bottom:20px">'
-        + eRowOld('Suite', origSuiteName)
-        + eRowOld('Check-in', b.checkin)
-        + eRowOld('Check-out', b.checkout)
-        + eRowOld('Nights', origNights)
-        + eRowOld('Total', '€' + origTotal)
-        + '</table>'
-        + '<p style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#27ae60;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid #1a1a2e">'+({en:'Updated booking',it:'Prenotazione aggiornata',de:'Aktualisierte Buchung',fr:'Reservation mise a jour'}[siteLang()]||'Updated booking')+'</p>'
-        + '<table style="border-collapse:collapse;width:100%">'
-        + (suiteChanged ? eRowNew('Suite', displaySuite) : eRow('Suite', displaySuite))
-        + eRowNew(({en:'Check-in',it:'Check-in',de:'Anreise',fr:'Arrivée'})[siteLang()]||'Check-in', newCi + ' · ' + ({en:'from 15:00',it:'dalle 15:00',de:'ab 15:00',fr:'à partir de 15h'})[siteLang()]||'from 15:00')
-        + eRowNew(({en:'Check-out',it:'Check-out',de:'Abreise',fr:'Départ'})[siteLang()]||'Check-out', newCo + ' · ' + ({en:'by 10:00',it:'entro le 10:00',de:'bis 10:00',fr:'avant 10h'})[siteLang()]||'by 10:00')
-        + eRowNew(({en:'Nights',it:'Notti',de:'Nächte',fr:'Nuits'})[siteLang()]||'Nights', newNights)
-        + eRow(({en:'Nightly rate',it:'Tariffa per notte',de:'Nachtpreis',fr:'Tarif par nuit'})[siteLang()]||'Nightly rate', '€' + sr.price + ' × ' + newNights + ' = €' + newNightlyTotal)
-        + eRow(({en:'Cleaning fee',it:'Pulizia',de:'Reinigungsgebühr',fr:'Frais de ménage'})[siteLang()]||'Cleaning fee', '€' + sr.cleaning)
-        + '<tr><td style="padding:12px 0 0;color:#C8963E;font-size:11px;text-transform:uppercase;letter-spacing:2px">' + (({en:'New total',it:'Nuovo totale',de:'Neuer Gesamtpreis',fr:'Nouveau total'})[siteLang()]||'New total') + '</td><td style="padding:12px 0 0;color:#C8963E;font-size:22px;font-family:Georgia,serif;text-align:right">€' + newTotal + '</td></tr>'
-        + '</table>'
-        + '<div style="margin:16px 0;padding:16px;background:rgba(39,174,96,0.06);border:1px solid rgba(39,174,96,0.2);border-radius:4px"><p style="margin:0;font-size:13px;color:#E8DDD0;line-height:1.7">'
-        + (priceDiff > 0 ? ({en:'💳 The owner will send you a payment link for <strong>€'+priceDiff+'</strong> shortly. New dates held — first come, first served.',it:'💳 Il proprietario ti invierà un link di pagamento per <strong>€'+priceDiff+'</strong> a breve. Date riservate.',de:'💳 Der Eigentümer sendet Ihnen einen Zahlungslink über <strong>€'+priceDiff+'</strong>. Daten reserviert.',fr:'💳 Lien de paiement de <strong>€'+priceDiff+'</strong> arrive prochainement.'})[siteLang()]||'💳 Payment link for €'+priceDiff+' coming shortly.' : priceDiff < 0 ? '✓ ' + ({en:'No price adjustment — your dates are confirmed.',it:'Nessuna differenza di prezzo — le tue date sono confermate.',de:'Kein Preisunterschied — Ihre Daten sind bestätigt.',fr:'Aucun ajustement de prix — vos dates sont confirmées.'})[siteLang()]||'No price adjustment — your dates are confirmed.' : '✓ No payment difference — your dates are confirmed.')
-        + '</p></div>'
-        + '<div style="margin:24px 0;padding:20px;background:rgba(200,150,62,0.06);border:1px solid rgba(200,150,62,0.2);border-radius:6px"><p style="margin:0 0 8px;color:#C8963E;font-size:11px;letter-spacing:2px;text-transform:uppercase">'+({en:'Questions? Ask Toki',it:'Domande? Chiedi a Toki',de:'Fragen? Frag Toki',fr:'Questions? Contactez Toki'}[siteLang()]||'Questions? Ask Toki')+'</p><p style="margin:0;color:#aaa;font-size:13px;font-style:italic;line-height:1.7">'+({en:'Our AI concierge',it:'Il nostro concierge AI',de:'Unser KI-Concierge',fr:'Notre concierge IA'}[siteLang()]||'Our AI concierge')+' <strong style="color:#C8B99A">Toki</strong> '+({en:'is available 24/7 for questions or changes.',it:'è disponibile 24/7 per domande o modifiche.',de:'ist 24/7 für Fragen oder Änderungen verfügbar.',fr:'est disponible 24h/24 pour toute question.'}[siteLang()]||'is available 24/7.')+'<br></p><a href="https://maremediterraneo.com/?lang=en#booking" style="display:inline-block;margin-top:12px;background:#C8963E;color:#0A0A12;text-decoration:none;padding:10px 20px;font-family:Arial,sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:700;border-radius:3px">Chat with Toki →</a></div>'
-        + '<p style="font-size:9px;letter-spacing:1px;color:#444;margin:0">© 2025 Mare Mediterraneo · <a href="https://maremediterraneo.com" style="color:#C8963E">maremediterraneo.com</a></p></div>';
-
-      await sendEmail([
-        { from:'Mare Mediterraneo <'+FROM_EMAIL+'>', to: OWNER_EMAIL, subject: '[Mare Med] Date Change Request — '+ref+' — '+b.guest+(priceDiff>0?' — ACTION: Send payment link €'+priceDiff:''), html: ownerHtml, reply_to: b.email },
-        { from:'Mare Mediterraneo <'+FROM_EMAIL+'>', to: b.email, subject: ({
-            en:'Date Change Request Received — '+ref,
-            it:'Richiesta Modifica Date Ricevuta — '+ref,
-            de:'Datumsänderungsanfrage Erhalten — '+ref,
-            fr:'Demande de Modification Recue — '+ref
-          })[siteLang()] || 'Date Change Request Received — '+ref, html: guestHtml, reply_to: 'hello@maremediterraneo.com' }
-      ]);
+      verifiedGuest.bookings = verifiedGuest.bookings.map(bk => bk.id === b.id ? result.booking : bk);
+      saveSession();
+      var displaySuite = sn[newSuite] || newSuite;
+      var suiteChanged = newSuite !== b.suite;
+      var newNights    = result.change.nights;
+      var newTotal     = result.change.total;
+      var priceDiff    = result.change.diff;
 
       hideTyping();
       var suiteConfirmLine = suiteChanged ? '\nSuite: **' + displaySuite + '**' : '';
@@ -4182,81 +3955,17 @@ if(!localStorage.getItem('mm_lang_chosen')){
     }
 
     if (!pendingCancellation) return;
-    const { booking: b, ref, refundAmount, eligible } = pendingCancellation;
+    const { booking: b, ref } = pendingCancellation;
 
     showTyping();
     try {
-      // Update booking status to cancelled
-      await fetch(SB_URL + '/rest/v1/bookings?reference_id=eq.' + encodeURIComponent(ref) + '&apikey=' + SB_KEY, {
-        method: 'PATCH',
-        headers: Object.assign({}, sbHdrs(), { 'Prefer': 'return=minimal' }),
-        body: JSON.stringify({ status: 'cancellation_requested' })
-      });
-
-      // Log event
-      await fetch(SB_URL + '/rest/v1/booking_events?apikey=' + SB_KEY, {
-        method: 'POST',
-        headers: Object.assign({}, sbHdrs(), { 'Prefer': 'return=minimal' }),
-        body: JSON.stringify({
-          booking_ref: ref,
-          event_type: 'cancelled',
-          old_data: { status: 'confirmed', checkin: b.checkin, checkout: b.checkout, total: b.total_price },
-          new_data: { status: 'cancelled', refund_amount: refundAmount, refund_eligible: eligible },
-          notes: eligible ? 'Full refund due: €' + refundAmount : 'No refund — within cancellation window'
-        })
-      });
-
-      // Send emails
-      const sn = { pietra:'Suite Pietra', cielo:'Suite Cielo', villa:'Villa Completa' };
-      const suiteName = sn[b.suite] || b.suite;
-
-      const eRow = (k,v) => '<tr><td style="padding:7px 0;border-bottom:1px solid #1a1a2e;color:#888;font-size:11px;text-transform:uppercase">' + k + '</td><td style="padding:7px 0;border-bottom:1px solid #1a1a2e;color:#E8DDD0;text-align:right">' + v + '</td></tr>';
-
-      var ownerHtml = '<div style="background:#0A0A12;padding:28px;font-family:Arial,sans-serif;color:#E8DDD0;max-width:520px">'
-        + '<h2 style="font-family:Georgia,serif;color:#e74c3c;margin:0 0 16px">❌ Booking Cancelled — ' + ref + '</h2>'
-        + '<table style="border-collapse:collapse;width:100%">'
-        + eRow('Reference', ref) + eRow('Guest', b.guest) + eRow('Email', b.email) + eRow('Phone', b.phone||'—')
-        + eRow('Suite', suiteName) + eRow('Check-in', b.checkin) + eRow('Check-out', b.checkout)
-        + eRow('Total Paid', '€' + b.total_price)
-        + '</table>'
-        + '<div style="margin:20px 0;padding:16px;background:' + (eligible?'rgba(39,174,96,0.08)':'rgba(231,76,60,0.08)') + ';border:1px solid ' + (eligible?'rgba(39,174,96,0.3)':'rgba(231,76,60,0.3)') + ';border-radius:4px">'
-        + '<p style="margin:0;font-size:13px;color:' + (eligible?'#27ae60':'#e74c3c') + ';font-weight:600">'
-        + (eligible ? '✓ Refund due: €' + refundAmount + ' — please process in Stripe' : '✗ No refund — within cancellation window')
-        + '</p></div>'
-        + (eligible ? '<p style="font-size:11px;color:#888;margin:0">Go to <a href="https://dashboard.stripe.com/payments" style="color:#C8963E">Stripe dashboard</a> to process the refund.</p>' : '')
-        + '</div>';
-
-      var guestHtml = '<div style="background:#0A0A12;padding:32px;font-family:Arial,sans-serif;color:#E8DDD0;max-width:520px;margin:0 auto">'
-        + '<p style="font-family:Georgia,serif;font-style:italic;font-size:26px;color:#C8B99A;margin:0 0 2px">Mare Mediterraneo</p>'
-        + '<p style="font-size:9px;letter-spacing:3px;color:#555;margin:0 0 24px">Torre Chianca · Salento · Puglia</p>'
-        + '<h2 style="font-family:Georgia,serif;font-weight:300;font-size:22px;color:#C8963E;margin:0 0 4px">Cancellation Request Received</h2>'
-        + '<p style="color:#666;margin:0 0 22px;font-size:13px">Reference: <strong style="color:#C8B99A">' + ref + '</strong></p>'
-        + '<table style="border-collapse:collapse;width:100%">'
-        + eRow('Suite', suiteName) + eRow('Check-in', b.checkin) + eRow('Check-out', b.checkout)
-        + eRow('Total Paid', '€' + b.total_price)
-        + '</table>'
-        + '<div style="margin:20px 0;padding:16px;background:' + (eligible?'rgba(39,174,96,0.08)':'rgba(231,76,60,0.08)') + ';border:1px solid ' + (eligible?'rgba(39,174,96,0.3)':'rgba(231,76,60,0.3)') + ';border-radius:4px">'
-        + '<p style="margin:0;font-size:13px;color:' + (eligible?'#27ae60':'#e74c3c') + ';line-height:1.7">'
-        + (eligible
-            ? '✓ You are eligible for a full refund of <strong>€' + refundAmount + '</strong>.<br>We will process this to your original payment method and confirm via email.'
-            : '✗ As per our cancellation policy, no refund applies for this cancellation.')
-        + '</p></div>'
-        + '<p style="font-size:9px;letter-spacing:1px;color:#444;margin:0">© 2025 Mare Mediterraneo · <a href="https://maremediterraneo.com" style="color:#C8963E">maremediterraneo.com</a></p>'
-        + '</div>';
-
-      await sendEmail([
-        { from:'Mare Mediterraneo <'+FROM_EMAIL+'>', to: OWNER_EMAIL,
-          subject: '[Mare Med] Cancellation Request — ' + ref + ' — ' + b.guest + (eligible?' — ACTION: Refund €'+refundAmount:' — No refund due'),
-          html: ownerHtml, reply_to: b.email },
-        { from:'Mare Mediterraneo <'+FROM_EMAIL+'>', to: b.email,
-          subject: 'Cancellation Request Received — ' + ref,
-          html: guestHtml, reply_to: FROM_EMAIL }
-      ]);
+      // The server decides the refund, updates the booking and sends the emails
+      const { eligible, refund: refundAmount } = await guestApi('cancel_booking', { email: verifiedGuest.email, ref, lang: siteLang() });
 
       // Update local session
       if (verifiedGuest) {
         verifiedGuest.bookings = verifiedGuest.bookings.map(bk =>
-          bk.id === b.id ? Object.assign({}, bk, { status: 'cancelled' }) : bk
+          bk.id === b.id ? Object.assign({}, bk, { status: 'cancellation_requested' }) : bk
         );
         saveSession();
       }
@@ -4426,13 +4135,10 @@ if(!localStorage.getItem('mm_lang_chosen')){
   }
 
   async function confirmTokiBooking() {
-    const bk  = tokiBooking;
-    const id  = Date.now();
-    const ref = 'MM-' + id.toString(36).toUpperCase();
+    const bk = tokiBooking;
     showTyping();
     try {
-      // Check availability one final time
-      const avail = await checkAvailability(bk.suite, bk.checkin, bk.checkout);
+      const avail = await mmIsAvailable(bk.suite, bk.checkin, bk.checkout);
       if (!avail) {
         hideTyping();
         addMessage('toki',
@@ -4442,57 +4148,26 @@ if(!localStorage.getItem('mm_lang_chosen')){
         return;
       }
 
-      // Insert rows
-      const base = {
-        id, suite: bk.suite, source: 'toki', checkin: bk.checkin, checkout: bk.checkout,
-        guest: bk.name, email: bk.email, phone: bk.phone, notes: 'Booked via Toki chat',
-        status: 'pending', guests: bk.guests, nights: bk.nights,
-        total_price: bk.total, reference_id: ref, linked_to_villa: false
-      };
-      const rows = [base];
-      if (bk.suite === 'villa') {
-        rows.push(Object.assign({}, base, { id: id+1, suite:'pietra', linked_to_villa:true }));
-        rows.push(Object.assign({}, base, { id: id+2, suite:'cielo',  linked_to_villa:true }));
-      }
-      // Get Stripe payment link instead of inserting booking
       const stripeResp = await fetch(SB_URL + '/functions/v1/create-checkout-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY },
         body: JSON.stringify({ booking: {
-          id, ref, suite: bk.suite, suiteName: bk.suiteName,
-          checkin: bk.checkin, checkout: bk.checkout,
-          nights: bk.nights, guests: bk.guests,
-          total: bk.total, cleaning: bk.cleaning || 150,
-          name: bk.name, email: bk.email, phone: bk.phone,
-          message: '', lang: 'en', source: 'toki'
+          suite: bk.suite, checkin: bk.checkin, checkout: bk.checkout, guests: bk.guests,
+          name: bk.name, email: bk.email, phone: bk.phone, message: '', lang: siteLang(), source: 'toki'
         }})
       });
-      const stripeResult = await stripeResp.json();
-      if (!stripeResp.ok || !stripeResult.url) throw new Error(stripeResult.error || 'Payment session failed');
-      const paymentUrl = stripeResult.url;
+      const payment = await stripeResp.json();
+      if (!stripeResp.ok || !payment.url) throw new Error(payment.error || 'Payment session failed');
       tokiBooked = true;
-      saveTokiChat()
       saveTokiChat();
-      function row(k,v){ return '<tr><td style="padding:7px 0;border-bottom:1px solid #1a1a2e;color:#888;font-size:11px;text-transform:uppercase">' + k + '</td><td style="padding:7px 0;border-bottom:1px solid #1a1a2e;color:#E8DDD0;text-align:right">' + v + '</td></tr>'; }
-      const ownerHtml = '<div style="background:#0A0A12;padding:28px;font-family:Arial,sans-serif;color:#E8DDD0;max-width:500px"><h2 style="font-family:Georgia,serif;color:#C8963E;margin:0 0 16px">🌊 New Toki Booking — ' + ref + '</h2><table style="border-collapse:collapse;width:100%">' + row('Suite',bk.suiteName) + row('Check-in',bk.checkin) + row('Check-out',bk.checkout) + row('Nights',bk.nights) + row('Guests',bk.guests) + row('Total','€'+bk.total) + row('Name',bk.name) + row('Email',bk.email) + row('Phone',bk.phone) + '</table></div>';
-      const tokiEmailBlock = '<div style="margin:16px 0;padding:16px;background:rgba(39,174,96,0.06);border:1px solid rgba(39,174,96,0.2);border-radius:4px"><p style="margin:0;font-size:13px;color:#E8DDD0;line-height:1.7">'
-        + (priceDiff > 0 ? ({en:'💳 The owner will send you a payment link for <strong>€'+priceDiff+'</strong> shortly. New dates held — first come, first served.',it:'💳 Il proprietario ti invierà un link di pagamento per <strong>€'+priceDiff+'</strong> a breve. Date riservate.',de:'💳 Der Eigentümer sendet Ihnen einen Zahlungslink über <strong>€'+priceDiff+'</strong>. Daten reserviert.',fr:'💳 Lien de paiement de <strong>€'+priceDiff+'</strong> arrive prochainement.'})[siteLang()]||'💳 Payment link for €'+priceDiff+' coming shortly.' : priceDiff < 0 ? '💰 The owner will arrange a <strong>refund of €' + Math.abs(priceDiff) + '</strong> to your original payment method.' : '✓ No payment difference — your dates are confirmed.')
-        + '</p></div>'
-        + '<div style="margin:24px 0;padding:20px;background:rgba(200,150,62,0.06);border:1px solid rgba(200,150,62,0.2);border-radius:6px"><p style="margin:0 0 8px;color:#C8963E;font-size:11px;letter-spacing:2px;text-transform:uppercase">Questions? Ask Toki</p><p style="margin:0;color:#aaa;font-size:13px;font-style:italic;line-height:1.7">Our AI concierge <strong style="color:#C8B99A">Toki</strong> is available 24/7 on our website and can help you with bookings, check-in &amp; check-out, suite changes, cancellations, local recommendations and more.</p><a href="https://maremediterraneo.com/?lang=en#booking" style="display:inline-block;margin-top:12px;background:#C8963E;color:#0A0A12;text-decoration:none;padding:10px 20px;font-family:Arial,sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:700;border-radius:3px">Chat with Toki →</a></div>';
-      const guestHtml = '<div style="background:#0A0A12;padding:32px;font-family:Arial,sans-serif;color:#E8DDD0;max-width:520px;margin:0 auto"><p style="font-family:Georgia,serif;font-style:italic;font-size:26px;color:#C8B99A;margin:0 0 2px">Mare Mediterraneo</p><p style="font-size:9px;letter-spacing:3px;color:#555;margin:0 0 24px">Torre Chianca · Salento · Puglia</p><h2 style="font-family:Georgia,serif;font-weight:300;font-size:22px;color:#F5EFE6;margin:0 0 4px">Booking request received</h2><p style="color:#666;margin:0 0 22px;font-size:13px">Reference: ' + ref + '</p><table style="border-collapse:collapse;width:100%">' + row('Suite',bk.suiteName) + row('Check-in',bk.checkin+' · from 15:00') + row('Check-out',bk.checkout+' · by 10:00') + row('Nights',bk.nights) + row('Guests',bk.guests) + row('Total','€'+bk.total) + '</table>' + tokiEmailBlock + '<p style="font-size:9px;letter-spacing:1px;color:#444;margin:0">© 2025 Mare Mediterraneo · <a href="https://maremediterraneo.com" style="color:#C8963E">maremediterraneo.com</a></p></div>';
-
-      await sendEmail([
-        { from:'Mare Mediterraneo <'+FROM_EMAIL+'>', to: OWNER_EMAIL, subject: '[Mare Med] New Toki booking — '+ref+' — '+bk.name, html: ownerHtml, reply_to: bk.email },
-        { from:'Mare Mediterraneo <'+FROM_EMAIL+'>', to: bk.email,    subject: 'Booking request received — '+bk.suiteName+' — '+ref, html: guestHtml, reply_to: 'hello@maremediterraneo.com' }
-      ]);
 
       hideTyping();
       addMessage('toki',
-        '🌊 **Booking request sent!**\n\nReference: **' + ref + '**\n\n' +
+        '🌊 **Almost done!** Your booking is confirmed once you pay.\n\nReference: **' + payment.ref + '**\n\n' +
         bk.suiteName + ' · ' + bk.checkin + ' → ' + bk.checkout + '\n' +
-        bk.nights + ' nights · ' + bk.guests + ' guests · **€' + bk.total + '**\n\n' +
-        'The owner will confirm within 24 hours. A confirmation email is on its way to **' + bk.email + '**.',
-        ['Check-in info', 'I have a question']);
+        bk.nights + ' nights · ' + bk.guests + ' guests · **€' + payment.total + '**\n\n' +
+        'Taking you to our secure payment page…');
+      setTimeout(() => { window.location.href = payment.url; }, 2500);
 
       tokiBooking = null;
 
@@ -5107,6 +4782,9 @@ window.setLang = function(l) {
     updateCouponLang();
   };
 
+  var couponSettings = null;
+  var appliedCoupon = null;
+
   // ── Load settings & show/hide banner + coupon field ──
   async function loadCouponSettings(){
     try {
@@ -5150,33 +4828,14 @@ window.setLang = function(l) {
     btn.disabled = true; btn.textContent = 'Sending…';
 
     try {
-      // Check if already signed up
-      var check = await fetch(SB+'/rest/v1/coupon_signups?email=eq.'+encodeURIComponent(email)+'&select=verified',{headers:hdrs()});
-      var existing = await check.json();
-      if(existing && existing[0]){
+      var signup = await guestApi('coupon_signup', {email:email, lang:lang});
+      if(signup.status !== 'sent'){
         formEl.style.display='none';
-        msgEl.textContent = existing[0].verified ? t('bannerExists') : t('bannerVerify');
+        msgEl.textContent = signup.status === 'exists' ? t('bannerExists') : t('bannerVerify');
         msgEl.style.display='block';
         sessionStorage.setItem('mm_banner_dismissed','1');
         return;
       }
-
-      // Generate code MM-XXXXX
-      var code = 'MM-' + Math.random().toString(36).substr(2,5).toUpperCase();
-      var token = crypto.randomUUID ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
-
-      // Insert signup row — lock in current discount % at signup time
-      var ins = await fetch(SB+'/rest/v1/coupon_signups',{
-        method:'POST', headers:{...hdrs(),'Prefer':'return=minimal'},
-        body: JSON.stringify({email:email, code:code, verify_token:token, verified:false, used:false, discount_pct: couponSettings?couponSettings.discount_pct:10})
-      });
-      if(!ins.ok){ var e2=await ins.json(); throw new Error(e2.message||'Insert failed'); }
-
-      // Send verification email — pass language
-      await fetch(SB+'/functions/v1/send-coupon-email',{
-        method:'POST', headers:hdrs(),
-        body: JSON.stringify({type:'verify', email:email, token:token, discount_pct: couponSettings?couponSettings.discount_pct:10, lang:lang})
-      });
 
       formEl.style.display='none';
       msgEl.textContent = t('bannerSent');
@@ -5185,9 +4844,7 @@ window.setLang = function(l) {
 
     } catch(e){
       btn.disabled=false; btn.textContent=t('bannerBtn');
-      msgEl.textContent = e.message==='duplicate key value violates unique constraint "coupon_signups_email_key"'
-        ? t('bannerExists')
-        : t('bannerErr');
+      msgEl.textContent = e.code==='too_many' ? e.message : t('bannerErr');
       msgEl.style.color='#e74c3c';
       msgEl.style.display='block';
     }
@@ -5203,14 +4860,7 @@ window.setLang = function(l) {
     msgEl.textContent=t('couponCheck'); msgEl.className='coupon-msg';
 
     try {
-      var r = await fetch(SB+'/rest/v1/coupon_signups?code=eq.'+encodeURIComponent(code)+'&select=*',{headers:hdrs()});
-      var rows = await r.json();
-      if(!rows||!rows[0]){ msgEl.textContent=t('couponNotFound'); msgEl.className='coupon-msg err'; return; }
-      var row = rows[0];
-      if(!row.verified){ msgEl.textContent=t('couponUnverified'); msgEl.className='coupon-msg err'; return; }
-      if(row.used){ msgEl.textContent=t('couponUsed'); msgEl.className='coupon-msg err'; return; }
-
-      var pct = row.discount_pct || (couponSettings ? couponSettings.discount_pct : 10);
+      var pct = (await guestApi('coupon_check', {code:code})).pct;
       appliedCoupon = {code:code, pct:pct};
       input.disabled = true;
 
@@ -5218,7 +4868,11 @@ window.setLang = function(l) {
 
       recalcWithCoupon(pct);
 
-    } catch(e){ msgEl.textContent=t('couponErr'); msgEl.className='coupon-msg err'; }
+    } catch(e){
+      var reasons = {coupon_not_found:'couponNotFound', coupon_unverified:'couponUnverified', coupon_used:'couponUsed'};
+      msgEl.textContent = reasons[e.code] ? t(reasons[e.code]) : e.code==='too_many' ? e.message : t('couponErr');
+      msgEl.className='coupon-msg err';
+    }
   };
 
   // ── Recalculate price with coupon ──
@@ -5309,7 +4963,7 @@ window.setLang = function(l) {
   var photosLoaded = false;
 
   function loadSuitePhotos() {
-    fetch(SB_URL_P + '/rest/v1/photos?order=suite.asc,sort_order.asc,created_at.asc&apikey=' + SB_KEY_P, {
+    fetch(SB_URL_P + '/rest/v1/photos?order=suite.asc,sort_order.asc,created_at.asc', {
       headers: { 'apikey': SB_KEY_P, 'Authorization': 'Bearer ' + SB_KEY_P }
     }).then(function(r) { return r.json(); })
       .then(function(rows) {
