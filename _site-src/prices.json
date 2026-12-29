@@ -10,5 +10,9 @@
     "villa": 200
   },
   "highest": 342,
-  "websiteDiscount": 10
+  "websiteDiscount": 10,
+  "minStay": [
+    3,
+    5
+  ]
 }

@@ -44,7 +44,7 @@ const actions: Record<string, (req: Request, body: Body) => Promise<unknown>> = 
     requireActive(b);
     const suite = body.suite ? parseSuite(body.suite) : b.suite;
     const prices = await loadPrices(db);
-    const nights = checkDates(body.checkin, body.checkout, prices.minStay);
+    const nights = checkDates(body.checkin, body.checkout, prices);
 
     const daysLeft = daysBetween(today(), b.checkin);
     const highSeason = isHighSeason(b.checkin);

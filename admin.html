@@ -173,13 +173,13 @@ td button.name{font-weight:500;overflow-wrap:anywhere}
 .year div.clash{background:var(--bad)}
 .year div.off{background:var(--raised);color:var(--soft);font-weight:400}
 .year-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:14px;color:var(--muted);margin-top:6px}
-.price-row{display:grid;grid-template-columns:minmax(150px,1.6fr) minmax(176px,1.5fr) minmax(176px,1.5fr) repeat(3,minmax(88px,1fr)) 44px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.price-row{display:grid;grid-template-columns:minmax(150px,1.6fr) minmax(176px,1.5fr) minmax(176px,1.5fr) repeat(3,minmax(84px,1fr)) 72px 44px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .price-head{border:0;padding:0 0 8px;color:var(--soft);font-size:15px}
 .price-row .wide{grid-column:span 3}
 .price-row .field>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .season .check{min-height:32px;font-size:15px;color:var(--soft);margin-top:4px}
-.season.closed .euro{visibility:hidden}
-@media(max-width:1180px){.season.closed .euro{display:none}}
+.season.closed :is(.euro,.nights){visibility:hidden}
+@media(max-width:1180px){.season.closed :is(.euro,.nights){display:none}}
 .season-day{display:grid;grid-template-columns:58px minmax(0,1fr);gap:6px}
 .season-day .input{padding:8px 2px 8px 6px}
 .web-off{display:grid;gap:12px 24px;align-items:end}
@@ -235,13 +235,14 @@ dialog[open]{animation:rise .22s var(--ease)}
   .price-row{grid-template-columns:repeat(3,minmax(0,1fr)) ;padding:20px 0}
   .price-row .wide,.price-row .s-name{grid-column:1/-1}
   .price-row .s-from,.price-row .s-to{grid-column:span 3}
+  .price-row .nights{grid-column:1/-1}
   .price-row .s-del{grid-column:1/-1;width:auto;justify-self:start;padding:8px 16px}
   .price-row .s-del .sr{position:static;width:auto;height:auto;clip-path:none}
   .price-row .field>span{position:static;width:auto;height:auto;clip-path:none}
 }
 @media(min-width:620px) and (max-width:1180px){
   .price-row{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .price-row .euro{grid-column:span 2}
+  .price-row .euro,.price-row .nights{grid-column:span 2}
 }
 @media(max-width:900px){
   .side{transform:translateX(-100%);visibility:hidden;width:min(300px,86vw);transition:transform .3s var(--ease),visibility .3s}
@@ -444,25 +445,25 @@ dialog[open]{animation:rise .22s var(--ease)}
         </div>
       </div>
       <div class="card" data-form="prices">
-        <h2>Nightly prices, as on Airbnb</h2>
-        <p class="soft" style="margin:4px 0 16px">Seasons repeat every year. The first and last night are both included.</p>
-        <div class="price-row price-head"><span>Season</span><span>First night</span><span>Last night</span><span>Pietra €</span><span>Cielo €</span><span>Villa €</span><span></span></div>
+        <h2>Nightly prices, as on Airbnb, and minimum nights</h2>
+        <p class="soft" style="margin:4px 0 16px">Seasons repeat every year. The first and last night are both included. The arrival date decides the minimum nights: a stay from 30 July to 4 August follows July.</p>
+        <div class="price-row price-head"><span>Season</span><span>First night</span><span>Last night</span><span>Pietra €</span><span>Cielo €</span><span>Villa €</span><span>Min nights</span><span></span></div>
         <div class="price-row">
           <div class="wide"><b class="strong">Standard price</b><br><span class="muted">Every night that is not in a season</span></div>
           <label class="field euro"><span>Pietra</span><input type="number" inputmode="numeric" class="input" id="pricePietra" aria-label="Standard price, Suite Pietra"><small class="net"></small></label>
           <label class="field euro"><span>Cielo</span><input type="number" inputmode="numeric" class="input" id="priceCielo" aria-label="Standard price, Suite Cielo"><small class="net"></small></label>
           <label class="field euro"><span>Villa</span><input type="number" inputmode="numeric" class="input" id="priceVilla" aria-label="Standard price, Villa Completa"><small class="net"></small></label>
+          <label class="field nights"><span>Minimum nights</span><input type="number" inputmode="numeric" class="input" min="1" max="30" id="minStay" aria-label="Standard minimum nights"></label>
         </div>
         <div id="seasonList"></div>
         <div class="save-row"><button class="btn btn-line" id="addSeasonBtn"><svg class="icon"><use href="#i-plus"/></svg>Add a season</button></div>
       </div>
       <div class="cols">
         <div class="card" data-form="prices">
-          <h2 style="margin-bottom:16px">Cleaning and minimum stay</h2>
+          <h2 style="margin-bottom:16px">Cleaning fees</h2>
           <div class="form">
             <label class="field euro"><span>Cleaning, Pietra or Cielo</span><input type="number" inputmode="numeric" class="input" id="cleaningPietra"></label>
             <label class="field euro"><span>Cleaning, Villa</span><input type="number" inputmode="numeric" class="input" id="cleaningVilla"></label>
-            <label class="field"><span>Minimum nights</span><input type="number" inputmode="numeric" class="input" id="minStay"></label>
           </div>
         </div>
         <div class="card">
@@ -659,7 +660,7 @@ dialog[open]{animation:rise .22s var(--ease)}
 </dialog>
 
 <script src="staff-auth.js"></script>
-<script src="prices.js?v=3"></script>
+<script src="prices.js?v=4"></script>
 <script>
 var SB_URL = 'https://wbosfegdgizkygxjxjiz.supabase.co';
 var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indib3NmZWdkZ2l6a3lneGp4aml6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0OTQ5NjksImV4cCI6MjA5NDA3MDk2OX0.aQxHyA8NJmY0LAbRNo6EibF5zN5shQey-JNyI0t-GCg';
@@ -1480,6 +1481,7 @@ function addSeason(s) {
     + ['pietra', 'cielo', 'villa'].map(function(suite) {
         return '<label class="field euro"><span>' + {pietra:'Pietra', cielo:'Cielo', villa:'Villa'}[suite] + '</span><input type="number" inputmode="numeric" class="input" min="20" max="5000" data-f="' + suite + '" value="' + esc(s[suite] || '') + '"><small class="net"></small></label>';
       }).join('')
+    + '<label class="field nights"><span>Minimum nights</span><input type="number" inputmode="numeric" class="input" min="1" max="30" data-f="minStay" value="' + esc(s.minStay || $('minStay').value) + '"></label>'
     + '<button class="btn btn-line btn-icon s-del" type="button" title="Remove this season">' + icon('trash-2') + '<span class="sr">Remove this season</span></button>';
   box.querySelector('.s-del').addEventListener('click', function() { box.remove(); setDirty('prices', true); updatePrices(); });
   box.querySelector('[data-f=closed]').addEventListener('change', function() { box.classList.toggle('closed', this.checked); });
@@ -1502,7 +1504,7 @@ function readPricing() {
     var s = {name: f('name') || 'Season ' + (i + 1), from: f('fromMonth') + '-' + f('fromDay'), to: f('toMonth') + '-' + f('toDay')};
     if (box.querySelector('[data-f=closed]').checked) return Object.assign(s, {closed: true});
     return Object.assign(s, {
-      pietra: Number(f('pietra')), cielo: Number(f('cielo')), villa: Number(f('villa'))
+      pietra: Number(f('pietra')), cielo: Number(f('cielo')), villa: Number(f('villa')), minStay: Number(f('minStay'))
     });
   });
   // Keeps anything else that is stored with the prices, such as a suite discount
@@ -1517,12 +1519,13 @@ function readPricing() {
 function pricingProblem(p) {
   function badPrice(n) { return !(n % 1 === 0 && n >= 20 && n <= 5000); }
   function badFee(n) { return !(n % 1 === 0 && n >= 1 && n <= 2000); }
+  function badNights(n) { return !(n % 1 === 0 && n >= 1 && n <= 30); }
   for (var suite in SUITES) {
     if (badPrice(p[suite])) return 'The standard price of ' + SUITES[suite] + ' must be a whole number from 20 to 5000.';
   }
   if (badFee(p.cleaningPietra) || badFee(p.cleaningVilla)) return 'The cleaning fees must be whole numbers from 1 to 2000.';
   if (!(p.websiteDiscount % 1 === 0 && p.websiteDiscount >= 0 && p.websiteDiscount <= 50)) return 'The website discount must be a whole number from 0 to 50.';
-  if (!(p.minStay % 1 === 0 && p.minStay >= 1)) return 'The minimum stay must be 1 night or more.';
+  if (badNights(p.minStay)) return 'The standard minimum nights must be a whole number from 1 to 30.';
   for (var i = 0; i < p.seasons.length; i++) {
     var s = p.seasons[i];
     if (!MarePrices.validDay(s.from)) return s.name + ': choose a real date for the first night.';
@@ -1530,6 +1533,9 @@ function pricingProblem(p) {
     for (var key in SUITES) {
       if (!s.closed && badPrice(s[key])) return s.name + ': the price of ' + SUITES[key] + ' must be a whole number from 20 to 5000.';
     }
+  }
+  for (var j = 0; j < p.seasons.length; j++) {
+    if (!p.seasons[j].closed && badNights(p.seasons[j].minStay)) return p.seasons[j].name + ': the minimum nights must be a whole number from 1 to 30.';
   }
   var clash = MarePrices.overlap(p.seasons);
   if (clash) return clash[0].name + ' and ' + clash[1].name + ' share some dates. Each night can be in one season only.';
@@ -1601,7 +1607,7 @@ function updateTry(p) {
   if (q.closed) { $('tryResult').textContent = 'You are closed from ' + dayLabel(q.closed.from) + ' to ' + dayLabel(q.closed.to) + ', so a guest cannot book this.'; return; }
   $('tryResult').innerHTML = '<b class="num" style="font-size:28px;font-weight:500;color:var(--text)">' + money(q.total) + '</b><br>'
     + q.parts.map(function(x) { return plural(x.nights, 'night') + ' at ' + money(x.price); }).join(', ') + ', plus ' + money(q.cleaning) + ' cleaning'
-    + (q.nights < p.minStay ? '<br><span class="bad">Shorter than your minimum of ' + plural(p.minStay, 'night') + '</span>' : '');
+    + (q.nights < MarePrices.minStay(p, a) ? '<br><span class="bad">Shorter than your minimum of ' + plural(MarePrices.minStay(p, a), 'night') + ' for this arrival date, so a guest cannot book this.</span>' : '');
 }
 
 // SAVE SETTINGS

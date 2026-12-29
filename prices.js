@@ -9,6 +9,8 @@
 // days, comes back every year and may run over New Year. Nights outside every season cost
 // the standard price. A night belongs to the day it starts on.
 // A season with closed: true has no prices, and its nights can't be booked.
+// minStay is the fewest nights a guest can book. A season can have its own; the season of the
+// arrival day decides for the whole stay.
 (function (root) {
   var MONTHS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
@@ -52,6 +54,21 @@
     var airbnb = (season && Number(season[suite])) || Number(p[suite]);
     var web = websiteDiscount(p);
     return { closed: !!season && season.closed === true, airbnb: airbnb, list: less(airbnb, 0, web), price: less(airbnb, discount(p, suite), web) };
+  }
+
+  // The fewest nights for a stay that starts on this date ('YYYY-MM-DD') or day ('MM-DD').
+  // Closed days answer 1, so the guest hears that the house is closed instead.
+  function minStay(p, date) {
+    var season = seasonOf(p, date.slice(-5));
+    if (season && season.closed === true) return 1;
+    return (season && Number(season.minStay)) || Number(p.minStay) || 4;
+  }
+
+  // The lowest and highest minimum of the year, closed days left out.
+  function minStayRange(p) {
+    var open = days().filter(function (d) { return !nightly(p, 'pietra', d).closed; });
+    var all = (open.length ? open : ['01-01']).map(function (d) { return minStay(p, d); });
+    return [Math.min.apply(null, all), Math.max.apply(null, all)];
   }
 
   // The whole stay. parts groups nights in a row that cost the same.
@@ -117,6 +134,6 @@
 
   root.MarePrices = {
     quote: quote, cheapest: cheapest, nightly: nightly, discount: discount, less: less,
-    gaps: gaps, overlap: overlap, validDay: validDay
+    minStay: minStay, minStayRange: minStayRange, gaps: gaps, overlap: overlap, validDay: validDay
   };
 })(globalThis);

@@ -34,8 +34,8 @@ export function isHighSeason(checkin: string): boolean {
   return month >= 6 && month <= 9;
 }
 
-/** Checks the dates and returns the number of nights. */
-export function checkDates(checkin: unknown, checkout: unknown, minStay: number): number {
+/** Checks the dates and returns the number of nights. The arrival day decides the minimum stay. */
+export function checkDates(checkin: unknown, checkout: unknown, prices: typeof DEFAULTS): number {
   const valid = (d: unknown): d is string => {
     if (typeof d !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
     const t = Date.parse(d + "T00:00:00Z");
@@ -45,7 +45,9 @@ export function checkDates(checkin: unknown, checkout: unknown, minStay: number)
   if (checkin < today()) throw new PublicError("past_date", "Check-in cannot be in the past.");
   const nights = daysBetween(checkin, checkout);
   if (nights < 1) throw new PublicError("bad_dates", "Check-out must be after check-in.");
-  if (nights < minStay) throw new PublicError("min_stay", `Minimum stay is ${minStay} nights.`);
+  // deno-lint-ignore no-explicit-any
+  const minStay: number = (globalThis as any).MarePrices.minStay(prices, checkin);
+  if (nights < minStay) throw new PublicError("min_stay", `The minimum stay for this arrival date is ${minStay} nights.`);
   return nights;
 }
 

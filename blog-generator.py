@@ -113,8 +113,8 @@ PROPERTY_FACTS = """- Mare Mediterraneo: two independent holiday apartments in o
 - Suite Cielo: first floor, large private terrace with furniture, outdoor shower, 2 bedrooms, 1 bathroom, open kitchen and living area, washing machine, 2 air conditioners, up to 4 guests
 - Villa Completa: both apartments together, 4 bedrooms, 2 bathrooms, 2 kitchens, garden and terrace, up to 8 guests
 - Prices depend on the dates; a one-time cleaning fee is added. The booking form shows the current price
-- Minimum stay 4 nights. Check-in from 15:00, check-out by 10:00
-- WiFi and parking at the property. No pets. No smoking inside
+- The minimum stay depends on the arrival date; the booking form shows it. Never state a number of nights. Check-in from 15:00, check-out by 10:00
+- WiFi in both apartments. Private parking with Suite Pietra only (also when booking Villa Completa). No pets. No smoking inside
 - Cancellation: full refund up to 14 days before arrival from October to May, up to 30 days before arrival from June to September
 - One free date change per booking, subject to availability
 - Booking direct on the website: no platform fee, direct contact with the owners, card payment through Stripe

@@ -312,7 +312,7 @@ footer{background:#07070D;border-top:1px solid var(--line);padding:56px 0 64px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 <script>window.PAGE_LANG='de';</script>
-<script src="prices.js?v=3"></script>
+<script src="prices.js?v=4"></script>
 <script>
 (function(){
   var q=new URLSearchParams(location.search).get('lang'),all=['en','it','de','fr'],want=all.indexOf(q)>=0?q:null,here=window.PAGE_LANG;
@@ -466,7 +466,7 @@ function toggleToki(){ if(window._toggleToki) window._toggleToki(); }
         <p class="stay-desc"><span>Beide Apartments zusammen: 4 Schlafzimmer, 2 Bäder, 2 Küchen, Garten und Terrasse, mit zwei eigenen Eingängen. Bis zu 8 Gäste.</span></p>
         <ul class="stay-list"><li><span>Bis zu 8 Gäste</span></li><li><span>4 Schlafzimmer</span></li><li><span>2 Badezimmer</span></li><li><span>2 Küchen</span></li><li><span>Garten und Terrasse</span></li><li><span>4 Klimaanlagen</span></li><li><span>2 Außenduschen</span></li><li><span>Parkplatz</span></li></ul>
         <p class="suite-from"><span>Ab <b>€<span data-price="villa">198</span></b> pro Nacht</span></p>
-        <p class="suite-note"><span>+ €<span data-clean="villa">200</span> einmalige Reinigungsgebühr · Min 4 Nächte</span></p>
+        <p class="suite-note"><span>+ €<span data-clean="villa">200</span> einmalige Reinigungsgebühr · Min <span data-min>3–5</span> Nächte</span></p>
         <div class="stay-go">
           <button class="btn btn-main" onclick="selectSuite('villa');goBook()"><span>Termine prüfen</span></button>
           <button class="btn btn-line" onclick="lbOpen('villa',0)"><span>Alle Fotos</span></button>
@@ -764,7 +764,7 @@ function toggleToki(){ if(window._toggleToki) window._toggleToki(); }
       <span class="price-big" id="bprice">€108</span>
       <span class="price-per"><span>/ Nacht</span></span>
     </div>
-    <p class="clean-note" id="cnote"><span>+ €100 einmalige Reinigungsgebühr · Mindestens 4 Nächte</span></p>
+    <p class="clean-note" id="cnote"><span>+ €100 einmalige Reinigungsgebühr · Mindestens <span data-min>3–5</span> Nächte</span></p>
     <div class="f-row">
       <div class="f-field"><span class="f-label">Check-in</span><input type="date" class="f-input" id="checkin"></div>
       <div class="f-field"><span class="f-label">Check-out</span><input type="date" class="f-input" id="checkout"></div>
@@ -802,7 +802,7 @@ function toggleToki(){ if(window._toggleToki) window._toggleToki(); }
     </button>
 
     <p class="book-note">
-      <span>Kostenlose Anfrage · Min 4 Nächte</span>
+      <span>Kostenlose Anfrage · Min <span data-min>3–5</span> Nächte</span>
       
     </p>
   </div><!-- end book-card -->
@@ -847,7 +847,7 @@ function toggleToki(){ if(window._toggleToki) window._toggleToki(); }
       </span>
     </div>
     <p class="bs-note">
-      <span>Mindestens 4 Nächte · Check-in ab 15:00 · Check-out bis 10:00</span>
+      <span>Mindestens <span data-min>3–5</span> Nächte · Check-in ab 15:00 · Check-out bis 10:00</span>
       
     </p>
   </div><!-- end booking-summary -->
@@ -986,7 +986,7 @@ function revSubmit(){
     <div class="pol"><span class="pol-icon"><ion-icon name="calendar-outline"></ion-icon></span><div><div class="pol-title"><span>Datumsänderung</span></div><p class="pol-text"><span>Eine kostenlose Änderung pro Buchung, je nach Verfügbarkeit. Nebensaison: Anfrage 7+ Tage vor Anreise. Hochsaison (Jun–Sep): 21+ Tage. Neue Daten zu höheren Preisen erfordern eine Nachzahlung; keine Erstattung bei niedrigeren Preisen.</span></p></div></div>
     <div class="pol"><span class="pol-icon"><ion-icon name="ban-outline"></ion-icon></span><div><div class="pol-title"><span>Rauchverbot</span></div><p class="pol-text"><span>Strenges Rauchverbot in den Apartments.</span></p></div></div>
     <div class="pol"><span class="pol-icon"><ion-icon name="paw-outline"></ion-icon></span><div><div class="pol-title"><span>Keine Haustiere</span></div><p class="pol-text"><span>Wir akzeptieren keine Haustiere in beiden Apartments.</span></p></div></div>
-    <div class="pol"><span class="pol-icon"><ion-icon name="moon-outline"></ion-icon></span><div><div class="pol-title"><span>Mindestaufenthalt</span></div><p class="pol-text"><span>Mindestens 4 Nächte für alle Apartments und die Villa.</span></p></div></div>
+    <div class="pol"><span class="pol-icon"><ion-icon name="moon-outline"></ion-icon></span><div><div class="pol-title"><span>Mindestaufenthalt</span></div><p class="pol-text"><span>Mindestens <span data-min>3–5</span> Nächte für alle Apartments und die Villa<span data-min-varies>, je nach Anreisedatum</span>.</span></p></div></div>
   </div>
 
 </div></section>
@@ -1000,7 +1000,7 @@ function revSubmit(){
     <div class="faq-item"><h3>Wie weit sind Lecce und die Flughäfen entfernt?</h3><p>Mit dem Auto sind es nach Lecce etwa 25 Minuten, zum Flughafen Brindisi etwa 45 Minuten und zum Flughafen Bari etwa 2 Stunden und 15 Minuten.</p></div>
     <div class="faq-item"><h3>Wie viele Personen können übernachten?</h3><p>Suite Pietra und Suite Cielo bieten jeweils Platz für bis zu 4 Gäste in 2 Schlafzimmern. Villa Completa umfasst beide Apartments für bis zu 8 Gäste in 4 Schlafzimmern.</p></div>
     <div class="faq-item"><h3>Was kostet der Aufenthalt?</h3><p>Suite Pietra gibt es ab €108 pro Nacht, Suite Cielo ab €90 und Villa Completa ab €198. Hinzu kommt eine einmalige Reinigungsgebühr von €100 pro Apartment oder €200 für die Villa. Das Buchungsformular zeigt den aktuellen Preis für Ihre Daten.</p></div>
-    <div class="faq-item"><h3>Wie lange ist der Mindestaufenthalt?</h3><p>4 Nächte, für jedes Apartment und für die ganze Villa.</p></div>
+    <div class="faq-item"><h3>Wie lange ist der Mindestaufenthalt?</h3><p>3–5 Nächte, je nach Anreisedatum, für jedes Apartment und für die ganze Villa.</p></div>
     <div class="faq-item"><h3>Gibt es Parkplätze?</h3><p>Ja, Suite Pietra hat einen eigenen Parkplatz, auch wenn Sie die ganze Villa buchen. Suite Cielo hat keinen eigenen Parkplatz. Mit dem Auto erreichen Sie die Strände und Städte des Salento am einfachsten.</p></div>
     <div class="faq-item"><h3>Sind Haustiere erlaubt?</h3><p>Nein, Haustiere sind in beiden Apartments nicht erlaubt.</p></div>
     <div class="faq-item"><h3>Wie sind die Stornobedingungen?</h3><p>Von Oktober bis Mai erhalten Sie bei Stornierung bis 14 Tage vor Anreise den vollen Betrag zurück, von Juni bis September bis 30 Tage vor Anreise.</p></div>
@@ -1343,7 +1343,6 @@ var CFG={
   REPLY_EMAIL:'hello@maremediterraneo.com',
   OWNER_EMAIL:'online.mmarts@gmail.com',
   OWNER_WA:'35699699184',
-  MIN_NIGHTS:4,
 };
 window.CFG = CFG; // expose to other scripts
 var SUITES={
@@ -1352,16 +1351,18 @@ var SUITES={
   villa: {name:'Villa Completa',maxG:8},
 };
 // Replaced by the prices saved in the admin page as soon as they load. prices.js does the sums.
-var PRICES={pietra:140,cielo:140,villa:280,cleaningPietra:100,cleaningCielo:100,cleaningVilla:200};
+var PRICES={pietra:140,cielo:140,villa:280,cleaningPietra:100,cleaningCielo:100,cleaningVilla:200,minStay:4};
 // The current prices in words, for the Toki chat
 window.mmPriceText=function(){
   function all(day){return Object.keys(SUITES).map(function(k){return SUITES[k].name+' €'+MarePrices.nightly(PRICES,k,day).price;}).join(', ');}
-  var out=['LIVE PRICES per night (dates are MM-DD, both days included, the same every year):'];
-  (PRICES.seasons||[]).forEach(function(x){out.push('- '+x.from+' to '+x.to+': '+(x.closed===true?'CLOSED. No stays are possible on these nights, never offer them':all(x.from)));});
-  MarePrices.gaps(PRICES).forEach(function(g){out.push('- '+(PRICES.seasons&&PRICES.seasons.length?g[0]+' to '+g[1]:'All year')+': '+all(g[0]));});
+  function min(day){return '. Minimum stay '+MarePrices.minStay(PRICES,day)+' nights';}
+  var out=['LIVE PRICES per night (dates are MM-DD, both days included, the same every year). The minimum stay is the one of the arrival date:'];
+  (PRICES.seasons||[]).forEach(function(x){out.push('- '+x.from+' to '+x.to+': '+(x.closed===true?'CLOSED. No stays are possible on these nights, never offer them':all(x.from)+min(x.from)));});
+  MarePrices.gaps(PRICES).forEach(function(g){out.push('- '+(PRICES.seasons&&PRICES.seasons.length?g[0]+' to '+g[1]:'All year')+': '+all(g[0])+min(g[0]));});
   out.push('One-time cleaning fee: Suite Pietra €'+PRICES.cleaningPietra+', Suite Cielo €'+PRICES.cleaningCielo+', Villa Completa €'+PRICES.cleaningVilla+'.');
   return out.join('\n');
 };
+window.mmMinStay=function(ci){return MarePrices.minStay(PRICES,ci);};
 window.mmQuote=function(suite,ci,co){return MarePrices.quote(PRICES,suite,ci,co);};
 var BK={suite:'pietra',checkin:'',checkout:'',nights:0,guests:2,total:0,name:'',email:'',phone:'',message:''};
 var _bookings=[],_blocked=[],_panelOpen=false;
@@ -1406,7 +1407,6 @@ function loadLivePrices(){
       var p=rows[0].value;
       // Also holds seasons, and discountPietra / discountCielo / discountVilla (0-100) if set in Supabase
       Object.keys(p).forEach(function(k){if(p[k])PRICES[k]=p[k];});
-      if(p.minStay)CFG.MIN_NIGHTS=p.minStay;
       bkRefreshDisplay();bkSyncCards();
     }).catch(function(){});
 }
@@ -1437,10 +1437,10 @@ function rateLines(q){
 }
 
 var BK_TXT={
-  en:{g:['guest','guests'],n:['night','nights'],fee:'one-time cleaning fee',min:'Minimum',past:'Check-in cannot be in the past. Please choose a future date.',order:'Check-out must be after check-in.',pick:'Please select your check-in and check-out dates.',minMsg:'Minimum stay is {n} nights. Please adjust your dates.',taken:'{s} is not available for these dates.',closed:'We are closed from {a} to {b}. Please choose other dates.'},
-  it:{g:['ospite','ospiti'],n:['notte','notti'],fee:'di pulizia una tantum',min:'Minimo',past:'Il check-in non può essere nel passato. Scegli una data futura.',order:'Il check-out deve essere dopo il check-in.',pick:'Seleziona le date di check-in e check-out.',minMsg:'Il soggiorno minimo è di {n} notti. Modifica le date.',taken:'{s} non è disponibile in queste date.',closed:'Siamo chiusi dal {a} al {b}. Scegli altre date.'},
-  de:{g:['Gast','Gäste'],n:['Nacht','Nächte'],fee:'einmalige Reinigungsgebühr',min:'Mindestens',past:'Die Anreise kann nicht in der Vergangenheit liegen. Bitte wählen Sie ein späteres Datum.',order:'Die Abreise muss nach der Anreise liegen.',pick:'Bitte wählen Sie An- und Abreisedatum.',minMsg:'Der Mindestaufenthalt beträgt {n} Nächte. Bitte passen Sie Ihre Daten an.',taken:'{s} ist in diesem Zeitraum nicht verfügbar.',closed:'Wir haben vom {a} bis {b} geschlossen. Bitte wählen Sie andere Daten.'},
-  fr:{g:['voyageur','voyageurs'],n:['nuit','nuits'],fee:'de frais de ménage uniques',min:'Minimum',past:'L’arrivée ne peut pas être dans le passé. Choisissez une date future.',order:'Le départ doit être après l’arrivée.',pick:'Veuillez choisir vos dates d’arrivée et de départ.',minMsg:'Le séjour minimum est de {n} nuits. Veuillez modifier vos dates.',taken:'{s} n’est pas disponible à ces dates.',closed:'Nous sommes fermés du {a} au {b}. Veuillez choisir d’autres dates.'}
+  en:{g:['guest','guests'],n:['night','nights'],fee:'one-time cleaning fee',min:'Minimum',past:'Check-in cannot be in the past. Please choose a future date.',order:'Check-out must be after check-in.',pick:'Please select your check-in and check-out dates.',minMsg:'For this arrival date, the minimum stay is {n} nights. Please adjust your dates.',taken:'{s} is not available for these dates.',closed:'We are closed from {a} to {b}. Please choose other dates.'},
+  it:{g:['ospite','ospiti'],n:['notte','notti'],fee:'di pulizia una tantum',min:'Minimo',past:'Il check-in non può essere nel passato. Scegli una data futura.',order:'Il check-out deve essere dopo il check-in.',pick:'Seleziona le date di check-in e check-out.',minMsg:'Per questa data di arrivo il soggiorno minimo è di {n} notti. Modifica le date.',taken:'{s} non è disponibile in queste date.',closed:'Siamo chiusi dal {a} al {b}. Scegli altre date.'},
+  de:{g:['Gast','Gäste'],n:['Nacht','Nächte'],fee:'einmalige Reinigungsgebühr',min:'Mindestens',past:'Die Anreise kann nicht in der Vergangenheit liegen. Bitte wählen Sie ein späteres Datum.',order:'Die Abreise muss nach der Anreise liegen.',pick:'Bitte wählen Sie An- und Abreisedatum.',minMsg:'Für dieses Anreisedatum beträgt der Mindestaufenthalt {n} Nächte. Bitte passen Sie Ihre Daten an.',taken:'{s} ist in diesem Zeitraum nicht verfügbar.',closed:'Wir haben vom {a} bis {b} geschlossen. Bitte wählen Sie andere Daten.'},
+  fr:{g:['voyageur','voyageurs'],n:['nuit','nuits'],fee:'de frais de ménage uniques',min:'Minimum',past:'L’arrivée ne peut pas être dans le passé. Choisissez une date future.',order:'Le départ doit être après l’arrivée.',pick:'Veuillez choisir vos dates d’arrivée et de départ.',minMsg:'Pour cette date d’arrivée, le séjour minimum est de {n} nuits. Veuillez modifier vos dates.',taken:'{s} n’est pas disponible à ces dates.',closed:'Nous sommes fermés du {a} au {b}. Veuillez choisir d’autres dates.'}
 };
 function bkT(k){return (BK_TXT[lang]||BK_TXT.en)[k];}
 function bkN(n,k){return n+' '+bkT(k)[n===1?0:1];}
@@ -1450,7 +1450,11 @@ function bkClosed(suite,ci,co){
   function day(d){return new Date('2028-'+d+'T12:00:00').toLocaleDateString(lang==='en'?'en-GB':lang,{day:'numeric',month:'long'});}
   return c?bkT('closed').replace('{a}',day(c.from)).replace('{b}',day(c.to)):'';
 }
+// '4', or '3–5' when the minimum depends on the season
+function bkMinRange(){var r=MarePrices.minStayRange(PRICES);return r[0]===r[1]?r[0]:r[0]+'–'+r[1];}
 function bkSyncCards(){
+  document.querySelectorAll('[data-min]').forEach(function(e){e.textContent=bkMinRange();});
+  document.querySelectorAll('[data-min-varies]').forEach(function(e){e.hidden=typeof bkMinRange()==='number';});
   document.querySelectorAll('[data-web-off]').forEach(function(e){e.hidden=!PRICES.websiteDiscount;e.querySelector('b').textContent=PRICES.websiteDiscount||0;});
   document.querySelectorAll('[data-price]').forEach(function(e){e.textContent=MarePrices.cheapest(PRICES,e.getAttribute('data-price')).price;});
   document.querySelectorAll('[data-clean]').forEach(function(e){var c=e.getAttribute('data-clean');e.textContent=PRICES['cleaning'+c[0].toUpperCase()+c.slice(1)];});
@@ -1465,7 +1469,8 @@ function bkRefreshDisplay(){
     qs('bprice').textContent='€'+from.price;
   }
   var discNote=disc>0?' · '+disc+'% off':'';
-  qs('cnote').textContent='+ €'+cleaning+' '+bkT('fee')+' · '+bkT('min')+' '+bkN(CFG.MIN_NIGHTS,'n')+discNote;
+  var ci=qs('checkin').value,open=ci&&!mmQuote(BK.suite,ci,dStr(new Date(Date.parse(ci)+864e5))).closed;
+  qs('cnote').textContent='+ €'+cleaning+' '+bkT('fee')+' · '+bkT('min')+' '+bkN(open?mmMinStay(ci):bkMinRange(),'n')+discNote;
   bkCalcTotal();
 }
 
@@ -1479,7 +1484,7 @@ function bkCalcTotal(){
   // Reject checkout before/equal checkin
   if(co<=ci){msg.textContent=bkT('order');msg.className='bk-msg warn';qs('psummary').style.display='none';return;}
   var n=nCount(ci,co);
-  if(n<CFG.MIN_NIGHTS){msg.textContent=bkT('minMsg').replace('{n}',CFG.MIN_NIGHTS);msg.className='bk-msg warn';qs('psummary').style.display='none';return;}
+  if(n<mmMinStay(ci)){msg.textContent=bkT('minMsg').replace('{n}',mmMinStay(ci));msg.className='bk-msg warn';qs('psummary').style.display='none';return;}
   var shut=bkClosed(BK.suite,ci,co);
   if(shut){msg.textContent=shut;msg.className='bk-msg warn';qs('psummary').style.display='none';return;}
   if(isConflict(BK.suite,ci,co)){msg.textContent=bkT('taken').replace('{s}',SUITES[BK.suite].name);msg.className='bk-msg err';qs('psummary').style.display='none';return;}
@@ -1517,7 +1522,7 @@ window.bkOpenPanel=function(){
   if(BK.checkin<todayCheck){msg.textContent=bkT('past');msg.className='bk-msg warn';return;}
   if(BK.checkout<=BK.checkin){msg.textContent=bkT('order');msg.className='bk-msg warn';return;}
   BK.nights=nCount(BK.checkin,BK.checkout);
-  if(BK.nights<CFG.MIN_NIGHTS){msg.textContent=bkT('minMsg').replace('{n}',CFG.MIN_NIGHTS);msg.className='bk-msg warn';return;}
+  if(BK.nights<mmMinStay(BK.checkin)){msg.textContent=bkT('minMsg').replace('{n}',mmMinStay(BK.checkin));msg.className='bk-msg warn';return;}
   var shut=bkClosed(BK.suite,BK.checkin,BK.checkout);
   if(shut){msg.textContent=shut;msg.className='bk-msg warn';return;}
   if(isConflict(BK.suite,BK.checkin,BK.checkout)){msg.textContent=bkT('taken').replace('{s}',SUITES[BK.suite].name);msg.className='bk-msg err';return;}
@@ -1634,7 +1639,7 @@ window.mmCloseOverlay=function(){var el=document.getElementById('mm-po');if(el)e
 })();
 
 var todayStr=dStr(new Date());qs('checkin').min=todayStr;
-qs('checkin').addEventListener('change',function(){BK.checkin=this.value;var m=new Date(this.value+'T00:00:00');m.setDate(m.getDate()+CFG.MIN_NIGHTS);var ms=dStr(m);qs('checkout').min=ms;if(qs('checkout').value&&qs('checkout').value<ms)qs('checkout').value='';bkCalcTotal();});
+qs('checkin').addEventListener('change',function(){BK.checkin=this.value;if(!this.value)return bkRefreshDisplay();var ms=dStr(new Date(Date.parse(this.value)+mmMinStay(this.value)*864e5));qs('checkout').min=ms;if(qs('checkout').value&&qs('checkout').value<ms)qs('checkout').value='';bkRefreshDisplay();});
 qs('checkout').addEventListener('change',function(){BK.checkout=this.value;bkCalcTotal();});
 
 // Back-compat aliases
@@ -1957,7 +1962,6 @@ if(!location.hash)window.scrollTo(0,0);
   const SB_KEY    = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indib3NmZWdkZ2l6a3lneGp4aml6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0OTQ5NjksImV4cCI6MjA5NDA3MDk2OX0.aQxHyA8NJmY0LAbRNo6EibF5zN5shQey-JNyI0t-GCg';
   const OWNER_EMAIL = 'online.mmarts@gmail.com';
   const FROM_EMAIL  = 'hello@maremediterraneo.com';
-  const MIN_NIGHTS  = (window.CFG && window.CFG.MIN_NIGHTS) ? window.CFG.MIN_NIGHTS : 4;
 
   // ── STATE ──
   let isOpen     = false;
@@ -2671,9 +2675,9 @@ if(!location.hash)window.scrollTo(0,0);
 
     // 3. Min stay
     const nights = Math.round((new Date(co) - new Date(ci)) / 86400000);
-    if (nights < MIN_NIGHTS) {
+    if (nights < mmMinStay(ci)) {
       addMessage('toki',
-        'The minimum stay is **' + MIN_NIGHTS + ' nights**. Those dates are only ' + nights + ' night' + (nights === 1 ? '' : 's') + '. Could you adjust?',
+        'For this arrival date, the minimum stay is **' + mmMinStay(ci) + ' nights**. Those dates are only ' + nights + ' night' + (nights === 1 ? '' : 's') + '. Could you adjust?',
         ['Try again']);
       awaitingDateChange = true;
       return;
@@ -2756,8 +2760,8 @@ if(!location.hash)window.scrollTo(0,0);
       return;
     }
     const chgNights = Math.round((new Date(newCo) - new Date(newCi)) / 86400000);
-    if (chgNights < MIN_NIGHTS) {
-      addMessage('toki', 'The minimum stay is **' + MIN_NIGHTS + ' nights**. Those dates are only ' + chgNights + ' night' + (chgNights === 1 ? '' : 's') + '. Could you adjust?', ['Try again']);
+    if (chgNights < mmMinStay(newCi)) {
+      addMessage('toki', 'For this arrival date, the minimum stay is **' + mmMinStay(newCi) + ' nights**. Those dates are only ' + chgNights + ' night' + (chgNights === 1 ? '' : 's') + '. Could you adjust?', ['Try again']);
       awaitingDateChange = true;
       return;
     }
@@ -3182,7 +3186,7 @@ if(!location.hash)window.scrollTo(0,0);
       + 'Suite Pietra: Ground floor, garden, max 4 guests\n'
       + 'Suite Cielo: First floor, terrace, max 4 guests\n'
       + 'Villa Completa: Both suites, max 8 guests\n'
-      + 'Min stay: '+((window.CFG&&window.CFG.MIN_NIGHTS)||4)+' nights. Check-in 15:00, check-out 10:00. No smoking, no pets, no parties.\n'
+      + 'Min stay: see LIVE PRICES. Check-in 15:00, check-out 10:00. No smoking, no pets, no parties.\n'
       + 'Cancellation: High season (Jun-Sep) full refund 30+ days before, no refund within 30 days. Low season (Oct-May) full refund 14+ days before, no refund within 14 days.\n'
       + 'Payment: 100% upfront via Stripe. Booking confirmed only after payment.\n'
       + 'Location: Torre Chianca, Salento, Puglia. Sea 400m. Lecce 25min. Brindisi airport 45min. Bari airport 135min.';
@@ -3228,7 +3232,7 @@ VERIFIED GUEST SUPPORT:
 - Check-in 15:00, check-out 10:00.
 
 PRICING:
-- Use only the LIVE PRICES above. For a stay across two seasons, add up each night at its own price. Minimum stay: ${(window.CFG&&window.CFG.MIN_NIGHTS)||4} nights.
+- Use only the LIVE PRICES above. For a stay across two seasons, add up each night at its own price. The minimum stay depends on the arrival date and is listed there too. Never offer a shorter stay.
 - Never invent prices or availability.
 
 CONTACT:
@@ -3661,7 +3665,7 @@ window.setLang = function(l) {
      "name": "Wie lange ist der Mindestaufenthalt?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "4 Nächte, für jedes Apartment und für die ganze Villa."
+      "text": "3–5 Nächte, je nach Anreisedatum, für jedes Apartment und für die ganze Villa."
      }
     },
     {

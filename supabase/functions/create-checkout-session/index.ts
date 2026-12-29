@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
     const suite = parseSuite(booking.suite);
     const prices = await loadPrices(db);
     const { checkin, checkout } = booking;
-    const nights = checkDates(checkin, checkout, prices.minStay);
+    const nights = checkDates(checkin, checkout, prices);
     const guests = Number(booking.guests);
     if (!Number.isInteger(guests) || guests < 1 || guests > MAX_GUESTS[suite]) {
       throw new PublicError("bad_guests", `${SUITE_NAMES[suite]} takes up to ${MAX_GUESTS[suite]} guests.`);

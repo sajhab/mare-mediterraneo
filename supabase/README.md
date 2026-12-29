@@ -60,6 +60,7 @@ so the guest is charged what the page shows. Without seasons the standard prices
 
 The saved prices are the Airbnb prices. `websiteDiscount` is the percentage taken off every night on the website; cleaning
 fees are not discounted. A season with `closed: true` can't be booked: the page says so and the functions refuse it.
+`minStay` is the fewest nights a guest can book. A season can have its own `minStay`; the season of the arrival day decides.
 
 After changing `prices.js`, redeploy `create-checkout-session` and `guest-api` too: the live functions are pinned to a
 commit. Deploy them before merging the pages.

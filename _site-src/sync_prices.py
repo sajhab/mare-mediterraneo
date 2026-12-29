@@ -4,7 +4,7 @@
     python3 _site-src/sync_prices.py
 
 Reads the public "prices" setting from the database, keeps the lowest nightly price
-of each apartment and the highest of all in prices.json, and rebuilds the home pages and llms.txt if it changed.
+of each apartment, the highest of all and the range of minimum nights in prices.json, and rebuilds the home pages and llms.txt if it changed.
 """
 import calendar
 import json
@@ -35,8 +35,8 @@ def covers(season, day):
     return start <= day <= end if start <= end else day >= start or day <= end
 
 
-def year_prices(p, suite):
-    """The nightly Airbnb price on each open day of a year, before any discount."""
+def open_days(p):
+    """The season of each day of a year that can be booked, {} where no season applies."""
     seasons = p.get("seasons") or []
     out = []
     for month in range(1, 13):
@@ -44,15 +44,28 @@ def year_prices(p, suite):
             day = "%02d-%02d" % (month, d)
             season = next((s for s in seasons if covers(s, day)), {})
             if season.get("closed") is not True:
-                out.append(amount(season.get(suite)) or amount(p.get(suite)))
+                out.append(season)
     return out
+
+
+def year_prices(p, suite):
+    """The nightly Airbnb price on each open day of a year, before any discount."""
+    return [amount(s.get(suite)) or amount(p.get(suite)) for s in open_days(p)]
+
+
+def min_stays(p):
+    """The lowest and highest minimum stay of the year, as minStayRange() in prices.js."""
+    nights = [int(amount(s.get("minStay")) or amount(p.get("minStay")) or 4) for s in open_days(p)]
+    return [min(nights), max(nights)] if nights else [4, 4]
 
 
 def from_settings(p):
     web = amount(p.get("websiteDiscount")) or 0
     if not 0 <= web <= 50:
         sys.exit("Unexpected website discount: %r" % p.get("websiteDiscount"))
-    out = {"price": {}, "cleaning": {}, "highest": 0, "websiteDiscount": int(web)}
+    out = {"price": {}, "cleaning": {}, "highest": 0, "websiteDiscount": int(web), "minStay": min_stays(p)}
+    if not 1 <= out["minStay"][0] <= out["minStay"][1] <= 30:
+        sys.exit("Unexpected minimum stay: %r" % out["minStay"])
     for suite in SUITES:
         name = suite.capitalize()
         year, cleaning = year_prices(p, suite), amount(p.get("cleaning" + name))
