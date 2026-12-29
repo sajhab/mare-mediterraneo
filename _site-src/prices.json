@@ -1,14 +1,14 @@
 {
   "price": {
-    "pietra": 140,
-    "cielo": 140,
-    "villa": 280
+    "pietra": 108,
+    "cielo": 90,
+    "villa": 198
   },
   "cleaning": {
     "pietra": 100,
     "cielo": 100,
     "villa": 200
   },
-  "highest": 280,
-  "websiteDiscount": 0
+  "highest": 342,
+  "websiteDiscount": 10
 }
