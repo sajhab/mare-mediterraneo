@@ -2381,9 +2381,11 @@ function photoState(b) {
   if (list.every(function(f) { return f.police_sent_at; })) return 'Police report sent';
   if (unclearReport(b)) return '<span class="bad">Check the police report</span>';
   if (b.source === 'airbnb') return 'No photos, Airbnb guest';
+  // The guest says in the form where they booked, and Airbnb guests are not asked for photos
+  if (list.every(function(f) { return f.police_sent_at || f.booked_through === 'airbnb'; })) return '<span class="dirty-note">No photos, the guest chose Airbnb in the form</span>';
   // The form asks for them, so one without photos stopped while it was sending them. The guest may have sent it again since.
   function who(f) { return personKey(f.guests[0]); }
-  return list.some(function(f) { return !f.police_sent_at && !list.some(function(x) { return x.photos.length && who(x) === who(f); }); }) ? '<span class="dirty-note">Photos missing</span>' : 'With photos';
+  return list.some(function(f) { return !f.police_sent_at && f.booked_through !== 'airbnb' && !list.some(function(x) { return x.photos.length && who(x) === who(f); }); }) ? '<span class="dirty-note">Photos missing</span>' : 'With photos';
 }
 function stayRows() { return bookings.filter(function(b) { return !b.linked_to_villa; }); }
 
@@ -2500,7 +2502,7 @@ function formHtml(f) {
       ['Place of birth', g.birthCountry ? place(g.birthTown, g.birthProvince, g.birthCountry) : esc(g.placeOfBirth)],
       ['Sex', g.gender === 'M' ? 'Male' : g.gender === 'F' ? 'Female' : 'Other'], ['Citizenship', country(g.citizenship || g.nationality)],
       ['Document', g.documentType === 'idCard' ? 'ID card' : g.documentType === 'passport' ? 'Passport' : esc(g.documentType)], ['Document number', esc(g.documentNumber)],
-      ['Issued by', esc(g.issuingAuthority)], ['Issued in', g.issueCountry ? place(g.issueTown, '', g.issueCountry) : esc(g.placeOfIssue)]
+      ['Issued by', esc(g.issuingAuthority)], ['Issued in', g.issueCountry ? place(g.issueTown, g.issueProvince, g.issueCountry) : esc(g.placeOfIssue)]
     ]);
   }).join('') + '<div class="actions">' + (f.police_sent_at ? '' : '<button class="btn btn-line" data-act="edit-form" data-id="' + esc(f.id) + '">Correct details</button>')
     + '<button class="btn btn-red" data-act="delete-form" data-id="' + esc(f.id) + '">' + icon('trash-2') + 'Delete this form</button></div>';
@@ -2730,11 +2732,7 @@ function getReceipts(el) {
 function editForm(id) {
   var f = forms.filter(function(x) { return String(x.id) === String(id); })[0];
   if (!f) return;
-  var codes = [];
-  for (var i = 65; i < 91; i++) for (var j = 65; j < 91; j++) {
-    var c = String.fromCharCode(i, j);
-    if (['EU', 'EZ', 'UN', 'QO', 'XA', 'XB', 'ZZ'].indexOf(c) < 0 && known(OLD_CODES, c, 0) === 0 && countryNames.of(c) !== c) codes.push(c);
-  }
+  var codes = POLICE_COUNTRIES.split(' ');
   codes.sort(function(a, b) { return countryNames.of(a).localeCompare(countryNames.of(b)); });
   function input(label, name, value, more) { return '<label class="field"><span>' + label + '</span><input class="input" name="' + name + '" value="' + esc(value) + '" ' + (more || 'type="text"') + '></label>'; }
   function select(label, name, value, options) {
@@ -2752,8 +2750,8 @@ function editForm(id) {
           + select('Issued in', 'issueCountry', g.issueCountry, countries) + input('Town that issued it, if Italy', 'issueTown', g.issueTown) + input('Its province, 2 letters', 'issueProvince', g.issueProvince, 'type="text" maxlength="2"')) + '</div>';
     }).join('') + '</form><div class="save-row"><button class="btn btn-gold" data-act="save-form">Save</button><button class="btn btn-line" data-act="back-to-forms" data-id="' + esc(f.id) + '">Go back</button></div>');
 }
-// Codes some browsers still name although the countries are gone, or that are not countries
-var OLD_CODES = {AC:1, AN:1, BU:1, CP:1, CQ:1, CS:1, DD:1, DG:1, DY:1, EA:1, FX:1, HV:1, IC:1, NH:1, NT:1, RH:1, SU:1, TA:1, TP:1, UK:1, VD:1, YD:1, YU:1, ZR:1};
+// Only what the police list has: the same codes as in police-codes.ts and register.html
+var POLICE_COUNTRIES = 'AD AE AF AG AI AL AM AO AR AS AT AU AZ BA BB BD BE BF BG BH BI BJ BM BN BO BR BS BT BW BY BZ CA CC CD CF CG CH CI CL CM CN CO CR CU CV CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW';
 function backToForms(id) {
   var f = forms.filter(function(x) { return String(x.id) === String(id); })[0];
   if (f && f.booking_id) openStayForms(f.booking_id); else openForm(id);

@@ -1,6 +1,7 @@
 // Checks the guest registration form. It asks only for what the Italian police report (Alloggiati Web) needs:
 // the document only for the first person of each form. Photos are extra, and never for Airbnb guests.
 import { PublicError, text } from "./http.ts";
+import { matchTown, onPoliceList } from "./police-record.ts";
 import { daysBetween, MAX_GUESTS, parseSuite, type Suite, today } from "./booking.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -52,25 +53,37 @@ function parseGuest(g: Body, index: number, checkin: string): Record<string, str
   };
   // The police system takes Latin letters only.
   const name = /^\p{Script=Latin}[\p{Script=Latin}\p{M}\s.,'’‘`()\/-]*$/u;
-  const country = /^[A-Z]{2}$/;
+  // Only what the police report takes later, so nobody has to ask the guest again.
+  const country = (field: string) => {
+    read(field, 2, /^[A-Z]{2}$/);
+    if (!onPoliceList(out[field])) wrong(field);
+  };
+  const town = (field: string, provinceField: string) => {
+    read(field, 80, name);
+    const province = text(g[provinceField], 2).toUpperCase();
+    const found = matchTown(out[field], province);
+    if (found === "town") wrong(field);
+    // A page opened before the form asked for it sends no province. The admin adds it then.
+    else if (found === "province" && (province || field === "birthTown")) wrong(provinceField);
+    else if (typeof found !== "string") out[provinceField] = found.province;
+  };
   read("firstName", 60, name);
   read("lastName", 60, name);
   read("gender", 1, /^[MF]$/);
   out.dateOfBirth = text(g.dateOfBirth, 10);
   if (!isDate(out.dateOfBirth) || out.dateOfBirth < "1900-01-01" || out.dateOfBirth > checkin) wrong("dateOfBirth");
-  read("birthCountry", 2, country);
+  country("birthCountry");
   if (out.birthCountry === "IT") {
-    read("birthTown", 80, name);
-    read("birthProvince", 2, /^[A-Z]{2}$/);
+    town("birthTown", "birthProvince");
   }
-  read("citizenship", 2, country);
+  country("citizenship");
   if (index === 0) {
     const adult = `${Number(checkin.slice(0, 4)) - 18}${checkin.slice(4)}`;
     if (out.dateOfBirth > adult) wrong("dateOfBirth");
     read("documentType", 10, /^(passport|idCard)$/);
-    read("documentNumber", 20, /^(?=.*\d)[A-Za-z0-9 .\/-]{4,20}$/);
-    read("issueCountry", 2, country);
-    if (out.issueCountry === "IT") read("issueTown", 80, name);
+    read("documentNumber", 20, /^(?=.*\d)(?=(?: *[^ ]){4})[A-Za-z0-9 .\/-]{4,20}$/);
+    country("issueCountry");
+    if (out.issueCountry === "IT") town("issueTown", "issueProvince");
   }
   return out;
 }

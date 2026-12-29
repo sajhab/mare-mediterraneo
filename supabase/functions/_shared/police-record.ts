@@ -13,6 +13,7 @@ export interface Form {
 /** Something the owner has to correct. guest is the position in the form, field the name of the input. */
 export interface Problem { guest: number; field: string; message: string }
 
+const regionNames = new Intl.DisplayNames(["en"], { type: "region", fallback: "code" });
 const countries = new Map(COUNTRY_CODES.trim().split(/\s+/).map((c) => [c.slice(0, 2), c.slice(2)]));
 interface Town { code: string; province: string; name: string; ended: boolean }
 const townKey = (name: string) => ascii(name).replace(/[^A-Z]/g, "");
@@ -26,8 +27,8 @@ for (const line of TOWN_CODES.trim().split("\n")) {
 
 /** Capital letters without accents. German and Nordic letters as in the machine-readable line of a passport. */
 export function ascii(value: string): string {
-  const special: Record<string, string> = { "Ä": "AE", "Ö": "OE", "Ü": "UE", "ß": "SS", "ẞ": "SS", "Å": "AA", "Æ": "AE", "Ø": "OE", "Œ": "OE", "Þ": "TH", "Ð": "D", "Đ": "D", "Ł": "L", "İ": "I", "ı": "I" };
-  return value.normalize("NFC").replace(/ß/g, "ẞ").toUpperCase().replace(/[ÄÖÜẞÅÆØŒÞÐĐŁİı]/g, (c) => special[c])
+  const special: Record<string, string> = { "Ä": "AE", "Ö": "OE", "Ü": "UE", "ß": "SS", "ẞ": "SS", "Å": "AA", "Æ": "AE", "Ø": "OE", "Œ": "OE", "Þ": "TH", "Ð": "D", "Đ": "D", "Ł": "L", "İ": "I", "ı": "I", "Ə": "E", "Ħ": "H", "Ŋ": "N", "Ŧ": "T", "Ĳ": "IJ" };
+  return value.normalize("NFC").replace(/ß/g, "ẞ").toUpperCase().replace(/[ÄÖÜẞÅÆØŒÞÐĐŁİıƏĦŊŦĲ]/g, (c) => special[c])
     .normalize("NFD").replace(/\p{M}/gu, "").replace(/[’‘`´]/g, "'").replace(/[^A-Z0-9 '.\/-]/g, " ").replace(/\s+/g, " ").trim();
 }
 
@@ -40,9 +41,25 @@ function suggestions(name: string): string {
   return close.length ? ` Did they mean ${close.map((t) => `${t.name} (${t.province})`).join(" or ")}?` : "";
 }
 
+// Official or foreign names of towns that the police list writes differently
+const OTHER_NAMES: Record<string, string> = {
+  REGGIONELLEMILIA: "REGGIOEMILIA", REGGIODICALABRIA: "REGGIOCALABRIA", ROME: "ROMA", ROM: "ROMA", MILAN: "MILANO", MAILAND: "MILANO",
+  TURIN: "TORINO", NAPLES: "NAPOLI", NEAPEL: "NAPOLI", FLORENCE: "FIRENZE", FLORENZ: "FIRENZE", VENICE: "VENEZIA", VENEDIG: "VENEZIA", VENISE: "VENEZIA",
+  GENOA: "GENOVA", GENUA: "GENOVA", GENES: "GENOVA", PADUA: "PADOVA", PADOUE: "PADOVA", MANTUA: "MANTOVA", SYRACUSE: "SIRACUSA", SYRAKUS: "SIRACUSA",
+  BOZEN: "BOLZANO", MERAN: "MERANO", BRIXEN: "BRESSANONE", BRUNECK: "BRUNICO", TRIENT: "TRENTO", TRIEST: "TRIESTE",
+};
+function townsNamed(name: string): Town[] {
+  // "Bolzano/Bozen" counts as well
+  for (const part of [name, ...name.split("/")].map(townKey)) {
+    const found = towns.get(part) ?? towns.get(OTHER_NAMES[part]);
+    if (found) return found;
+  }
+  return [];
+}
+
 /** Finds the police code of an Italian town, or says what is wrong. */
 export function findTown(name: string, province: string): Town | string {
-  const all = towns.get(townKey(name)) ?? [];
+  const all = townsNamed(name);
   if (!all.length) return `The police list has no Italian town "${name}".${suggestions(name)}`;
   const wanted = province.toUpperCase();
   let found = wanted ? all.filter((t) => t.province === wanted) : all;
@@ -54,6 +71,16 @@ export function findTown(name: string, province: string): Town | string {
   if (found.some((t) => !t.ended)) found = found.filter((t) => !t.ended);
   if (found.length > 1) return `There is more than one ${name}. Add the province: ${[...new Set(found.map((t) => t.province))].join(" or ")}.`;
   return found[0];
+}
+
+export const onPoliceList = (country: string) => countries.has(country);
+/** For the guest form: the town, or which of the two fields is wrong. A name that exists only once needs no right province. */
+export function matchTown(name: string, province: string): Town | "town" | "province" {
+  for (const p of [province, ""]) {
+    const found = findTown(name, p);
+    if (typeof found !== "string") return found;
+  }
+  return townsNamed(name).length ? "province" : "town";
 }
 
 const isDate = (d: string) =>
@@ -81,7 +108,7 @@ export function buildLines(form: Form): { lines: string[]; problems: Problem[]; 
     const country = (field: string, label: string) => {
       const iso = read(field);
       return countries.get(iso) ??
-        bad(field, iso ? `The police list has no code for this ${label}. Choose the country it belongs to.` : `The ${label} is missing.`);
+        bad(field, iso ? `The ${label}, ${regionNames.of(iso)}, is not on the police list. Choose the country it belongs to.` : `The ${label} is missing.`);
     };
     const town = (field: string, provinceField: string, label: string): Partial<Town> => {
       if (!read(field)) return bad(field, `The ${label} is missing.`), {};
