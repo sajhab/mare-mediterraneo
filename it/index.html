@@ -312,7 +312,7 @@ footer{background:#07070D;border-top:1px solid var(--line);padding:56px 0 64px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 <script>window.PAGE_LANG='it';</script>
-<script src="prices.js"></script>
+<script src="prices.js?v=2"></script>
 <script>
 (function(){
   var q=new URLSearchParams(location.search).get('lang'),all=['en','it','de','fr'],want=all.indexOf(q)>=0?q:null,here=window.PAGE_LANG;
@@ -816,7 +816,7 @@ function toggleToki(){ if(window._toggleToki) window._toggleToki(); }
     </div>
     <span class="bs-sub">Mare Mediterraneo · Torre Chianca</span>
     <div class="bs-feat"><ion-icon name="cash-outline"></ion-icon>
-      <span>Nessuna commissione — risparmia il 12–15%</span>
+      <span>Nessuna commissione<span data-web-off hidden>, circa il <b style="font-weight:inherit">0</b>% in meno a notte rispetto ad Airbnb</span></span>
       
     </div>
     <div class="bs-feat"><ion-icon name="chatbubble-ellipses-outline"></ion-icon>
@@ -1357,7 +1357,7 @@ var PRICES={pietra:140,cielo:140,villa:280,cleaningPietra:100,cleaningCielo:100,
 window.mmPriceText=function(){
   function all(day){return Object.keys(SUITES).map(function(k){return SUITES[k].name+' €'+MarePrices.nightly(PRICES,k,day).price;}).join(', ');}
   var out=['LIVE PRICES per night (dates are MM-DD, both days included, the same every year):'];
-  (PRICES.seasons||[]).forEach(function(x){out.push('- '+x.from+' to '+x.to+': '+all(x.from));});
+  (PRICES.seasons||[]).forEach(function(x){out.push('- '+x.from+' to '+x.to+': '+(x.closed===true?'CLOSED. No stays are possible on these nights, never offer them':all(x.from)));});
   MarePrices.gaps(PRICES).forEach(function(g){out.push('- '+(PRICES.seasons&&PRICES.seasons.length?g[0]+' to '+g[1]:'All year')+': '+all(g[0]));});
   out.push('One-time cleaning fee: Suite Pietra €'+PRICES.cleaningPietra+', Suite Cielo €'+PRICES.cleaningCielo+', Villa Completa €'+PRICES.cleaningVilla+'.');
   return out.join('\n');
@@ -1393,7 +1393,8 @@ function fetchAvailability(){
     .then(function(r){if(!r.ok)throw new Error('Availability could not be loaded');return r.json();})
     .then(function(a){_bookings=a.bookings;_blocked=a.blocked;});
 }
-window.mmIsAvailable=async function(suite,ci,co){await fetchAvailability();return !isConflict(suite,ci,co);};
+window.mmClosed=function(ci,co){return bkClosed('pietra',ci,co);};
+window.mmIsAvailable=async function(suite,ci,co){await fetchAvailability();return !isConflict(suite,ci,co)&&!mmQuote(suite,ci,co).closed;};
 
 function loadAvailability(){fetchAvailability().catch(function(e){console.error('[MM]',e.message);});}
 
@@ -1436,14 +1437,21 @@ function rateLines(q){
 }
 
 var BK_TXT={
-  en:{g:['guest','guests'],n:['night','nights'],fee:'one-time cleaning fee',min:'Minimum',past:'Check-in cannot be in the past. Please choose a future date.',order:'Check-out must be after check-in.',pick:'Please select your check-in and check-out dates.',minMsg:'Minimum stay is {n} nights. Please adjust your dates.',taken:'{s} is not available for these dates.'},
-  it:{g:['ospite','ospiti'],n:['notte','notti'],fee:'di pulizia una tantum',min:'Minimo',past:'Il check-in non può essere nel passato. Scegli una data futura.',order:'Il check-out deve essere dopo il check-in.',pick:'Seleziona le date di check-in e check-out.',minMsg:'Il soggiorno minimo è di {n} notti. Modifica le date.',taken:'{s} non è disponibile in queste date.'},
-  de:{g:['Gast','Gäste'],n:['Nacht','Nächte'],fee:'einmalige Reinigungsgebühr',min:'Mindestens',past:'Die Anreise kann nicht in der Vergangenheit liegen. Bitte wählen Sie ein späteres Datum.',order:'Die Abreise muss nach der Anreise liegen.',pick:'Bitte wählen Sie An- und Abreisedatum.',minMsg:'Der Mindestaufenthalt beträgt {n} Nächte. Bitte passen Sie Ihre Daten an.',taken:'{s} ist in diesem Zeitraum nicht verfügbar.'},
-  fr:{g:['voyageur','voyageurs'],n:['nuit','nuits'],fee:'de frais de ménage uniques',min:'Minimum',past:'L’arrivée ne peut pas être dans le passé. Choisissez une date future.',order:'Le départ doit être après l’arrivée.',pick:'Veuillez choisir vos dates d’arrivée et de départ.',minMsg:'Le séjour minimum est de {n} nuits. Veuillez modifier vos dates.',taken:'{s} n’est pas disponible à ces dates.'}
+  en:{g:['guest','guests'],n:['night','nights'],fee:'one-time cleaning fee',min:'Minimum',past:'Check-in cannot be in the past. Please choose a future date.',order:'Check-out must be after check-in.',pick:'Please select your check-in and check-out dates.',minMsg:'Minimum stay is {n} nights. Please adjust your dates.',taken:'{s} is not available for these dates.',closed:'We are closed from {a} to {b}. Please choose other dates.'},
+  it:{g:['ospite','ospiti'],n:['notte','notti'],fee:'di pulizia una tantum',min:'Minimo',past:'Il check-in non può essere nel passato. Scegli una data futura.',order:'Il check-out deve essere dopo il check-in.',pick:'Seleziona le date di check-in e check-out.',minMsg:'Il soggiorno minimo è di {n} notti. Modifica le date.',taken:'{s} non è disponibile in queste date.',closed:'Siamo chiusi dal {a} al {b}. Scegli altre date.'},
+  de:{g:['Gast','Gäste'],n:['Nacht','Nächte'],fee:'einmalige Reinigungsgebühr',min:'Mindestens',past:'Die Anreise kann nicht in der Vergangenheit liegen. Bitte wählen Sie ein späteres Datum.',order:'Die Abreise muss nach der Anreise liegen.',pick:'Bitte wählen Sie An- und Abreisedatum.',minMsg:'Der Mindestaufenthalt beträgt {n} Nächte. Bitte passen Sie Ihre Daten an.',taken:'{s} ist in diesem Zeitraum nicht verfügbar.',closed:'Wir haben vom {a} bis {b} geschlossen. Bitte wählen Sie andere Daten.'},
+  fr:{g:['voyageur','voyageurs'],n:['nuit','nuits'],fee:'de frais de ménage uniques',min:'Minimum',past:'L’arrivée ne peut pas être dans le passé. Choisissez une date future.',order:'Le départ doit être après l’arrivée.',pick:'Veuillez choisir vos dates d’arrivée et de départ.',minMsg:'Le séjour minimum est de {n} nuits. Veuillez modifier vos dates.',taken:'{s} n’est pas disponible à ces dates.',closed:'Nous sommes fermés du {a} au {b}. Veuillez choisir d’autres dates.'}
 };
 function bkT(k){return (BK_TXT[lang]||BK_TXT.en)[k];}
 function bkN(n,k){return n+' '+bkT(k)[n===1?0:1];}
+// Says when the house is closed, or '' if the stay is possible
+function bkClosed(suite,ci,co){
+  var c=mmQuote(suite,ci,co).closed;
+  function day(d){return new Date('2028-'+d+'T12:00:00').toLocaleDateString(lang==='en'?'en-GB':lang,{day:'numeric',month:'long'});}
+  return c?bkT('closed').replace('{a}',day(c.from)).replace('{b}',day(c.to)):'';
+}
 function bkSyncCards(){
+  document.querySelectorAll('[data-web-off]').forEach(function(e){e.hidden=!PRICES.websiteDiscount;e.querySelector('b').textContent=PRICES.websiteDiscount||0;});
   document.querySelectorAll('[data-price]').forEach(function(e){e.textContent=MarePrices.cheapest(PRICES,e.getAttribute('data-price')).price;});
   document.querySelectorAll('[data-clean]').forEach(function(e){var c=e.getAttribute('data-clean');e.textContent=PRICES['cleaning'+c[0].toUpperCase()+c.slice(1)];});
 }
@@ -1472,6 +1480,8 @@ function bkCalcTotal(){
   if(co<=ci){msg.textContent=bkT('order');msg.className='bk-msg warn';qs('psummary').style.display='none';return;}
   var n=nCount(ci,co);
   if(n<CFG.MIN_NIGHTS){msg.textContent=bkT('minMsg').replace('{n}',CFG.MIN_NIGHTS);msg.className='bk-msg warn';qs('psummary').style.display='none';return;}
+  var shut=bkClosed(BK.suite,ci,co);
+  if(shut){msg.textContent=shut;msg.className='bk-msg warn';qs('psummary').style.display='none';return;}
   if(isConflict(BK.suite,ci,co)){msg.textContent=bkT('taken').replace('{s}',SUITES[BK.suite].name);msg.className='bk-msg err';qs('psummary').style.display='none';return;}
   msg.className='bk-msg';
   var disc=MarePrices.discount(PRICES,BK.suite);
@@ -1508,6 +1518,8 @@ window.bkOpenPanel=function(){
   if(BK.checkout<=BK.checkin){msg.textContent=bkT('order');msg.className='bk-msg warn';return;}
   BK.nights=nCount(BK.checkin,BK.checkout);
   if(BK.nights<CFG.MIN_NIGHTS){msg.textContent=bkT('minMsg').replace('{n}',CFG.MIN_NIGHTS);msg.className='bk-msg warn';return;}
+  var shut=bkClosed(BK.suite,BK.checkin,BK.checkout);
+  if(shut){msg.textContent=shut;msg.className='bk-msg warn';return;}
   if(isConflict(BK.suite,BK.checkin,BK.checkout)){msg.textContent=bkT('taken').replace('{s}',SUITES[BK.suite].name);msg.className='bk-msg err';return;}
   var s=SUITES[BK.suite];
   BK.quote=mmQuote(BK.suite,BK.checkin,BK.checkout);
@@ -2667,6 +2679,14 @@ if(!location.hash)window.scrollTo(0,0);
       return;
     }
 
+    // 4. Closed part of the year
+    const closedText = mmClosed(ci, co);
+    if (closedText) {
+      addMessage('toki', closedText, ['Try again']);
+      awaitingDateChange = true;
+      return;
+    }
+
     // If this is for a date CHANGE request (existing booking)
     if (pendingDateChange) {
       await sendDateChangeRequest(ci, co);
@@ -3144,7 +3164,7 @@ if(!location.hash)window.scrollTo(0,0);
     if (availabilityData) {
       const today = new Date().toISOString().split('T')[0];
       availContext = '\n\nCURRENT AVAILABILITY (today is ' + today + '):\n';
-      availContext += 'IMPORTANT: Only the specific date ranges listed as BOOKED below are unavailable. ALL other dates are available.\n';
+      availContext += 'IMPORTANT: Only the specific date ranges listed as BOOKED below, and any dates marked CLOSED under LIVE PRICES, are unavailable. ALL other dates are available.\n';
       Object.entries(availabilityData.suites).forEach(([key, suite]) => {
         const upcoming = suite.bookings.filter(b => b.checkout >= today);
         if (upcoming.length === 0) {
@@ -3154,7 +3174,7 @@ if(!location.hash)window.scrollTo(0,0);
           availContext += suite.name + ': AVAILABLE except:\n' + bookedRanges + '\n';
         }
       });
-      availContext += '\nRULE: If a guest asks about a date range, check ONLY against the BOOKED ranges above. If the dates do not overlap any booked range, they ARE available. Never say dates are unavailable unless they overlap a listed booking.\n';
+      availContext += '\nRULE: If a guest asks about a date range, check ONLY against the BOOKED ranges above and the CLOSED dates under LIVE PRICES. If the dates do not overlap any of these, they ARE available. Never say dates are unavailable unless they overlap one of these.\n';
     }
 
     let tokiContext = tokiKnowledge ? JSON.stringify(tokiKnowledge, null, 2) :

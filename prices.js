@@ -2,10 +2,13 @@
 // (supabase/functions/_shared/booking.ts), so all three always agree.
 // _site-src/sync_prices.py repeats cheapest() and dearest() in Python for search engines.
 //
-// p is the "prices" setting: { pietra, cielo, villa, cleaningPietra, ..., minStay, seasons }.
+// p is the "prices" setting: { pietra, cielo, villa, cleaningPietra, ..., minStay, seasons, websiteDiscount }.
+// The prices in it are the ones on Airbnb. websiteDiscount is the percentage taken off every night
+// for guests who book on the website; cleaning fees stay as they are.
 // Each season is { name, from: 'MM-DD', to: 'MM-DD', pietra, cielo, villa }. It includes both
 // days, comes back every year and may run over New Year. Nights outside every season cost
 // the standard price. A night belongs to the day it starts on.
+// A season with closed: true has no prices, and its nights can't be booked.
 (function (root) {
   var MONTHS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
@@ -33,20 +36,31 @@
     return Math.min(Math.max(Number(p['discount' + cap(suite)]) || 0, 0), 100);
   }
 
-  // One night on day 'MM-DD': list is before the suite discount, price is what the guest pays.
+  function websiteDiscount(p) {
+    return Math.min(Math.max(Number(p.websiteDiscount) || 0, 0), 100);
+  }
+
+  // Takes percentages off a price, to the nearest euro. Multiplying first keeps halves exact.
+  function less(price, off, web) {
+    return off || web ? Math.round(price * (100 - off) * (100 - web) / 10000) : price;
+  }
+
+  // One night on day 'MM-DD'. price is what the guest pays on the website, list is the website
+  // price before an extra suite discount, airbnb is the price typed in the admin page.
   function nightly(p, suite, day) {
     var season = seasonOf(p, day);
-    var list = (season && Number(season[suite])) || Number(p[suite]);
-    var off = discount(p, suite);
-    return { list: list, price: off > 0 ? Math.round(list * (1 - off / 100)) : list };
+    var airbnb = (season && Number(season[suite])) || Number(p[suite]);
+    var web = websiteDiscount(p);
+    return { closed: !!season && season.closed === true, airbnb: airbnb, list: less(airbnb, 0, web), price: less(airbnb, discount(p, suite), web) };
   }
 
   // The whole stay. parts groups nights in a row that cost the same.
   function quote(p, suite, checkin, checkout) {
-    var parts = [], nights = 0, nightsTotal = 0;
+    var parts = [], nights = 0, nightsTotal = 0, closed = null;
     var end = Date.parse(checkout + 'T00:00:00Z');
     for (var t = Date.parse(checkin + 'T00:00:00Z'); t < end; t += 86400000) {
-      var n = nightly(p, suite, new Date(t).toISOString().slice(5, 10));
+      var day = new Date(t).toISOString().slice(5, 10), n = nightly(p, suite, day);
+      if (n.closed && !closed) closed = seasonOf(p, day);
       var last = parts[parts.length - 1];
       if (last && last.price === n.price && last.list === n.list) last.nights++;
       else parts.push({ list: n.list, price: n.price, nights: 1 });
@@ -54,7 +68,8 @@
       nightsTotal += n.price;
     }
     var cleaning = Number(p['cleaning' + cap(suite)]);
-    return { nights: nights, parts: parts, nightsTotal: nightsTotal, cleaning: cleaning, total: nightsTotal + cleaning };
+    // closed is the closed season the stay touches, or null
+    return { nights: nights, closed: closed, parts: parts, nightsTotal: nightsTotal, cleaning: cleaning, total: nightsTotal + cleaning };
   }
 
   // Every day of a year, as 'MM-DD'.
@@ -66,9 +81,12 @@
     return out;
   }
 
-  // The lowest nightly price of the year. The standard price only counts if some day uses it.
+  // The lowest nightly price of the year. The standard price only counts if some day uses it,
+  // and closed days don't count.
   function cheapest(p, suite) {
-    return days().map(function (d) { return nightly(p, suite, d); })
+    var all = days().map(function (d) { return nightly(p, suite, d); });
+    var open = all.filter(function (n) { return !n.closed; });
+    return (open.length ? open : all)
       .reduce(function (a, b) { return b.price < a.price ? b : a; });
   }
 
@@ -98,7 +116,7 @@
   }
 
   root.MarePrices = {
-    quote: quote, cheapest: cheapest, nightly: nightly, discount: discount,
+    quote: quote, cheapest: cheapest, nightly: nightly, discount: discount, less: less,
     gaps: gaps, overlap: overlap, validDay: validDay
   };
 })(globalThis);

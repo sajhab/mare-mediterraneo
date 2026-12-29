@@ -36,28 +36,33 @@ def covers(season, day):
 
 
 def year_prices(p, suite):
-    """The nightly price on each day of a year, before any discount."""
+    """The nightly Airbnb price on each open day of a year, before any discount."""
     seasons = p.get("seasons") or []
     out = []
     for month in range(1, 13):
         for d in range(1, calendar.monthrange(2028, month)[1] + 1):  # 2028 has a 29 February
             day = "%02d-%02d" % (month, d)
             season = next((s for s in seasons if covers(s, day)), {})
-            out.append(amount(season.get(suite)) or amount(p.get(suite)))
+            if season.get("closed") is not True:
+                out.append(amount(season.get(suite)) or amount(p.get(suite)))
     return out
 
 
 def from_settings(p):
-    out = {"price": {}, "cleaning": {}, "highest": 0}
+    web = amount(p.get("websiteDiscount")) or 0
+    if not 0 <= web <= 50:
+        sys.exit("Unexpected website discount: %r" % p.get("websiteDiscount"))
+    out = {"price": {}, "cleaning": {}, "highest": 0, "websiteDiscount": int(web)}
     for suite in SUITES:
         name = suite.capitalize()
         year, cleaning = year_prices(p, suite), amount(p.get("cleaning" + name))
-        if None in year or not 20 <= min(year) <= max(year) <= 5000:
+        if not year or None in year or not 20 <= min(year) <= max(year) <= 5000:
             sys.exit("Unexpected nightly price for %s: %r" % (suite, sorted(set(year), key=str)))
         if cleaning is None or not 0 < cleaning <= 2000:
             sys.exit("Unexpected cleaning fee for %s: %r" % (suite, p.get("cleaning" + name)))
-        # same rounding as the booking form
-        low, high = (int(n * (1 - (p.get("discount" + name) or 0) / 100) + 0.5) for n in (min(year), max(year)))
+        # same rounding as less() in prices.js
+        off = p.get("discount" + name) or 0
+        low, high = (int(n * (100 - off) * (100 - web) / 10000 + 0.5) for n in (min(year), max(year)))
         out["price"][suite], out["cleaning"][suite] = low, int(cleaning)
         out["highest"] = max(out["highest"], high)
     return out

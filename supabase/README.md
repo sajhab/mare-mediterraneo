@@ -58,5 +58,8 @@ The admin page saves prices and seasons in the `settings` row with the key `pric
 repository turns them into the cost of a stay. The home page, the admin page and the functions all load that one file,
 so the guest is charged what the page shows. Without seasons the standard prices apply all year.
 
+The saved prices are the Airbnb prices. `websiteDiscount` is the percentage taken off every night on the website; cleaning
+fees are not discounted. A season with `closed: true` can't be booked: the page says so and the functions refuse it.
+
 After changing `prices.js`, redeploy `create-checkout-session` and `guest-api` too: the live functions are pinned to a
 commit. Deploy them before merging the pages.

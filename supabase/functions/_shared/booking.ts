@@ -51,6 +51,8 @@ export function checkDates(checkin: unknown, checkout: unknown, minStay: number)
 
 export interface Quote {
   nights: number;
+  /** The closed season the stay touches, if any. */
+  closed: { from: string; to: string } | null;
   /** Nights in a row at the same price. */
   parts: { list: number; price: number; nights: number }[];
   nightsTotal: number;
@@ -68,10 +70,16 @@ export async function loadPrices(db: SupabaseClient): Promise<typeof DEFAULTS> {
   return prices;
 }
 
-/** What a stay costs, season by season and after any suite discount. */
+/** What a stay costs, season by season and after the website discount. Refuses nights when the house is closed. */
 export function quoteStay(prices: typeof DEFAULTS, suite: Suite, checkin: string, checkout: string): Quote {
   // deno-lint-ignore no-explicit-any
-  return (globalThis as any).MarePrices.quote(prices, suite, checkin, checkout);
+  const quote: Quote = (globalThis as any).MarePrices.quote(prices, suite, checkin, checkout);
+  if (quote.closed) {
+    const day = (d: string) =>
+      new Date(`2028-${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+    throw new PublicError("closed", `We are closed from ${day(quote.closed.from)} to ${day(quote.closed.to)}. Please choose other dates.`, 409);
+  }
+  return quote;
 }
 
 export async function requireAvailable(db: SupabaseClient, suite: Suite, checkin: string, checkout: string, excludeRef?: string) {
