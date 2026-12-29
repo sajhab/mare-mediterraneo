@@ -614,10 +614,11 @@ dialog[open]{animation:rise .22s var(--ease)}
 
         <div class="cols">
           <div class="card" data-form="rates">
-            <h2>Fee and tax</h2>
-            <p class="soft">Taken off every stay above. The fee only counts for Airbnb and Booking.com, and they also take it from the cleaning fee. Tax is counted on the full price of the nights, before the fee, and not on cleaning that guests pay separately.</p>
+            <h2>Fees and tax</h2>
+            <p class="soft">Taken off every stay above. Airbnb and Booking.com also take their fee from the cleaning fee. For Booking.com, add up the commission and the payment fee. Tax is counted on the full price of the nights, before the fees, and not on cleaning that guests pay separately.</p>
             <div class="form">
-              <label class="field"><span>Airbnb and Booking.com fee in percent</span><input type="number" inputmode="decimal" min="0" max="60" step="any" class="input" id="rateFee"></label>
+              <label class="field"><span>Airbnb fee in percent</span><input type="number" inputmode="decimal" min="0" max="60" step="any" class="input" id="rateFee"></label>
+              <label class="field"><span>Booking.com fee in percent</span><input type="number" inputmode="decimal" min="0" max="60" step="any" class="input" id="rateBooking"></label>
               <label class="field"><span>Tax in percent</span><input type="number" inputmode="decimal" min="0" max="60" step="any" class="input" id="rateTax"></label>
             </div>
             <div class="save-row"><button class="btn btn-gold" id="saveRates">Save</button><span class="dirty-note" hidden>Not saved yet</span></div>
@@ -1654,7 +1655,7 @@ function readBooking(row, s) {
 }
 
 function renderBooking(p) {
-  var off = p.websiteDiscount >= 0 && p.websiteDiscount <= 50 ? p.websiteDiscount : 0, fee = rates().fee, low = false;
+  var off = p.websiteDiscount >= 0 && p.websiteDiscount <= 50 ? p.websiteDiscount : 0, fee = rates().bookingFee, low = false;
   function row(el, s) {
     el.querySelectorAll('.bk-set').forEach(function(set) {
       var suite = set.dataset.suite, airbnb = Number(s[suite]) || 0, input = set.querySelector('input');
@@ -1828,7 +1829,7 @@ function renderNets(p) {
   document.querySelectorAll('.net-name').forEach(function(el) { el.textContent = netView === 'website' ? 'Website' : 'You keep'; });
   var low = renderBooking(p);
   $('discountNote').textContent = {
-    booking: 'Copy these to Booking.com yourself. The non-refundable price is ' + BOOKING_NONREF + '% lower. You keep: the standard price after the ' + rates().fee + '% fee. A price in gold is your own: empty the box to go back to the suggestion.' + (low ? ' Red means your website is no longer cheaper.' : ''),
+    booking: 'Copy these to Booking.com yourself. The non-refundable price is ' + BOOKING_NONREF + '% lower. You keep: the standard price after the ' + rates().bookingFee + '% fee. A price in gold is your own: empty the box to go back to the suggestion.' + (low ? ' Red means your website is no longer cheaper.' : ''),
     website: 'Beside each Airbnb price: what a guest pays per night on your website.',
     keep: 'Beside each Airbnb price: what you keep of the website price. Card fees are an estimate: ' + CARD_FEE + '% for EU cards, plus €0.25 per booking. Other cards cost more.',
     airbnb: 'Beside each Airbnb price: what you keep of it after Airbnb\'s ' + AIRBNB_FEE + '% fee.'
@@ -2070,14 +2071,15 @@ var costs = [], editingCost = null, cleaningCosts = [], editingInvoice = null;
 function eur(n) { var whole = Math.round(Math.abs(n)); return (n < 0 && whole ? '−' : '') + '€' + whole.toLocaleString('en-GB'); }
 function rates() {
   var r = saved.finances || {};
-  return {fee: r.fee == null ? 15 : r.fee, tax: r.tax == null ? 21 : r.tax};
+  // Booking.com: 15% commission plus 1.5% for handling the payment
+  return {fee: r.fee == null ? 15 : r.fee, bookingFee: r.bookingFee == null ? 16.5 : r.bookingFee, tax: r.tax == null ? 21 : r.tax};
 }
 function isPlatform(b) { return b.source === 'airbnb' || b.source === 'booking'; }
 
 // What one stay brings in, or null if it does not count.
 // how: 'entered' (typed by the owner), 'total' (the booking's own price), 'estimate' or 'missing'.
 function stayMoney(b, r) {
-  var fee = isPlatform(b) ? r.fee / 100 : 0;
+  var fee = (b.source === 'booking' ? r.bookingFee : b.source === 'airbnb' ? r.fee : 0) / 100;
   var cleaning = Number(prices['cleaning' + b.suite[0].toUpperCase() + b.suite.slice(1)]) || 0;
   var entered = b.payout != null, total = parseFloat(b.total_price) || 0, how, gross;
   // After a cancellation only money that was really kept counts
@@ -2224,7 +2226,7 @@ async function loadFinances() {
     return '<tr><td>' + m.name.slice(0, 3) + '</td><td>' + (m.nights || '') + '</td><td>' + (m.keep ? eur(m.keep) : '') + '</td><td>' + (m.cost ? eur(m.cost) : '') + '</td><td class="' + (Math.round(running) < 0 ? 'bad' : 'good') + '">' + eur(running) + '</td></tr>';
   }).join('');
 
-  if (!dirty.rates) { $('rateFee').value = r.fee; $('rateTax').value = r.tax; }
+  if (!dirty.rates) { $('rateFee').value = r.fee; $('rateBooking').value = r.bookingFee; $('rateTax').value = r.tax; }
 
   $('cleaningTotal').textContent = withCleaning ? eur(paidOut) + ' paid in ' + year : '';
   var over = Math.round(sum.cleaning) - Math.round(paidOut), fees = 'Guests paid about ' + eur(sum.cleaning) + ' for cleaning in ' + year + ', after the Airbnb and Booking.com fee. ';
@@ -2309,12 +2311,13 @@ async function deleteHouseCost(id) {
 }
 function saveRates() {
   return withButton('saveRates', async function() {
-    var fee = $('rateFee').valueAsNumber, tax = $('rateTax').valueAsNumber;
-    if (![fee, tax].every(function(n) { return n >= 0 && n <= 60; })) { showToast('Both must be between 0 and 60 percent'); return; }
-    await saveSetting('finances', {fee:fee, tax:tax});
+    var fee = $('rateFee').valueAsNumber, bookingFee = $('rateBooking').valueAsNumber, tax = $('rateTax').valueAsNumber;
+    if (![fee, bookingFee, tax].every(function(n) { return n >= 0 && n <= 60; })) { showToast('Each must be between 0 and 60 percent'); return; }
+    await saveSetting('finances', {fee:fee, bookingFee:bookingFee, tax:tax});
     setDirty('rates', false);
     await loadFinances();
-    showToast('Fee and tax saved');
+    renderNets(readPricing());
+    showToast('Fees and tax saved');
   });
 }
 
