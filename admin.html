@@ -169,7 +169,7 @@ td button.name{font-weight:500;overflow-wrap:anywhere}
 
 /* Prices */
 .prices-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 20px;align-items:start}
-@media(min-width:1500px){.prices-grid{grid-template-columns:minmax(0,1fr) 340px}.prices-side{position:sticky;top:20px}}
+@media(min-width:1760px){.prices-grid{grid-template-columns:minmax(0,1fr) 340px}.prices-side{position:sticky;top:20px}}
 .prices-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 20px;align-items:start}
 .price-tools{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
 .price-tools label{display:flex;align-items:center;gap:10px}
@@ -206,6 +206,34 @@ td button.name{font-weight:500;overflow-wrap:anywhere}
 .euro{position:relative}
 .form .euro .input{padding-left:28px}
 .form .euro::before{content:'€';position:absolute;left:12px;bottom:10px;color:var(--muted)}
+/* Prices: the Booking.com view replaces each line with these */
+.bk-row{display:none}
+.view-bk .price-row,.view-bk .s-more{display:none}
+.view-bk .bk-row{display:grid;grid-template-columns:minmax(120px,1fr) repeat(2,minmax(344px,1.6fr));gap:4px 24px;align-items:center;min-height:49px;padding:4px 0;border-top:1px solid var(--line)}
+.view-bk .bk-head{border:0;min-height:0;padding:0 0 6px;color:var(--soft);font-size:15px;line-height:1.35;align-items:end}
+.bk-head b{grid-column:1/-1;color:var(--text);font-weight:600;font-size:16px}
+.bk-set{display:grid;grid-template-columns:50px 64px 74px 1fr 1fr;gap:0 10px;align-items:center;font-variant-numeric:tabular-nums}
+.bk-name{display:none}
+.bk-set .input{min-height:40px;padding:6px 10px;appearance:textfield;-moz-appearance:textfield}
+.bk-set .input::-webkit-inner-spin-button{display:none}
+.bk-set .input.own{color:var(--gold);font-weight:600}
+.bk-row .s-shut{grid-column:span 2}
+.season.closed .bk-set{display:none}
+.standard .bk-row{border:0}
+#priceCard{container-type:inline-size}
+@container (max-width:850px){
+  .view-bk .bk-head{display:none}
+  .view-bk .bk-row{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 24px;padding:12px 0}
+  .bk-row .s-title,.bk-row .s-shut{grid-column:1/-1}
+  .bk-set{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 8px;align-items:start}
+  .bk-name{display:block;grid-column:1/3}
+  .bk-air{grid-column:3/-1;text-align:right;color:var(--soft)}
+  .bk-air::before{content:'Airbnb '}
+  .bk-set [data-label]::before{content:attr(data-label);display:block;color:var(--soft);font-size:15px;font-weight:400;line-height:1.5}
+  .bk-set .input{min-height:44px}
+  .bk-set span[data-label]{line-height:44px}
+}
+@media(max-width:480px){.price-tools .chips{display:grid;grid-template-columns:1fr 1fr;width:100%}.price-tools .chip{text-align:center}}
 .save-bar{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;gap:12px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .save-bar.on{position:sticky;bottom:16px;z-index:10;background:var(--raised);box-shadow:0 12px 32px rgba(0,0,0,.45)}
 .save-bar .error{margin:0}
@@ -459,17 +487,19 @@ dialog[open]{animation:rise .22s var(--ease)}
     <section id="panel-prices" class="tab-panel">
       <div class="page-head"><div><h1>Prices</h1><p>Type the prices you have on Airbnb. The website takes your discount off by itself.</p></div></div>
       <div class="prices-grid">
-        <div class="card" data-form="prices">
+        <div class="card" data-form="prices" id="priceCard">
           <div class="price-tools">
             <label>Website discount<input type="number" inputmode="numeric" class="input" id="websiteDiscount" min="0" max="50">%</label>
             <div class="chips" id="netChips" role="group" aria-label="Shown beside each price">
               <button class="chip" type="button" data-net="website" aria-pressed="true">Guest pays</button>
               <button class="chip" type="button" data-net="keep" aria-pressed="false">You keep</button>
               <button class="chip" type="button" data-net="airbnb" aria-pressed="false">Keep on Airbnb</button>
+              <button class="chip" type="button" data-net="booking" aria-pressed="false">Booking.com</button>
             </div>
           </div>
           <p class="price-note" id="discountNote" aria-live="polite"></p>
           <div class="price-row price-head"><span>Season</span><span class="pair"><b>Terra Mediterranea</b><span>Airbnb</span><span class="net-name"></span></span><span class="pair"><b>Mare Mediterraneo</b><span>Airbnb</span><span class="net-name"></span></span><span class="pair"><b>Villa</b><span>Airbnb</span><span class="net-name"></span></span><span>Min nights</span><span></span></div>
+          <div class="bk-row bk-head"><span>Season</span><span class="bk-set"><b>Terra Mediterranea</b><span>Airbnb</span><span>Standard</span><span>Non-ref.</span><span>You keep</span><span>Website</span></span><span class="bk-set"><b>Mare Mediterraneo</b><span>Airbnb</span><span>Standard</span><span>Non-ref.</span><span>You keep</span><span>Website</span></span></div>
           <div id="seasonList"></div>
           <details class="standard" id="standardBox">
             <summary id="standardNote">Standard price</summary>
@@ -480,6 +510,7 @@ dialog[open]{animation:rise .22s var(--ease)}
               <label class="field euro"><span>Villa</span><input type="number" inputmode="numeric" class="input" id="priceVilla" aria-label="Standard price, Villa Completa"><small class="net"></small></label>
               <label class="field nights"><span>Min nights</span><input type="number" inputmode="numeric" class="input" min="1" max="30" id="minStay" aria-label="Standard minimum nights"></label>
             </div>
+            <div class="bk-row" id="standardBooking"></div>
           </details>
           <div class="save-row" style="margin-top:12px"><button class="btn btn-line" id="addSeasonBtn"><svg class="icon"><use href="#i-plus"/></svg>Add a season</button><p class="soft" id="seasonSummary" style="flex:1 1 300px"></p></div>
         </div>
@@ -1583,6 +1614,67 @@ function dayPicker(field, label, value) {
     + '</div></div>';
 }
 
+// BOOKING.COM PRICES
+// Only for the owner to copy into Booking.com: the website never charges them.
+// The non-refundable rate there is 10% lower. The suggestion is the first multiple of 5
+// that keeps even that rate above the Airbnb price.
+var BOOKING_NONREF = 10;
+function suggestBooking(airbnb) { return Math.floor(airbnb * 100 / (100 - BOOKING_NONREF) / 5 + 1e-9) * 5 + 5; }
+
+function cents(n) { return '€' + (n % 1 ? n.toFixed(2) : n); }
+
+// One line of the Booking.com view. own holds the prices the owner changed.
+function bookingRow(name, own) {
+  return '<div class="s-title"><b></b><span></span></div>'
+    + ['pietra', 'cielo'].map(function(suite) {
+        var v = own && own[suite] || '';
+        return '<div class="bk-set" data-suite="' + suite + '"><b class="bk-name">' + {pietra:'Terra', cielo:'Mare'}[suite] + '</b><span class="bk-air"></span>'
+          + '<label data-label="Standard"><input type="number" inputmode="decimal" step="any" class="input" data-bk="' + suite + '" value="' + esc(v) + '"' + (v ? ' data-own="1"' : '') + ' aria-label="Booking.com standard price, ' + SUITES[suite] + ', ' + esc(name) + '"></label>'
+          + '<span class="bk-non" data-label="Non-ref."></span><span class="bk-keep" data-label="You keep"></span><span class="bk-web" data-label="Website"></span></div>';
+      }).join('')
+    + '<span class="s-shut">Closed, no bookings</span>';
+}
+
+function watchBooking(row) {
+  row.querySelectorAll('[data-bk]').forEach(function(input) {
+    input.addEventListener('input', function() { this.dataset.own = this.value ? '1' : ''; });
+    // An emptied box goes back to the suggestion
+    input.addEventListener('blur', function() { setTimeout(function() { renderBooking(readPricing()); }); });
+  });
+}
+
+// The prices in this line that differ from the suggestion, or undefined
+function readBooking(row, s) {
+  var own = {};
+  row.querySelectorAll('[data-bk]').forEach(function(input) {
+    var suite = input.dataset.bk;
+    if (input.dataset.own && Number(input.value) !== suggestBooking(s[suite])) own[suite] = Number(input.value);
+  });
+  return Object.keys(own).length ? own : undefined;
+}
+
+function renderBooking(p) {
+  var off = p.websiteDiscount >= 0 && p.websiteDiscount <= 50 ? p.websiteDiscount : 0, fee = rates().fee, low = false;
+  function row(el, s) {
+    el.querySelectorAll('.bk-set').forEach(function(set) {
+      var suite = set.dataset.suite, airbnb = Number(s[suite]) || 0, input = set.querySelector('input');
+      if (!input.dataset.own && input !== document.activeElement) input.value = airbnb ? suggestBooking(airbnb) : '';
+      var price = Number(input.value), non = price * (100 - BOOKING_NONREF) / 100, web = MarePrices.less(airbnb, MarePrices.discount(p, suite), off);
+      var bad = price > 0 && airbnb > 0 && non <= web;
+      low = low || bad;
+      input.classList.toggle('own', !!(s.booking && s.booking[suite]));
+      set.querySelector('.bk-air').textContent = airbnb ? cents(airbnb) : '';
+      set.querySelector('.bk-non').textContent = price ? cents(non) : '';
+      set.querySelector('.bk-non').classList.toggle('bad', bad);
+      set.querySelector('.bk-keep').textContent = price ? money(Math.round(price * (100 - fee) / 100)) : '';
+      set.querySelector('.bk-web').textContent = airbnb ? money(web) : '';
+    });
+  }
+  document.querySelectorAll('#seasonList .season').forEach(function(box, i) { if (!p.seasons[i].closed) row(box, p.seasons[i]); });
+  row($('standardBooking'), p);
+  return low;
+}
+
 // One line per season. Its name, dates and closing open with Edit.
 function addSeason(s) {
   var box = document.createElement('div');
@@ -1594,6 +1686,7 @@ function addSeason(s) {
     + '<label class="field nights"><span>Min nights</span><input type="number" inputmode="numeric" class="input" min="1" max="30" data-f="minStay" value="' + esc(s.minStay || $('minStay').value) + '"></label>'
     + '<span class="s-shut">Closed, no bookings</span>'
     + '<button class="s-edit" type="button"></button></div>'
+    + '<div class="bk-row">' + bookingRow(s.name || 'new season', s.booking) + '</div>'
     + '<div class="s-more"><label class="field"><span>Season name</span><input type="text" class="input" data-f="name" maxlength="40" placeholder="High season" value="' + esc(s.name || '') + '"></label>'
     + dayPicker('from', 'First night', s.from) + dayPicker('to', 'Last night', s.to)
     + '<label class="check"><input type="checkbox" data-f="closed"' + (s.closed ? ' checked' : '') + '>Closed, no bookings</label>'
@@ -1601,6 +1694,7 @@ function addSeason(s) {
   box.querySelector('.s-edit').addEventListener('click', function() { openSeason(box, box.querySelector('.s-more').hidden); });
   box.querySelector('.s-del').addEventListener('click', function() { box.remove(); setDirty('prices', true); updatePrices(); });
   box.querySelector('[data-f=closed]').addEventListener('change', function() { box.classList.toggle('closed', this.checked); });
+  watchBooking(box);
   $('seasonList').appendChild(box);
   openSeason(box, !s.from);
   return box;
@@ -1623,14 +1717,18 @@ function rangeLabel(from, to) {
 function renderTitles(p) {
   document.querySelectorAll('#seasonList .season').forEach(function(box, i) {
     var s = p.seasons[i];
-    box.querySelector('.s-title b').textContent = s.name;
-    box.querySelector('.s-title span').textContent = rangeLabel(s.from, s.to);
+    box.querySelectorAll('.s-title').forEach(function(title) {
+      title.querySelector('b').textContent = s.name;
+      title.querySelector('span').textContent = rangeLabel(s.from, s.to);
+    });
     box.querySelector('.s-edit').setAttribute('aria-label', (box.querySelector('.s-more').hidden ? 'Edit ' : 'Done with ') + s.name);
   });
 }
 
 // Opens the parts of the form that a problem is about
 function showProblem(p) {
+  var inBooking = /Booking\.com price/.test(pricingProblem(p));
+  if (inBooking !== (netView === 'booking')) showNet(inBooking ? 'booking' : 'website');
   var good = p.seasons.filter(function(s) { return MarePrices.validDay(s.from) && MarePrices.validDay(s.to); });
   var clash = MarePrices.overlap(good) || [];
   document.querySelectorAll('#seasonList .season').forEach(function(box, i) {
@@ -1642,6 +1740,9 @@ function showProblem(p) {
 
 // Always in calendar order, whatever order they were added in
 function renderSeasons(seasons) {
+  $('standardBooking').innerHTML = bookingRow('standard price', prices.booking);
+  $('standardBooking').querySelector('.s-title').innerHTML = '<b>Standard price</b><span>Nights outside every season</span>';
+  watchBooking($('standardBooking'));
   $('seasonList').innerHTML = '';
   seasons.slice().sort(function(a, b) { return a.from < b.from ? -1 : 1; }).forEach(addSeason);
   updatePrices();
@@ -1654,16 +1755,19 @@ function readPricing() {
     function f(name) { return box.querySelector('[data-f="' + name + '"]').value.trim(); }
     var s = {name: f('name') || 'Season ' + (i + 1), from: f('fromMonth') + '-' + f('fromDay'), to: f('toMonth') + '-' + f('toDay')};
     if (box.querySelector('[data-f=closed]').checked) return Object.assign(s, {closed: true});
-    return Object.assign(s, {
+    Object.assign(s, {
       pietra: Number(f('pietra')), cielo: Number(f('cielo')), villa: Number(f('villa')), minStay: Number(f('minStay'))
     });
+    return Object.assign(s, {booking: readBooking(box, s)});
   });
   // Keeps anything else that is stored with the prices, such as a suite discount
-  return Object.assign({}, prices, {
+  var out = Object.assign({}, prices, {
     pietra: num('pricePietra'), cielo: num('priceCielo'), villa: num('priceVilla'),
     cleaningPietra: num('cleaningPietra'), cleaningCielo: num('cleaningPietra'), cleaningVilla: num('cleaningVilla'),
     minStay: num('minStay'), websiteDiscount: num('websiteDiscount'), seasons: seasons
   });
+  out.booking = readBooking($('standardBooking'), out);
+  return out;
 }
 
 // Returns what is wrong, or an empty string. The limits match _site-src/sync_prices.py.
@@ -1688,6 +1792,12 @@ function pricingProblem(p) {
   for (var j = 0; j < p.seasons.length; j++) {
     if (!p.seasons[j].closed && badNights(p.seasons[j].minStay)) return p.seasons[j].name + ': the minimum nights must be a whole number from 1 to 30.';
   }
+  var lines = p.seasons.concat({name: 'Standard price', booking: p.booking});
+  for (var k = 0; k < lines.length; k++) {
+    for (var own in lines[k].booking) {
+      if (!(lines[k].booking[own] >= 20 && lines[k].booking[own] <= 5000)) return lines[k].name + ': the Booking.com price of ' + SUITES[own] + ' must be from 20 to 5000.';
+    }
+  }
   var clash = MarePrices.overlap(p.seasons);
   if (clash) return clash[0].name + ' and ' + clash[1].name + ' share some dates. Each night can be in one season only.';
   return '';
@@ -1699,17 +1809,26 @@ function pricingProblem(p) {
 var AIRBNB_FEE = 15, CARD_FEE = 1.5;
 
 var netView = 'website'; // what stands beside each price
+function showNet(view) {
+  netView = view;
+  $('netChips').querySelectorAll('.chip').forEach(function(c) { c.setAttribute('aria-pressed', c.dataset.net === view); });
+  $('priceCard').classList.toggle('view-bk', view === 'booking');
+  renderNets(readPricing());
+}
+
 function renderNets(p) {
   var off = p.websiteDiscount >= 0 && p.websiteDiscount <= 50 ? p.websiteDiscount : 0;
   document.querySelectorAll('.price-row .euro').forEach(function(label) {
     var input = label.querySelector('input'), airbnb = Number(input.value);
     var suite = input.dataset.f || {pricePietra:'pietra', priceCielo:'cielo', priceVilla:'villa'}[input.id];
     var guest = MarePrices.less(airbnb, MarePrices.discount(p, suite), off);
-    var shown = {website: guest, keep: Math.round(guest * (100 - CARD_FEE) / 100), airbnb: Math.round(airbnb * (100 - AIRBNB_FEE) / 100)}[netView];
+    var shown = {website: guest, booking: guest, keep: Math.round(guest * (100 - CARD_FEE) / 100), airbnb: Math.round(airbnb * (100 - AIRBNB_FEE) / 100)}[netView];
     label.querySelector('.net').textContent = airbnb > 0 ? money(shown) : '';
   });
   document.querySelectorAll('.net-name').forEach(function(el) { el.textContent = netView === 'website' ? 'Website' : 'You keep'; });
+  var low = renderBooking(p);
   $('discountNote').textContent = {
+    booking: 'Copy these to Booking.com yourself. The non-refundable price is ' + BOOKING_NONREF + '% lower. You keep: the standard price after the ' + rates().fee + '% fee. A price in gold is your own: empty the box to go back to the suggestion.' + (low ? ' Red means your website is no longer cheaper.' : ''),
     website: 'Beside each Airbnb price: what a guest pays per night on your website.',
     keep: 'Beside each Airbnb price: what you keep of the website price. Card fees are an estimate: ' + CARD_FEE + '% for EU cards, plus €0.25 per booking. Other cards cost more.',
     airbnb: 'Beside each Airbnb price: what you keep of it after Airbnb\'s ' + AIRBNB_FEE + '% fee.'
@@ -2969,13 +3088,10 @@ $('chatRefresh').addEventListener('click', loadChats);
 $('saveBookingBtn').addEventListener('click', function() { withButton('saveBookingBtn', saveBooking); });
 $('saveBlockBtn').addEventListener('click', function() { withButton('saveBlockBtn', saveBlock); });
 $('savePricingBtn').addEventListener('click', savePricing);
-$('addSeasonBtn').addEventListener('click', function() { var box = addSeason({}); setDirty('prices', true); updatePrices(); box.querySelector('[data-f=name]').focus(); });
+$('addSeasonBtn').addEventListener('click', function() { if (netView === 'booking') showNet('website'); var box = addSeason({}); setDirty('prices', true); updatePrices(); box.querySelector('[data-f=name]').focus(); });
 $('netChips').addEventListener('click', function(e) {
   var chip = e.target.closest('[data-net]');
-  if (!chip) return;
-  netView = chip.dataset.net;
-  this.querySelectorAll('.chip').forEach(function(c) { c.setAttribute('aria-pressed', c === chip); });
-  renderNets(readPricing());
+  if (chip) showNet(chip.dataset.net);
 });
 $('saveIcalBtn').addEventListener('click', saveIcal);
 $('syncIcalBtn').addEventListener('click', syncIcal);
