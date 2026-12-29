@@ -190,6 +190,7 @@ var sent = []; // names sent from this page
 function $(id) { return document.getElementById(id); }
 function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 function t(key, values) { return TEXT[lang][key].replace(/\{(\w+)\}/g, function(_, k) { return values[k]; }); }
+function dayAfter(s) { return s ? new Date(Date.parse(s) + 86400000).toISOString().slice(0, 10) : ''; }
 function localDay(add) { var d = new Date(); d.setDate(d.getDate() + add); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function capitals(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
@@ -218,7 +219,7 @@ function drawStay() {
     (suiteFixed ? '<p class="full"><b>' + esc(t(stay.suite)) + '</b></p>' : radios('suite', t('apartment'), ['pietra', 'cielo', 'villa'], stay.suite, 'full', 'apts'))
     + (sourceFixed ? '' : radios('bookedThrough', t('source'), ['airbnb', 'booking', 'direct'], stay.bookedThrough, 'full'))
     + input('checkin', t('checkin'), stay.checkin, 'type="date" min="' + localDay(-7) + '"')
-    + input('checkout', t('checkout'), stay.checkout, 'type="date" min="' + (stay.checkin || localDay(-6)) + '"')
+    + input('checkout', t('checkout'), stay.checkout, 'type="date" min="' + (dayAfter(stay.checkin) || localDay(-6)) + '"')
     + '<div class="full"><span class="field"><span>' + esc(t('count')) + '</span></span><div class="count">'
     + '<button type="button" data-count="-1" aria-label="' + esc(t('fewer')) + '"' + (stay.partySize <= 1 ? ' disabled' : '') + '>−</button><b aria-live="polite">' + stay.partySize + '</b>'
     + '<button type="button" data-count="1" aria-label="' + esc(t('more')) + '"' + (stay.partySize >= (MAX[stay.suite] || 6) ? ' disabled' : '') + '>+</button></div><p class="hint">' + esc(t('countHint')) + '</p></div>'
@@ -451,7 +452,15 @@ document.addEventListener('input', function(e) {
   if (/^\d+\.(birthCountry|issueCountry)$/.test(path)) { drawPeople(); refocus(path); }
   if (path === 'bookedThrough' || path === '0.documentType') { drawPeople(); refocus(path); }
   if (path === 'suite') { setCount(Math.min(stay.partySize, MAX[stay.suite])); refocus(path); }
-  if (path === 'checkin') document.querySelector('[data-set=checkout]').min = value;
+  if (path === 'checkin') document.querySelector('[data-set=checkout]').min = dayAfter(value);
+});
+// The departure calendar starts the day after arrival. It is filled in only when the guest opens it:
+// the date goes to the police, so a departure nobody looked at must stay empty.
+document.addEventListener('focusin', function(e) {
+  var el = e.target;
+  if (el.dataset.set !== 'checkout' || !stay.checkin || el.value > stay.checkin) return;
+  el.value = dayAfter(stay.checkin);
+  el.dispatchEvent(new Event('input', {bubbles: true}));
 });
 function clearAlert() { if ($('alert').dataset.key === 'fix' && !Object.keys(errors).length) alertText(''); }
 function refocus(path) { var el = document.querySelector('[data-set="' + path + '"]:checked') || document.querySelector('[data-set="' + path + '"]'); if (el) el.focus({preventScroll: true}); }

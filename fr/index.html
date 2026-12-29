@@ -1040,10 +1040,18 @@ function quickSearch(e){
   });
   goBook();
 }
+// Choosing an arrival moves the departure to the first date that can be booked.
+// A later departure the guest picked themselves stays as it is.
+function followDates(from,to){
+  if(!from.value)return;
+  var first=new Date(Date.parse(from.value)+mmMinStay(from.value)*864e5).toISOString().slice(0,10);
+  to.min=first;
+  if(to.value<first||to.value===to.dataset.auto){to.value=first;to.dataset.auto=to.value;}
+}
 (function(){
   var d=new Date();d=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
   document.getElementById('qsIn').min=d;document.getElementById('qsOut').min=d;
-  document.getElementById('qsIn').addEventListener('change',function(){document.getElementById('qsOut').min=this.value||d;});
+  document.getElementById('qsIn').addEventListener('change',function(){followDates(this,document.getElementById('qsOut'));});
   if(window.IntersectionObserver)new IntersectionObserver(function(x){
     document.getElementById('dock').classList.toggle('off',x[0].isIntersecting);
   }).observe(document.getElementById('booking'));
@@ -1628,7 +1636,7 @@ window.mmCloseOverlay=function(){var el=document.getElementById('mm-po');if(el)e
 })();
 
 var todayStr=dStr(new Date());qs('checkin').min=todayStr;
-qs('checkin').addEventListener('change',function(){BK.checkin=this.value;if(!this.value)return bkRefreshDisplay();var ms=dStr(new Date(Date.parse(this.value)+mmMinStay(this.value)*864e5));qs('checkout').min=ms;if(qs('checkout').value&&qs('checkout').value<ms)qs('checkout').value='';bkRefreshDisplay();});
+qs('checkin').addEventListener('change',function(){BK.checkin=this.value;followDates(this,qs('checkout'));BK.checkout=qs('checkout').value;bkRefreshDisplay();});
 qs('checkout').addEventListener('change',function(){BK.checkout=this.value;bkCalcTotal();});
 
 // Back-compat aliases

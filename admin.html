@@ -817,6 +817,13 @@ function addDays(s, n) {
   d.setDate(d.getDate() + n);
   return dStr(d);
 }
+// Choosing a check-in moves the check-out to the day after. A later check-out you picked yourself stays.
+function followDates(from, to) {
+  if (!from.value) return;
+  var next = addDays(from.value, 1);
+  to.min = next;
+  if (to.value < next || to.value === to.dataset.auto) { to.value = next; to.dataset.auto = to.value; }
+}
 function fmtDate(s, options) {
   return new Date(s + 'T00:00:00').toLocaleDateString('en-GB', options || {day:'numeric', month:'short', year:'numeric'});
 }
@@ -1313,7 +1320,7 @@ async function deleteEntry(id, type) {
 // ADD A BOOKING
 function openAdd(suite, day) {
   if (suite) $('newSuite').value = suite;
-  if (day) { $('newCheckin').value = day; $('newCheckout').value = ''; $('newCheckout').min = addDays(day, 1); }
+  if (day) { $('newCheckin').value = day; $('newCheckout').value = ''; followDates($('newCheckin'), $('newCheckout')); }
   showError('addError', '');
   updateBookingCalc();
   $('addModal').showModal();
@@ -2871,6 +2878,8 @@ function editForm(id) {
         + (i ? '' : select('Document', 'documentType', g.documentType, [['passport', 'Passport'], ['idCard', 'ID card']]) + input('Document number', 'documentNumber', g.documentNumber)
           + select('Issued in', 'issueCountry', g.issueCountry, countries) + input('Town that issued it, if Italy', 'issueTown', g.issueTown) + input('Its province, 2 letters', 'issueProvince', g.issueProvince, 'type="text" maxlength="2"')) + '</div>';
     }).join('') + '</form><div class="save-row"><button class="btn btn-gold" data-act="save-form">Save</button><button class="btn btn-line" data-act="back-to-forms" data-id="' + esc(f.id) + '">Go back</button></div>');
+  var dates = $('editForm').elements;
+  dates.checkin.addEventListener('change', function() { followDates(this, dates.checkout); });
 }
 // Only what the police list has: the same codes as in police-codes.ts and register.html
 var POLICE_COUNTRIES = 'AD AE AF AG AI AL AM AO AR AS AT AU AZ BA BB BD BE BF BG BH BI BJ BM BN BO BR BS BT BW BY BZ CA CC CD CF CG CH CI CL CM CN CO CR CU CV CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW';
@@ -3079,6 +3088,7 @@ document.querySelectorAll('[data-form]').forEach(function(form) {
   });
 });
 window.addEventListener('beforeunload', function(e) { if (auth.signedIn() && Object.values(dirty).some(Boolean)) e.preventDefault(); });
+$('tryIn').addEventListener('change', function() { followDates(this, $('tryOut')); });
 ['trySuite', 'tryIn', 'tryOut'].forEach(function(id) { $(id).addEventListener('change', function() { updateTry(readPricing()); }); });
 
 $('prevMonth').addEventListener('click', function() { moveCalendar(-1); });
@@ -3114,7 +3124,7 @@ $('saveRates').addEventListener('click', saveRates);
 $('fcDate').value = today();
 
 $('newCheckin').addEventListener('change', function() {
-  if (this.value) $('newCheckout').min = addDays(this.value, 1);
+  followDates(this, $('newCheckout'));
   updateBookingCalc();
 });
 $('newCheckout').addEventListener('change', updateBookingCalc);
@@ -3122,7 +3132,7 @@ $('newSuite').addEventListener('change', updateBookingCalc);
 $('newSource').addEventListener('change', updateBookingCalc);
 $('newTotalPrice').addEventListener('input', function() { this.dataset.userEdited = this.value ? '1' : ''; });
 function checkBlock() { showError('blockClash', clashText($('blockSuite').value, $('blockFrom').value, $('blockTo').value)); }
-$('blockFrom').addEventListener('change', function() { if (this.value) $('blockTo').min = addDays(this.value, 1); checkBlock(); });
+$('blockFrom').addEventListener('change', function() { followDates(this, $('blockTo')); checkBlock(); });
 $('blockTo').addEventListener('change', checkBlock);
 $('blockSuite').addEventListener('change', checkBlock);
 

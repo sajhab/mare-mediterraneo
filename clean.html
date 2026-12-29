@@ -646,7 +646,8 @@ function initDateFilters(){
   var t=document.getElementById('upcomingTo');
   f.value=today;
   t.value=addDays(today,30);
-  f.addEventListener('change', renderUpcoming);
+  // Choosing a start after the end moves the end along, so the list is never empty by mistake
+  f.addEventListener('change', function(){ if(f.value && t.value<f.value) t.value=addDays(f.value,30); renderUpcoming(); });
   t.addEventListener('change', renderUpcoming);
 }
 
