@@ -3,6 +3,7 @@
 - `sql/01_prepare.sql` adds the admin and cleaner rules. Safe to run while the old pages are live.
 - `sql/02_lock.sql` sets the final visitor rules. Run it last.
 - `sql/03_calendar_sync.sql` and `sql/04_calendar_schedule.sql` set up the calendar sync (see below).
+- `sql/05_costs.sql` adds the house costs and the paid-out amount of each stay for the Finances page. Run it before the page that uses it goes live.
 - `functions/` holds the server functions the website uses.
 
 | Function | Who calls it | JWT check |
