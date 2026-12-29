@@ -2,14 +2,14 @@
   "lastUpdated": "2025-05-10",
   "suites": {
     "pietra": {
-      "name": "Suite Pietra",
+      "name": "Terra Mediterranea",
       "price": 200,
       "cleaningFee": 150,
       "maxGuests": 4,
       "bookings": []
     },
     "cielo": {
-      "name": "Suite Cielo",
+      "name": "Mare Mediterraneo (upstairs)",
       "price": 200,
       "cleaningFee": 150,
       "maxGuests": 4,

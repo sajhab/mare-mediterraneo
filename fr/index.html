@@ -145,6 +145,7 @@ h1{font-size:60px;line-height:1.08;max-width:15em;letter-spacing:-.01em}
 .booking-layout{display:grid;grid-template-columns:7fr 5fr;gap:56px;align-items:start;margin-top:32px}
 .book-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--raised);border-radius:10px;padding:4px;margin-bottom:16px}
 .book-tab{min-height:48px;border:0;border-radius:7px;background:none;color:var(--muted);font-size:16px}
+.book-tab small{display:block;font-size:13px;font-weight:400;line-height:1.3;opacity:.85}
 .book-tab:hover{color:var(--text)}.book-tab.active{background:var(--text);color:var(--ink);font-weight:600}
 .book-card{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:28px}
 .price-row{display:flex;align-items:baseline;gap:8px}
@@ -384,7 +385,7 @@ function toggleToki(){ if(window._toggleToki) window._toggleToki(); }
   </div>
   <div class="wrap">
     <form class="search" onsubmit="quickSearch(event)">
-      <label class="field"><span><span>Appartement</span></span><select id="qsSuite"><option value="pietra">Suite Pietra</option><option value="cielo">Suite Cielo</option><option value="villa">Villa Completa</option></select></label>
+      <label class="field"><span><span>Appartement</span></span><select id="qsSuite"><option value="pietra">Terra Mediterranea (rez-de-chaussée)</option><option value="cielo">Mare Mediterraneo (1er étage)</option><option value="villa">Villa Completa</option></select></label>
       <label class="field"><span><span>Arrivée</span></span><input type="date" id="qsIn"></label>
       <label class="field"><span><span>Départ</span></span><input type="date" id="qsOut"></label>
       <button class="btn btn-main"><span>Voir le prix</span></button>
@@ -413,14 +414,14 @@ function toggleToki(){ if(window._toggleToki) window._toggleToki(); }
 
     <article class="stay" id="card-pietra">
       <div class="shots">
-        <button class="shot" onclick="shotOpen('pietra','image00021',this)"><img src="img/pietra-living.jpg" alt="Suite Pietra, living room" width="1200" height="800" loading="lazy" onerror="this.onerror=null;this.src='img/house.jpg'"></button>
-        <button class="shot" onclick="shotOpen('pietra','image00015',this)"><img src="img/pietra-garden.jpg" alt="Suite Pietra, garden" width="1200" height="800" loading="lazy" onerror="this.onerror=null;this.src='img/house.jpg'"></button>
-        <button class="shot" onclick="shotOpen('pietra','image00022',this)"><img src="https://wbosfegdgizkygxjxjiz.supabase.co/storage/v1/object/public/mare-photos/pietra/1780228267372-image00022.jpeg" alt="Suite Pietra, bedroom" width="1200" height="800" loading="lazy" onerror="this.onerror=null;this.src='img/pietra-dining.jpg'"></button>
-        <button class="shot" onclick="shotOpen('pietra','image00012',this)"><img src="img/pietra-table.jpg" alt="Suite Pietra, outdoor table" width="1200" height="800" loading="lazy" onerror="this.onerror=null;this.src='img/house.jpg'"></button>
+        <button class="shot" onclick="shotOpen('pietra','image00021',this)"><img src="img/pietra-living.jpg" alt="Terra Mediterranea, living room" width="1200" height="800" loading="lazy" onerror="this.onerror=null;this.src='img/house.jpg'"></button>
+        <button class="shot" onclick="shotOpen('pietra','image00015',this)"><img src="img/pietra-garden.jpg" alt="Terra Mediterranea, garden" width="1200" height="800" loading="lazy" onerror="this.onerror=null;this.src='img/house.jpg'"></button>
+        <button class="shot" onclick="shotOpen('pietra','image00022',this)"><img src="https://wbosfegdgizkygxjxjiz.supabase.co/storage/v1/object/public/mare-photos/pietra/1780228267372-image00022.jpeg" alt="Terra Mediterranea, bedroom" width="1200" height="800" loading="lazy" onerror="this.onerror=null;this.src='img/pietra-dining.jpg'"></button>
+        <button class="shot" onclick="shotOpen('pietra','image00012',this)"><img src="img/pietra-table.jpg" alt="Terra Mediterranea, outdoor table" width="1200" height="800" loading="lazy" onerror="this.onerror=null;this.src='img/house.jpg'"></button>
       </div>
       <div>
         <p class="stay-where"><span>Rez-de-chaussée avec jardin</span></p>
-        <h3>Suite Pietra</h3>
+        <h3>Terra Mediterranea</h3>
         <p class="stay-desc"><span>Appartement en rez-de-chaussée avec jardin privé, table extérieure et bains de soleil. 2 chambres, 1 salle de bain, cuisine équipée, jusqu’à 4 personnes.</span></p>
         <ul class="stay-list"><li><span>Jusqu’à 4 personnes</span></li><li><span>2 chambres</span></li><li><span>Jardin privé</span></li><li><span>Parking privé</span></li><li><span>Table en extérieur</span></li><li><span>Bains de soleil</span></li><li><span>Douche extérieure</span></li><li><span>Lave-linge</span></li><li><span>2 climatiseurs</span></li></ul>
         <p class="suite-from"><span>Dès <b>€<span data-price="pietra">90</span></b> par nuit</span></p>
@@ -434,14 +435,14 @@ function toggleToki(){ if(window._toggleToki) window._toggleToki(); }
 
     <article class="stay flip" id="card-cielo">
       <div class="shots">
-        <button class="shot" onclick="shotOpen('cielo','image00001',this)"><img src="img/cielo-kitchen.jpg" alt="Suite Cielo, kitchen and dining table" width="1200" height="800" loading="lazy" onerror="this.onerror=null;this.src='img/house.jpg'"></button>
-        <button class="shot" onclick="shotOpen('cielo','image00013',this)"><img src="img/cielo-terrace.jpg" alt="Suite Cielo, terrace" width="1200" height="800" loading="lazy" onerror="this.onerror=null;this.src='img/house.jpg'"></button>
-        <button class="shot" onclick="shotOpen('cielo','image00011',this)"><img src="img/cielo-bedroom.jpg" alt="Suite Cielo, bedroom" width="1200" height="800" loading="lazy" onerror="this.onerror=null;this.src='img/house.jpg'"></button>
-        <button class="shot" onclick="shotOpen('cielo','image00008',this)"><img src="img/cielo-sunset.jpg" alt="Suite Cielo, sunset from the terrace" width="1200" height="800" loading="lazy" onerror="this.onerror=null;this.src='img/house.jpg'"></button>
+        <button class="shot" onclick="shotOpen('cielo','image00001',this)"><img src="img/cielo-kitchen.jpg" alt="Mare Mediterraneo upstairs, kitchen and dining table" width="1200" height="800" loading="lazy" onerror="this.onerror=null;this.src='img/house.jpg'"></button>
+        <button class="shot" onclick="shotOpen('cielo','image00013',this)"><img src="img/cielo-terrace.jpg" alt="Mare Mediterraneo upstairs, terrace" width="1200" height="800" loading="lazy" onerror="this.onerror=null;this.src='img/house.jpg'"></button>
+        <button class="shot" onclick="shotOpen('cielo','image00011',this)"><img src="img/cielo-bedroom.jpg" alt="Mare Mediterraneo upstairs, bedroom" width="1200" height="800" loading="lazy" onerror="this.onerror=null;this.src='img/house.jpg'"></button>
+        <button class="shot" onclick="shotOpen('cielo','image00008',this)"><img src="img/cielo-sunset.jpg" alt="Mare Mediterraneo upstairs, sunset from the terrace" width="1200" height="800" loading="lazy" onerror="this.onerror=null;this.src='img/house.jpg'"></button>
       </div>
       <div>
         <p class="stay-where"><span>Premier étage avec terrasse</span></p>
-        <h3>Suite Cielo</h3>
+        <h3>Mare Mediterraneo</h3>
         <p class="stay-desc"><span>Appartement au premier étage avec grande terrasse privée. 2 chambres, 1 salle de bain, cuisine ouverte sur le séjour, jusqu’à 4 personnes.</span></p>
         <ul class="stay-list"><li><span>Jusqu’à 4 personnes</span></li><li><span>2 chambres</span></li><li><span>Grande terrasse</span></li><li><span>Mobilier de terrasse</span></li><li><span>Cuisine ouverte</span></li><li><span>Douche extérieure</span></li><li><span>Lave-linge</span></li><li><span>2 climatiseurs</span></li></ul>
         <p class="suite-from"><span>Dès <b>€<span data-price="cielo">81</span></b> par nuit</span></p>
@@ -482,7 +483,7 @@ function toggleToki(){ if(window._toggleToki) window._toggleToki(); }
     <div class="am"><span class="am-icon"><ion-icon name="water-outline"></ion-icon></span><span class="am-name"><span>400m Mer</span></span></div>
     <div class="am"><span class="am-icon"><ion-icon name="snow-outline"></ion-icon></span><span class="am-name"><span>Climatisation</span></span></div>
     <div class="am"><span class="am-icon"><ion-icon name="wifi-outline"></ion-icon></span><span class="am-name"><span>WiFi Rapide</span></span></div>
-    <div class="am"><span class="am-icon"><ion-icon name="car-outline"></ion-icon></span><span class="am-name"><span>Parking (Suite Pietra)</span></span></div>
+    <div class="am"><span class="am-icon"><ion-icon name="car-outline"></ion-icon></span><span class="am-name"><span>Parking (Terra Mediterranea)</span></span></div>
     <div class="am"><span class="am-icon"><ion-icon name="restaurant-outline"></ion-icon></span><span class="am-name"><span>Cuisine Équipée</span></span></div>
     <div class="am"><span class="am-icon"><ion-icon name="leaf-outline"></ion-icon></span><span class="am-name"><span>Jardin</span></span></div>
     <div class="am"><span class="am-icon"><ion-icon name="partly-sunny-outline"></ion-icon></span><span class="am-name"><span>Terrasse</span></span></div>
@@ -754,8 +755,8 @@ function toggleToki(){ if(window._toggleToki) window._toggleToki(); }
   <div class="booking-layout">
   <div class="booking-left">
   <div class="book-tabs">
-    <button class="book-tab active" onclick="bkSelTab('pietra')" id="tab-pietra">Suite Pietra</button>
-    <button class="book-tab"        onclick="bkSelTab('cielo')"  id="tab-cielo">Suite Cielo</button>
+    <button class="book-tab active" onclick="bkSelTab('pietra')" id="tab-pietra">Terra Mediterranea<small>rez-de-chaussée</small></button>
+    <button class="book-tab"        onclick="bkSelTab('cielo')"  id="tab-cielo">Mare Mediterraneo<small>1er étage</small></button>
     <button class="book-tab"        onclick="bkSelTab('villa')"  id="tab-villa">Villa</button>
   </div>
   <div class="book-card">
@@ -868,7 +869,7 @@ function toggleToki(){ if(window._toggleToki) window._toggleToki(); }
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
         <div><label style="font-size:13px;color:var(--muted);display:block;margin-bottom:5px">Suite</label>
           <select id="revSuite" style="width:100%;background:rgba(200,185,154,0.06);border:none;border-radius:3px;padding:10px;color:var(--text);font-family:var(--body);font-size:15px;outline:none">
-            <option value="pietra">Suite Pietra</option><option value="cielo">Suite Cielo</option><option value="villa">Villa Completa</option>
+            <option value="pietra">Terra Mediterranea (rez-de-chaussée)</option><option value="cielo">Mare Mediterraneo (1er étage)</option><option value="villa">Villa Completa</option>
           </select>
         </div>
         <div><label style="font-size:13px;color:var(--muted);display:block;margin-bottom:5px">Month / Year</label>
@@ -951,7 +952,7 @@ function revSubmit(){
       if(!rows||!rows.length)return;
       document.getElementById('revTitle').hidden=false;document.getElementById('revEmptyTitle').hidden=true;
       var track=document.getElementById('revTrack');
-      var sn={pietra:'Suite Pietra',cielo:'Suite Cielo',villa:'Villa Completa'};
+      var sn={pietra:'Terra Mediterranea (rez-de-chaussée)',cielo:'Mare Mediterraneo (1er étage)',villa:'Villa Completa'};
       rows.forEach(function(rv){
         var card=document.createElement('div');
         card.className='rev-card';
@@ -986,10 +987,10 @@ function revSubmit(){
     <div class="faq-item"><h3>Où se trouve Mare Mediterraneo ?</h3><p>À Torre Chianca, village balnéaire de la commune de Lecce, sur la côte adriatique du Salento, dans les Pouilles, en Italie du Sud.</p></div>
     <div class="faq-item"><h3>À quelle distance est la plage ?</h3><p>La plage de Torre Chianca est à 400 mètres, soit environ 5 minutes à pied.</p></div>
     <div class="faq-item"><h3>À quelle distance sont Lecce et les aéroports ?</h3><p>En voiture, Lecce est à environ 25 minutes, l’aéroport de Brindisi à environ 45 minutes et celui de Bari à environ 2 h 15.</p></div>
-    <div class="faq-item"><h3>Combien de personnes peuvent séjourner ?</h3><p>Suite Pietra et Suite Cielo accueillent chacune jusqu’à 4 personnes dans 2 chambres. Villa Completa réunit les deux appartements et accueille jusqu’à 8 personnes dans 4 chambres.</p></div>
-    <div class="faq-item"><h3>Combien coûte un séjour ?</h3><p>Suite Pietra est proposée dès €90 la nuit, Suite Cielo dès €81 et Villa Completa dès €171. S’ajoutent des frais de ménage uniques de €100 par appartement ou €200 pour la villa. Le formulaire affiche le prix actuel pour vos dates.</p></div>
+    <div class="faq-item"><h3>Combien de personnes peuvent séjourner ?</h3><p>La maison compte deux appartements : Terra Mediterranea au rez-de-chaussée et Mare Mediterraneo au premier étage. Chacun accueille jusqu’à 4 personnes dans 2 chambres. Villa Completa réunit les deux appartements et accueille jusqu’à 8 personnes dans 4 chambres.</p></div>
+    <div class="faq-item"><h3>Combien coûte un séjour ?</h3><p>Terra Mediterranea (rez-de-chaussée) est proposé dès €90 la nuit, Mare Mediterraneo (1er étage) dès €81 et Villa Completa dès €171. S’ajoutent des frais de ménage uniques de €100 par appartement ou €200 pour la villa. Le formulaire affiche le prix actuel pour vos dates.</p></div>
     <div class="faq-item"><h3>Quelle est la durée minimale du séjour ?</h3><p>3–5 nuits, selon la date d’arrivée, pour chaque appartement comme pour la villa entière.</p></div>
-    <div class="faq-item"><h3>Y a-t-il un parking ?</h3><p>Oui, Suite Pietra dispose d’un parking privé, aussi si vous réservez toute la villa. Suite Cielo n’a pas de parking privé. La voiture est le moyen le plus simple de rejoindre les plages et les villes du Salento.</p></div>
+    <div class="faq-item"><h3>Y a-t-il un parking ?</h3><p>Oui, Terra Mediterranea, l’appartement du rez-de-chaussée, dispose d’un parking privé, aussi si vous réservez toute la villa. L’appartement du premier étage, Mare Mediterraneo, n’a pas de parking privé. La voiture est le moyen le plus simple de rejoindre les plages et les villes du Salento.</p></div>
     <div class="faq-item"><h3>Les animaux sont-ils acceptés ?</h3><p>Non, les animaux ne sont acceptés dans aucun des deux appartements.</p></div>
     <div class="faq-item"><h3>Quelles sont les conditions d’annulation ?</h3><p>D’octobre à mai, vous êtes remboursé intégralement en annulant au moins 14 jours avant l’arrivée. De juin à septembre, au moins 30 jours avant.</p></div>
     <div class="faq-item"><h3>Comment réserver ?</h3><p>Choisissez votre appartement et vos dates sur cette page et payez par carte en toute sécurité via Stripe. En réservant en direct, vous ne payez pas de frais de plateforme.</p></div>
@@ -1105,10 +1106,10 @@ var photoCaptions={
   'Garden_3.jpg':           {en:'Garden',it:'Giardino',de:'Garten',fr:'Jardin'},
   'Garden_4.jpg':           {en:'Garden',it:'Giardino',de:'Garten',fr:'Jardin'},
   'Garden_5.jpg':           {en:'Garden',it:'Giardino',de:'Garten',fr:'Jardin'},
-  'pietra-main.jpg':        {en:'Suite Pietra',it:'Suite Pietra',de:'Suite Pietra',fr:'Suite Pietra'},
+  'pietra-main.jpg':        {en:'Terra Mediterranea (rez-de-chaussée)',it:'Terra Mediterranea (rez-de-chaussée)',de:'Terra Mediterranea (rez-de-chaussée)',fr:'Terra Mediterranea (rez-de-chaussée)'},
   'pietra-table.jpg':       {en:'Outdoor Dining',it:'Pranzo Esterno',de:'Außenessen',fr:'Repas Extérieur'},
   'pietra-garden.jpg':      {en:'Garden',it:'Giardino',de:'Garten',fr:'Jardin'},
-  'cielo-main.jpg':         {en:'Suite Cielo',it:'Suite Cielo',de:'Suite Cielo',fr:'Suite Cielo'},
+  'cielo-main.jpg':         {en:'Mare Mediterraneo (1er étage)',it:'Mare Mediterraneo (1er étage)',de:'Mare Mediterraneo (1er étage)',fr:'Mare Mediterraneo (1er étage)'},
   'cielo-kitchen.jpg':      {en:'Kitchen',it:'Cucina',de:'Küche',fr:'Cuisine'},
   'cielo-bedroom.jpg':      {en:'Bedroom',it:'Camera da Letto',de:'Schlafzimmer',fr:'Chambre'},
   'cielo-terrace.jpg':      {en:'Terrace',it:'Terrazza',de:'Terrasse',fr:'Terrasse'},
@@ -1334,8 +1335,8 @@ var CFG={
 };
 window.CFG = CFG; // expose to other scripts
 var SUITES={
-  pietra:{name:'Suite Pietra',  maxG:4},
-  cielo: {name:'Suite Cielo',   maxG:4},
+  pietra:{name:'Terra Mediterranea (rez-de-chaussée)',  maxG:4},
+  cielo: {name:'Mare Mediterraneo (1er étage)',   maxG:4},
   villa: {name:'Villa Completa',maxG:8},
 };
 // Replaced by the prices saved in the admin page as soon as they load. prices.js does the sums.
@@ -1347,7 +1348,7 @@ window.mmPriceText=function(){
   var out=['LIVE PRICES per night (dates are MM-DD, both days included, the same every year). The minimum stay is the one of the arrival date:'];
   (PRICES.seasons||[]).forEach(function(x){out.push('- '+x.from+' to '+x.to+': '+(x.closed===true?'CLOSED. No stays are possible on these nights, never offer them':all(x.from)+min(x.from)));});
   MarePrices.gaps(PRICES).forEach(function(g){out.push('- '+(PRICES.seasons&&PRICES.seasons.length?g[0]+' to '+g[1]:'All year')+': '+all(g[0])+min(g[0]));});
-  out.push('One-time cleaning fee: Suite Pietra €'+PRICES.cleaningPietra+', Suite Cielo €'+PRICES.cleaningCielo+', Villa Completa €'+PRICES.cleaningVilla+'.');
+  out.push('One-time cleaning fee: Terra Mediterranea (rez-de-chaussée) €'+PRICES.cleaningPietra+', Mare Mediterraneo (1er étage) €'+PRICES.cleaningCielo+', Villa Completa €'+PRICES.cleaningVilla+'.');
   return out.join('\n');
 };
 window.mmMinStay=function(ci){return MarePrices.minStay(PRICES,ci);};
@@ -1678,7 +1679,7 @@ if(!location.hash)window.scrollTo(0,0);
     <div class="bk-header">
       <div>
         <div class="bk-header-title" id="bkPanelTitle">Your Details</div>
-        <div class="bk-header-suite" id="bkPanelSuite">Suite Pietra</div>
+        <div class="bk-header-suite" id="bkPanelSuite">Terra Mediterranea (rez-de-chaussée)</div>
       </div>
       <button class="bk-close-btn" onclick="bkClosePanel()" aria-label="Close">✕</button>
     </div>
@@ -2308,8 +2309,8 @@ if(!location.hash)window.scrollTo(0,0);
       addMessage('toki', noProb);
       return;
     }
-    if ((reply === 'Suite Pietra' || reply === 'Suite Cielo' || reply === 'Villa Completa') && awaitingSuiteChange) {
-      const suiteMap = { 'Suite Pietra':'pietra', 'Suite Cielo':'cielo', 'Villa Completa':'villa' };
+    if ((reply === 'Terra Mediterranea (rez-de-chaussée)' || reply === 'Mare Mediterraneo (1er étage)' || reply === 'Villa Completa') && awaitingSuiteChange) {
+      const suiteMap = { 'Terra Mediterranea (rez-de-chaussée)':'pietra', 'Mare Mediterraneo (1er étage)':'cielo', 'Villa Completa':'villa' };
       handleSuiteChoice(suiteMap[reply]);
       return;
     }
@@ -2347,7 +2348,9 @@ if(!location.hash)window.scrollTo(0,0);
 
   function extractSuiteFromMessage(msg) {
     const lower = msg.toLowerCase();
-    if (lower.includes('pietra') || lower.includes('garden') || lower.includes('giardino')) return 'pietra';
+    // "Mare Mediterraneo" alone is also the name of the house, so here only the floor or an old name picks the upstairs apartment
+    if (/terra med|pietra|garden|giardino|garten|jardin|ground floor|downstairs|piano terra|erdgeschoss|rez-de/.test(lower)) return 'pietra';
+    if (/upstairs|first floor|primo piano|obergeschoss|erste[rn]? stock|1\. stock|premier étage|1er étage/.test(lower)) return 'cielo';
     if (lower.includes('cielo') || lower.includes('terrace') || lower.includes('terrasse') || lower.includes('terrazza')) return 'cielo';
     if (lower.includes('villa') || lower.includes('both') || lower.includes('beide') || lower.includes('entrambe')) return 'villa';
     return null;
@@ -2433,7 +2436,7 @@ if(!location.hash)window.scrollTo(0,0);
   // ── FORMAT BOOKING ──
   function formatBooking(b) {
     const sl = siteLang();
-    const suiteNames = { pietra:'Suite Pietra', cielo:'Suite Cielo', villa:'Villa Completa' };
+    const suiteNames = { pietra:'Terra Mediterranea (rez-de-chaussée)', cielo:'Mare Mediterraneo (1er étage)', villa:'Villa Completa' };
     const suite  = suiteNames[b.suite] || b.suite;
     const ref    = b.reference_id || ('MM-' + parseInt(b.id).toString(36).toUpperCase());
     const statusMap = {
@@ -2544,7 +2547,7 @@ if(!location.hash)window.scrollTo(0,0);
         de: 'Natürlich! 🌊 Möchten Sie auch die Suite wechseln oder nur die Daten?',
         fr: 'Bien sur! 🌊 Voulez-vous aussi changer de suite, ou juste les dates?',
       }[_sl] || 'Of course! 🌊 Do you also want to change the suite, or just the dates?';
-      addMessage('toki', askSuite, [justeBtn, 'Suite Pietra', 'Suite Cielo', 'Villa Completa']);
+      addMessage('toki', askSuite, [justeBtn, 'Terra Mediterranea (rez-de-chaussée)', 'Mare Mediterraneo (1er étage)', 'Villa Completa']);
     } else {
       awaitingDateChange = true;
       const great = { en:'Great!', it:'Perfetto!', de:'Super!', fr:'Parfait!' }[_sl] || 'Great!';
@@ -2571,8 +2574,8 @@ if(!location.hash)window.scrollTo(0,0);
   function handleSuiteTextInput(text) {
     const lower = text.toLowerCase();
     let suiteKey = null;
-    if (lower.includes('pietra') || lower.includes('garden') || lower.includes('ground')) suiteKey = 'pietra';
-    else if (lower.includes('cielo') || lower.includes('terrace') || lower.includes('sky') || lower.includes('himmel')) suiteKey = 'cielo';
+    if (/terra med|downstairs|piano terra|erdgeschoss|rez-de/.test(lower) || lower.includes('pietra') || lower.includes('garden') || lower.includes('ground')) suiteKey = 'pietra';
+    else if (/mare med|upstairs|first floor|primo piano|stock|étage/.test(lower) || lower.includes('cielo') || lower.includes('terrace') || lower.includes('sky') || lower.includes('himmel')) suiteKey = 'cielo';
     else if (lower.includes('villa') || lower.includes('both') || lower.includes('komplett') || lower.includes('complet')) suiteKey = 'villa';
     else if (lower.includes('just') || lower.includes('only') || lower.includes('nur') || lower.includes('solo') || lower.includes('same')) suiteKey = null;
 
@@ -2581,7 +2584,7 @@ if(!location.hash)window.scrollTo(0,0);
       const _sl3 = siteLang();
       const whichSuite = { en:'Which suite would you like?', it:'Quale suite preferisci?', de:'Welche Suite möchten Sie?', fr:'Quelle suite souhaitez-vous?' }[_sl3]||'Which suite would you like?';
       const justDates  = { en:'Just the dates', it:'Solo le date', de:'Nur die Daten', fr:'Juste les dates' }[_sl3]||'Just the dates';
-      addMessage('toki', whichSuite, ['Suite Pietra', 'Suite Cielo', 'Villa Completa', justDates]);
+      addMessage('toki', whichSuite, ['Terra Mediterranea (rez-de-chaussée)', 'Mare Mediterraneo (1er étage)', 'Villa Completa', justDates]);
       awaitingSuiteChange = true;
       return;
     }
@@ -2733,7 +2736,7 @@ if(!location.hash)window.scrollTo(0,0);
   async function sendDateChangeRequest(newCi, newCo) {
     const b   = pendingDateChange.booking;
     const ref = b.reference_id || ('MM-' + parseInt(b.id).toString(36).toUpperCase());
-    const sn  = { pietra:'Suite Pietra', cielo:'Suite Cielo', villa:'Villa Completa' };
+    const sn  = { pietra:'Terra Mediterranea (rez-de-chaussée)', cielo:'Mare Mediterraneo (1er étage)', villa:'Villa Completa' };
 
     // Guard: sanity check dates before hitting Supabase
     const todayStr = new Date().toISOString().split('T')[0];
@@ -2887,7 +2890,7 @@ if(!location.hash)window.scrollTo(0,0);
 
     pendingCancellation = { booking: b, ref, refundAmount, eligible };
 
-    const sn = { pietra:'Suite Pietra', cielo:'Suite Cielo', villa:'Villa Completa' };
+    const sn = { pietra:'Terra Mediterranea (rez-de-chaussée)', cielo:'Mare Mediterraneo (1er étage)', villa:'Villa Completa' };
     const _csl = siteLang();
     const cancelFoundMsg = {
       en: 'I found your booking:',
@@ -2980,8 +2983,8 @@ if(!location.hash)window.scrollTo(0,0);
   // ── TOKI DIRECT BOOKING FLOW ──
   // Step machine: suite → dates → guests → name → email → phone → confirm
   const TOKI_SUITES = {
-    pietra: { name:'Suite Pietra',   maxG:4 },
-    cielo:  { name:'Suite Cielo',    maxG:4 },
+    pietra: { name:'Terra Mediterranea (rez-de-chaussée)',   maxG:4 },
+    cielo:  { name:'Mare Mediterraneo (1er étage)',    maxG:4 },
     villa:  { name:'Villa Completa', maxG:8 },
   };
 
@@ -3171,8 +3174,8 @@ if(!location.hash)window.scrollTo(0,0);
 
     let tokiContext = tokiKnowledge ? JSON.stringify(tokiKnowledge, null, 2) :
       'Property: Mare Mediterraneo, Torre Chianca, Salento, Puglia, Italy\nSea: 400m\nLecce: 25 min\nBrindisi: 45 min\n'
-      + 'Suite Pietra: Ground floor, garden, max 4 guests\n'
-      + 'Suite Cielo: First floor, terrace, max 4 guests\n'
+      + 'Terra Mediterranea: Ground floor, garden, max 4 guests\n'
+      + 'Mare Mediterraneo: Upstairs (first floor), terrace, max 4 guests\n'
       + 'Villa Completa: Both suites, max 8 guests\n'
       + 'Min stay: see LIVE PRICES. Check-in 15:00, check-out 10:00. No smoking, no pets, no parties.\n'
       + 'Cancellation: High season (Jun-Sep) full refund 30+ days before, no refund within 30 days. Low season (Oct-May) full refund 14+ days before, no refund within 14 days.\n'
@@ -3198,6 +3201,11 @@ ${tokiContext}
 ${mmPriceText()}
 ${availContext}
 ${adminExtra}
+
+NAMES:
+- The house is called Mare Mediterraneo. Its upstairs apartment (first floor, terrace) is also called Mare Mediterraneo. The ground-floor apartment (garden, parking) is called Terra Mediterranea. Both together are Villa Completa. Airbnb and Booking.com use the same names.
+- When you mean the upstairs apartment, always add the floor, for example "Mare Mediterraneo (upstairs)", so guests don't confuse it with the whole house. If a guest says only "Mare Mediterraneo" and it matters which they mean, ask.
+- The old names were Suite Pietra (now Terra Mediterranea) and Suite Cielo (now Mare Mediterraneo, upstairs). Understand them, but never use them.
 
 PERSONALITY:
 - Warm, genuine, helpful. Never robotic or corporate.
@@ -3515,7 +3523,7 @@ window.setLang = function(l) {
     {
      "@type": "Apartment",
      "@id": "https://maremediterraneo.com/#pietra",
-     "name": "Suite Pietra",
+     "name": "Terra Mediterranea",
      "numberOfBedrooms": 2,
      "numberOfBathroomsTotal": 1,
      "occupancy": {
@@ -3548,7 +3556,7 @@ window.setLang = function(l) {
     {
      "@type": "Apartment",
      "@id": "https://maremediterraneo.com/#cielo",
-     "name": "Suite Cielo",
+     "name": "Mare Mediterraneo, upstairs apartment",
      "numberOfBedrooms": 2,
      "numberOfBathroomsTotal": 1,
      "occupancy": {
@@ -3637,7 +3645,7 @@ window.setLang = function(l) {
      "name": "Combien de personnes peuvent séjourner ?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Suite Pietra et Suite Cielo accueillent chacune jusqu’à 4 personnes dans 2 chambres. Villa Completa réunit les deux appartements et accueille jusqu’à 8 personnes dans 4 chambres."
+      "text": "La maison compte deux appartements : Terra Mediterranea au rez-de-chaussée et Mare Mediterraneo au premier étage. Chacun accueille jusqu’à 4 personnes dans 2 chambres. Villa Completa réunit les deux appartements et accueille jusqu’à 8 personnes dans 4 chambres."
      }
     },
     {
@@ -3645,7 +3653,7 @@ window.setLang = function(l) {
      "name": "Combien coûte un séjour ?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Suite Pietra est proposée dès €90 la nuit, Suite Cielo dès €81 et Villa Completa dès €171. S’ajoutent des frais de ménage uniques de €100 par appartement ou €200 pour la villa. Le formulaire affiche le prix actuel pour vos dates."
+      "text": "Terra Mediterranea (rez-de-chaussée) est proposé dès €90 la nuit, Mare Mediterraneo (1er étage) dès €81 et Villa Completa dès €171. S’ajoutent des frais de ménage uniques de €100 par appartement ou €200 pour la villa. Le formulaire affiche le prix actuel pour vos dates."
      }
     },
     {
@@ -3661,7 +3669,7 @@ window.setLang = function(l) {
      "name": "Y a-t-il un parking ?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Oui, Suite Pietra dispose d’un parking privé, aussi si vous réservez toute la villa. Suite Cielo n’a pas de parking privé. La voiture est le moyen le plus simple de rejoindre les plages et les villes du Salento."
+      "text": "Oui, Terra Mediterranea, l’appartement du rez-de-chaussée, dispose d’un parking privé, aussi si vous réservez toute la villa. L’appartement du premier étage, Mare Mediterraneo, n’a pas de parking privé. La voiture est le moyen le plus simple de rejoindre les plages et les villes du Salento."
      }
     },
     {

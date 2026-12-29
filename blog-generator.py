@@ -108,13 +108,14 @@ ARTICLE_FORMATS = [
 # Facts about the house. The articles may state nothing else about it.
 # No prices: they change, and the booking form shows the current ones.
 PROPERTY_FACTS = """- Mare Mediterraneo: two independent holiday apartments in one stone house in Torre Chianca, a seaside village in the municipality of Lecce, on the Adriatic coast of Salento
+- The upstairs apartment has the same name as the house. In the article always write "Suite Mare Mediterraneo" for the apartment and "Mare Mediterraneo" for the house, and "Suite Terra Mediterranea" for the ground-floor apartment
 - Beach: 400 m, about 5 minutes on foot
-- Suite Pietra: ground floor, private garden, outdoor table, sun beds, outdoor shower, 2 bedrooms, 1 bathroom, full kitchen, washing machine, 2 air conditioners, up to 4 guests
-- Suite Cielo: first floor, large private terrace with furniture, outdoor shower, 2 bedrooms, 1 bathroom, open kitchen and living area, washing machine, 2 air conditioners, up to 4 guests
+- Suite Terra Mediterranea: ground floor, private garden, outdoor table, sun beds, outdoor shower, 2 bedrooms, 1 bathroom, full kitchen, washing machine, 2 air conditioners, up to 4 guests
+- Suite Mare Mediterraneo: first floor (upstairs), large private terrace with furniture, outdoor shower, 2 bedrooms, 1 bathroom, open kitchen and living area, washing machine, 2 air conditioners, up to 4 guests
 - Villa Completa: both apartments together, 4 bedrooms, 2 bathrooms, 2 kitchens, garden and terrace, up to 8 guests
 - Prices depend on the dates; a one-time cleaning fee is added. The booking form shows the current price
 - The minimum stay depends on the arrival date; the booking form shows it. Never state a number of nights. Check-in from 15:00, check-out by 10:00
-- WiFi in both apartments. Private parking with Suite Pietra only (also when booking Villa Completa). No pets. No smoking inside
+- WiFi in both apartments. Private parking with Suite Terra Mediterranea only (also when booking Villa Completa). No pets. No smoking inside
 - Cancellation: full refund up to 14 days before arrival from October to May, up to 30 days before arrival from June to September
 - One free date change per booking, subject to availability
 - Booking direct on the website: no platform fee, direct contact with the owners, card payment through Stripe

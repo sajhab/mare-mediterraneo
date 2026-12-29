@@ -424,7 +424,7 @@ dialog[open]{animation:rise .22s var(--ease)}
       <div class="filters">
         <div class="chips" id="bookingChips"></div>
         <select class="input" id="bookingSuite" aria-label="Suite">
-          <option value="all">All suites</option><option value="pietra">Suite Pietra</option><option value="cielo">Suite Cielo</option><option value="villa">Villa Completa</option>
+          <option value="all">All suites</option><option value="pietra">Terra Mediterranea</option><option value="cielo">Mare Mediterraneo</option><option value="villa">Villa Completa</option>
         </select>
         <div class="search"><svg class="icon"><use href="#i-search"/></svg><input type="search" class="input" id="bookingSearch" placeholder="Name, email or reference" aria-label="Search bookings"></div>
       </div>
@@ -474,14 +474,14 @@ dialog[open]{animation:rise .22s var(--ease)}
             </div>
           </div>
           <p class="price-note" id="discountNote" aria-live="polite"></p>
-          <div class="price-row price-head"><span>Season</span><span class="pair"><b>Pietra</b><span>Airbnb</span><span class="net-name"></span></span><span class="pair"><b>Cielo</b><span>Airbnb</span><span class="net-name"></span></span><span class="pair"><b>Villa</b><span>Airbnb</span><span class="net-name"></span></span><span>Min nights</span><span></span></div>
+          <div class="price-row price-head"><span>Season</span><span class="pair"><b>Terra Mediterranea</b><span>Airbnb</span><span class="net-name"></span></span><span class="pair"><b>Mare Mediterraneo</b><span>Airbnb</span><span class="net-name"></span></span><span class="pair"><b>Villa</b><span>Airbnb</span><span class="net-name"></span></span><span>Min nights</span><span></span></div>
           <div id="seasonList"></div>
           <details class="standard" id="standardBox">
             <summary id="standardNote">Standard price</summary>
             <div class="price-row">
               <div class="s-title"><b>Standard price</b><span>Nights outside every season</span></div>
-              <label class="field euro"><span>Pietra</span><input type="number" inputmode="numeric" class="input" id="pricePietra" aria-label="Standard price, Suite Pietra"><small class="net"></small></label>
-              <label class="field euro"><span>Cielo</span><input type="number" inputmode="numeric" class="input" id="priceCielo" aria-label="Standard price, Suite Cielo"><small class="net"></small></label>
+              <label class="field euro"><span>Terra</span><input type="number" inputmode="numeric" class="input" id="pricePietra" aria-label="Standard price, Terra Mediterranea"><small class="net"></small></label>
+              <label class="field euro"><span>Mare</span><input type="number" inputmode="numeric" class="input" id="priceCielo" aria-label="Standard price, Mare Mediterraneo"><small class="net"></small></label>
               <label class="field euro"><span>Villa</span><input type="number" inputmode="numeric" class="input" id="priceVilla" aria-label="Standard price, Villa Completa"><small class="net"></small></label>
               <label class="field nights"><span>Min nights</span><input type="number" inputmode="numeric" class="input" min="1" max="30" id="minStay" aria-label="Standard minimum nights"></label>
             </div>
@@ -492,7 +492,7 @@ dialog[open]{animation:rise .22s var(--ease)}
           <div class="card">
             <h2 style="margin-bottom:16px">What would a guest pay?</h2>
             <div class="form">
-              <label class="field"><span>Suite</span><select class="input" id="trySuite"><option value="pietra">Suite Pietra</option><option value="cielo">Suite Cielo</option><option value="villa">Villa Completa</option></select></label>
+              <label class="field"><span>Suite</span><select class="input" id="trySuite"><option value="pietra">Terra Mediterranea</option><option value="cielo">Mare Mediterraneo</option><option value="villa">Villa Completa</option></select></label>
               <label class="field"><span>Check-in</span><input type="date" class="input" id="tryIn"></label>
               <label class="field"><span>Check-out</span><input type="date" class="input" id="tryOut"></label>
             </div>
@@ -501,7 +501,7 @@ dialog[open]{animation:rise .22s var(--ease)}
           <div class="card" data-form="prices">
             <h2 style="margin-bottom:16px">Cleaning fees</h2>
             <div class="form">
-              <label class="field euro"><span>Pietra or Cielo</span><input type="number" inputmode="numeric" class="input" id="cleaningPietra"></label>
+              <label class="field euro"><span>One apartment</span><input type="number" inputmode="numeric" class="input" id="cleaningPietra"></label>
               <label class="field euro"><span>Villa</span><input type="number" inputmode="numeric" class="input" id="cleaningVilla"></label>
             </div>
           </div>
@@ -560,7 +560,7 @@ dialog[open]{animation:rise .22s var(--ease)}
               <label class="field" id="fcDateField"><span>Paid on</span><input type="date" class="input" id="fcDate"></label>
               <label class="field" id="fcYearField" hidden><span>Paid in the year</span><input type="number" inputmode="numeric" min="2000" max="2100" class="input" id="fcYear"></label>
               <label class="field euro"><span>Amount</span><input type="number" inputmode="decimal" min="0" step="any" class="input" id="fcAmount"></label>
-              <label class="field"><span>For</span><select class="input" id="fcSuite"><option value="all">Both suites</option><option value="pietra">Suite Pietra</option><option value="cielo">Suite Cielo</option><option value="villa">Villa Completa</option></select></label>
+              <label class="field"><span>For</span><select class="input" id="fcSuite"><option value="all">Both suites</option><option value="pietra">Terra Mediterranea</option><option value="cielo">Mare Mediterraneo</option><option value="villa">Villa Completa</option></select></label>
               <label class="field"><span>Note (optional)</span><input type="text" class="input" id="fcNotes" placeholder="Invoice number, months"></label>
             </div>
             <label class="check" style="margin-top:8px"><input type="checkbox" id="fcYearOnly"><span>I only know the year</span></label>
@@ -680,10 +680,10 @@ dialog[open]{animation:rise .22s var(--ease)}
         <h2>Calendar links</h2>
         <p class="soft">Paste the export link of each listing's calendar.</p>
         <div class="form" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))">
-          <label class="field"><span>Suite Pietra on Airbnb</span><input type="url" class="input" id="icalPietraAirbnb" placeholder="https://airbnb.com/calendar/ical/..."></label>
-          <label class="field"><span>Suite Cielo on Airbnb</span><input type="url" class="input" id="icalCieloAirbnb" placeholder="https://airbnb.com/calendar/ical/..."></label>
-          <label class="field"><span>Suite Pietra on Booking.com</span><input type="url" class="input" id="icalPietraBooking" placeholder="https://ical.booking.com/..."></label>
-          <label class="field"><span>Suite Cielo on Booking.com</span><input type="url" class="input" id="icalCieloBooking" placeholder="https://ical.booking.com/..."></label>
+          <label class="field"><span>Terra Mediterranea on Airbnb</span><input type="url" class="input" id="icalPietraAirbnb" placeholder="https://airbnb.com/calendar/ical/..."></label>
+          <label class="field"><span>Mare Mediterraneo on Airbnb</span><input type="url" class="input" id="icalCieloAirbnb" placeholder="https://airbnb.com/calendar/ical/..."></label>
+          <label class="field"><span>Terra Mediterranea on Booking.com</span><input type="url" class="input" id="icalPietraBooking" placeholder="https://ical.booking.com/..."></label>
+          <label class="field"><span>Mare Mediterraneo on Booking.com</span><input type="url" class="input" id="icalCieloBooking" placeholder="https://ical.booking.com/..."></label>
         </div>
         <label class="check" style="margin-top:12px"><input type="checkbox" id="icalBlockedDates" checked><span>Also close dates here that are blocked on Airbnb</span></label>
         <div class="save-row"><button class="btn btn-gold" id="saveIcalBtn">Save links</button><span class="dirty-note" hidden>Not saved yet</span></div>
@@ -701,7 +701,7 @@ dialog[open]{animation:rise .22s var(--ease)}
 <dialog id="addModal" aria-labelledby="addTitle">
   <div class="dlg-head"><h2 id="addTitle">Add booking</h2><button class="btn btn-line btn-icon" data-act="close" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
   <div class="form">
-    <label class="field"><span>Suite</span><select class="input" id="newSuite"><option value="pietra">Suite Pietra</option><option value="cielo">Suite Cielo</option><option value="villa">Villa Completa</option></select></label>
+    <label class="field"><span>Suite</span><select class="input" id="newSuite"><option value="pietra">Terra Mediterranea</option><option value="cielo">Mare Mediterraneo</option><option value="villa">Villa Completa</option></select></label>
     <label class="field"><span>Booked through</span><select class="input" id="newSource"><option value="direct">Direct</option><option value="airbnb">Airbnb</option><option value="booking">Booking.com</option></select></label>
     <label class="field"><span>Check-in</span><input type="date" class="input" id="newCheckin"></label>
     <label class="field"><span>Check-out</span><input type="date" class="input" id="newCheckout"></label>
@@ -724,7 +724,7 @@ dialog[open]{animation:rise .22s var(--ease)}
 <dialog id="blockModal" aria-labelledby="blockTitle">
   <div class="dlg-head"><h2 id="blockTitle">Block dates</h2><button class="btn btn-line btn-icon" data-act="close" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
   <div class="form">
-    <label class="field full"><span>Suite</span><select class="input" id="blockSuite"><option value="all">Both suites</option><option value="pietra">Only Suite Pietra</option><option value="cielo">Only Suite Cielo</option></select></label>
+    <label class="field full"><span>Suite</span><select class="input" id="blockSuite"><option value="all">Both suites</option><option value="pietra">Only Terra Mediterranea</option><option value="cielo">Only Mare Mediterraneo</option></select></label>
     <label class="field"><span>First blocked night</span><input type="date" class="input" id="blockFrom"></label>
     <label class="field"><span>Free again from</span><input type="date" class="input" id="blockTo"></label>
     <p class="full bad" id="blockClash" role="status" hidden></p>
@@ -762,7 +762,13 @@ var settingsLoaded = false; // saving before they load would wipe what is stored
 var pricesLoaded = false;
 var dirty = {}; // forms with changes that are not saved, by data-form name
 
-var SUITES = {pietra:'Suite Pietra', cielo:'Suite Cielo', villa:'Villa Completa'};
+var SUITES = {pietra:'Terra Mediterranea', cielo:'Mare Mediterraneo', villa:'Villa Completa'};
+// For guests: the floor sets the apartment apart from the house, which is called Mare Mediterraneo too
+var FLOORS = {en:{pietra:'ground floor', cielo:'upstairs'}, it:{pietra:'piano terra', cielo:'primo piano'}, de:{pietra:'Erdgeschoss', cielo:'1. Stock'}, fr:{pietra:'rez-de-chaussée', cielo:'1er étage'}};
+function guestSuiteName(s, lang) {
+  var floor = (FLOORS[lang] || FLOORS.en)[s];
+  return (SUITES[s] || s) + (floor ? ' (' + floor + ')' : '');
+}
 var SOURCES = {direct:'Direct', airbnb:'Airbnb', booking:'Booking.com', blocked:'Blocked'};
 var STATUSES = {confirmed:'Confirmed', pending:'Pending', cancellation_requested:'Wants to cancel', cancelled:'Cancelled'};
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -1339,7 +1345,7 @@ function buildBookingEmailHtml(data) {
   // data: { guest, suite, checkin, checkout, nights, guests, totalPrice, status, referenceId, lang }
   var lang       = data.lang || 'en';
   var L          = function(k) { return bkEmailL(k, lang); };
-  var suiteLabel = { pietra: 'Suite Pietra', cielo: 'Suite Cielo', villa: 'Villa Completa' }[data.suite] || data.suite;
+  var suiteLabel = guestSuiteName(data.suite, lang);
 
   // Season by season when the total is the calculated one, otherwise an average
   var quote = MarePrices.quote(prices, data.suite, data.checkin, data.checkout);
@@ -1427,7 +1433,7 @@ async function sendBookingEmail(bookingData) {
   if (!bookingData.email) return; // No email — skip silently
   try {
     var html = buildBookingEmailHtml(bookingData);
-    var suiteLabel = { pietra: 'Suite Pietra', cielo: 'Suite Cielo', villa: 'Villa Completa' }[bookingData.suite] || bookingData.suite;
+    var suiteLabel = guestSuiteName(bookingData.suite, bookingData.lang);
     var subjectLang = bookingData.lang || 'en';
     var subjectMap = {
       en: { confirmed: 'Booking Confirmed', pending: 'Booking Request Received' },
@@ -1566,7 +1572,7 @@ function addSeason(s) {
   box.className = 'season' + (s.closed ? ' closed' : '');
   box.innerHTML = '<div class="price-row"><div class="s-title"><b></b><span></span></div>'
     + ['pietra', 'cielo', 'villa'].map(function(suite) {
-        return '<label class="field euro"><span>' + {pietra:'Pietra', cielo:'Cielo', villa:'Villa'}[suite] + '</span><input type="number" inputmode="numeric" class="input" min="20" max="5000" data-f="' + suite + '" value="' + esc(s[suite] || '') + '"><small class="net"></small></label>';
+        return '<label class="field euro"><span>' + {pietra:'Terra', cielo:'Mare', villa:'Villa'}[suite] + '</span><input type="number" inputmode="numeric" class="input" min="20" max="5000" data-f="' + suite + '" value="' + esc(s[suite] || '') + '"><small class="net"></small></label>';
       }).join('')
     + '<label class="field nights"><span>Min nights</span><input type="number" inputmode="numeric" class="input" min="1" max="30" data-f="minStay" value="' + esc(s.minStay || $('minStay').value) + '"></label>'
     + '<span class="s-shut">Closed, no bookings</span>'

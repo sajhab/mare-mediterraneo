@@ -161,8 +161,8 @@ body{background:var(--notte);color:var(--text);font-family:'Tenor Sans',sans-ser
     <div id="panelUpcoming" style="display:none">
       <div class="filter-bar" id="upcomingFilters">
         <button class="filter-pill active" data-uf="all"    onclick="setUF('all')"><span id="ufAll">Tutte</span></button>
-        <button class="filter-pill"        data-uf="pietra" onclick="setUF('pietra')">Pietra</button>
-        <button class="filter-pill"        data-uf="cielo"  onclick="setUF('cielo')">Cielo</button>
+        <button class="filter-pill"        data-uf="pietra" onclick="setUF('pietra')">Terra Mediterranea</button>
+        <button class="filter-pill"        data-uf="cielo"  onclick="setUF('cielo')">Mare Mediterraneo</button>
         <button class="filter-pill"        data-uf="villa"  onclick="setUF('villa')">Villa</button>
         <input type="date" class="date-input" id="upcomingFrom" title="From">
         <input type="date" class="date-input" id="upcomingTo"   title="To">
@@ -174,8 +174,8 @@ body{background:var(--notte);color:var(--text);font-family:'Tenor Sans',sans-ser
     <div id="panelHistory" style="display:none">
       <div class="filter-bar">
         <button class="filter-pill active" data-hf="all"    onclick="setHF('all')"><span id="hfAll">Tutto</span></button>
-        <button class="filter-pill"        data-hf="pietra" onclick="setHF('pietra')">Pietra</button>
-        <button class="filter-pill"        data-hf="cielo"  onclick="setHF('cielo')">Cielo</button>
+        <button class="filter-pill"        data-hf="pietra" onclick="setHF('pietra')">Terra Mediterranea</button>
+        <button class="filter-pill"        data-hf="cielo"  onclick="setHF('cielo')">Mare Mediterraneo</button>
         <button class="filter-pill"        data-hf="villa"  onclick="setHF('villa')">Villa</button>
       </div>
       <div id="historyContent"><div class="loading">Caricamento...</div></div>
@@ -200,7 +200,7 @@ var currentTab = 'today';
 var upcomingFilter = 'all';
 var historyFilter  = 'all';
 
-var SUITE_NAMES = { pietra:'Suite Pietra', cielo:'Suite Cielo', villa:'Villa Completa' };
+var SUITE_NAMES = { pietra:'Terra Mediterranea', cielo:'Mare Mediterraneo', villa:'Villa Completa' };
 
 var TXT = {
   it:{

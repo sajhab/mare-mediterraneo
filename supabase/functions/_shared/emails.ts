@@ -1,5 +1,5 @@
 // Emails for booking changes and cancellations. The wording comes from the old pages.
-import { type Quote, SUITE_NAMES, type Suite } from "./booking.ts";
+import { type Quote, suiteLabel, type Suite } from "./booking.ts";
 
 export const FROM = "Mare Mediterraneo <hello@maremediterraneo.com>";
 export const OWNER_EMAIL = "online.mmarts@gmail.com";
@@ -58,8 +58,8 @@ export function changeEmails(booking: BookingRow, change: {
   const { checkin: newCi, checkout: newCo, nights: newNights, total: newTotal, diff: priceDiff } = change;
   const nightlyRate = change.parts.map((p) => '€' + p.price + ' × ' + p.nights).join('<br>+ ') + ' = €' + change.nightsTotal;
   const suiteChanged = change.suite !== booking.suite;
-  const displaySuite = SUITE_NAMES[change.suite];
-  const origSuiteName = SUITE_NAMES[booking.suite];
+  const displaySuite = suiteLabel(change.suite, lang);
+  const origSuiteName = suiteLabel(booking.suite, lang);
   const origNights = booking.nights;
   const origTotal = booking.total_price;
 
@@ -129,7 +129,7 @@ export function changeEmails(booking: BookingRow, change: {
 export function cancelEmails(booking: BookingRow, refundAmount: number, eligible: boolean): Email[] {
   const b = { ...booking, guest: esc(booking.guest), email: esc(booking.email), phone: esc(booking.phone) };
   const ref = esc(booking.reference_id);
-  const suiteName = SUITE_NAMES[booking.suite];
+  const suiteName = suiteLabel(booking.suite);
 
   const ownerHtml = '<div style="background:#0A0A12;padding:28px;font-family:Arial,sans-serif;color:#E8DDD0;max-width:520px">'
     + '<h2 style="font-family:Georgia,serif;color:#e74c3c;margin:0 0 16px">❌ Booking Cancelled — ' + ref + '</h2>'

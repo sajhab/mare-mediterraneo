@@ -2,7 +2,7 @@
 // Runs on a timer (see sql/04_calendar_schedule.sql) or when the signed-in admin clicks Sync Now.
 // Send {"preview": true} to see what would change without saving it.
 import { CORS, errorResponse, json, PublicError, requireAdmin, serviceClient } from "../_shared/http.ts";
-import { SUITE_NAMES, type Suite } from "../_shared/booking.ts";
+import { suiteLabel, type Suite } from "../_shared/booking.ts";
 import { esc, FROM, OWNER_EMAIL, sendEmails } from "../_shared/emails.ts";
 
 const db = serviceClient();
@@ -137,20 +137,20 @@ function guestName(summary: string, source: Source): string {
 
 function conflictEmail(suite: Suite, source: Source, conflicts: Conflict[]) {
   const rows = conflicts.map((c) => `<li style="margin-bottom:10px"><strong>${c.checkin} → ${c.checkout}</strong> from ${SOURCES[source]}
-    overlaps <strong>${c.other_checkin} → ${c.other_checkout}</strong> (${esc(c.other_guest)}, ${esc(c.other_source)}, ${SUITE_NAMES[c.other_suite]})</li>`);
+    overlaps <strong>${c.other_checkin} → ${c.other_checkout}</strong> (${esc(c.other_guest)}, ${esc(c.other_source)}, ${suiteLabel(c.other_suite)})</li>`);
   return {
-    from: FROM, to: OWNER_EMAIL, subject: `[Mare Med] Possible double booking — ${SUITE_NAMES[suite]}`,
+    from: FROM, to: OWNER_EMAIL, subject: `[Mare Med] Possible double booking — ${suiteLabel(suite)}`,
     html: `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#333;max-width:560px">
-      <h2 style="color:#c0392b">Possible double booking in ${SUITE_NAMES[suite]}</h2><ul>${rows.join("")}</ul>
+      <h2 style="color:#c0392b">Possible double booking in ${suiteLabel(suite)}</h2><ul>${rows.join("")}</ul>
       <p>If both entries are the same stay, you can ignore this. Otherwise please contact one of the guests.</p></div>`,
   };
 }
 
 function failureEmail(suite: Suite, source: Source, message: string) {
   return {
-    from: FROM, to: OWNER_EMAIL, subject: `[Mare Med] Calendar sync has stopped — ${SUITE_NAMES[suite]}, ${SOURCES[source]}`,
+    from: FROM, to: OWNER_EMAIL, subject: `[Mare Med] Calendar sync has stopped — ${suiteLabel(suite)}, ${SOURCES[source]}`,
     html: `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#333;max-width:560px">
-      <h2 style="color:#c0392b">The ${SOURCES[source]} calendar for ${SUITE_NAMES[suite]} has failed for a day</h2>
+      <h2 style="color:#c0392b">The ${SOURCES[source]} calendar for ${suiteLabel(suite)} has failed for a day</h2>
       <p>${esc(message)}</p><p>New stays from there are not being added to your website. Check the link under Settings in the admin page.</p></div>`,
   };
 }

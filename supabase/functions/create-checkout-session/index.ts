@@ -1,7 +1,7 @@
 // Creates the Stripe payment page. The price, dates and availability are worked out here.
 import { CORS, email, errorResponse, json, language, limit, PublicError, serviceClient, text } from "../_shared/http.ts";
 import {
-  checkCoupon, checkDates, isHighSeason, loadPrices, MAX_GUESTS, parseSuite, quoteStay, requireAvailable, SUITE_NAMES,
+  checkCoupon, checkDates, isHighSeason, loadPrices, MAX_GUESTS, parseSuite, quoteStay, requireAvailable, suiteLabel,
 } from "../_shared/booking.ts";
 
 const db = serviceClient();
@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
     const nights = checkDates(checkin, checkout, prices);
     const guests = Number(booking.guests);
     if (!Number.isInteger(guests) || guests < 1 || guests > MAX_GUESTS[suite]) {
-      throw new PublicError("bad_guests", `${SUITE_NAMES[suite]} takes up to ${MAX_GUESTS[suite]} guests.`);
+      throw new PublicError("bad_guests", `${suiteLabel(suite)} takes up to ${MAX_GUESTS[suite]} guests.`);
     }
     const guestEmail = email(booking.email);
     const name = text(booking.name, 100);
@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
       customer_email: guestEmail,
       [`${product}[currency]`]: "eur",
       [`${product}[unit_amount]`]: String(Math.round(total * 100)),
-      [`${product}[product_data][name]`]: `${SUITE_NAMES[suite]} — ${checkin} → ${checkout}`,
+      [`${product}[product_data][name]`]: `${suiteLabel(suite, lang)} — ${checkin} → ${checkout}`,
       [`${product}[product_data][description]`]: `${nights} nights · ${guests} guests · Mare Mediterraneo`,
       [`${product}[product_data][images][]`]: `${SITE_URL}/hero_new.jpeg`,
       "line_items[0][quantity]": "1",
@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
     });
     // Everything the webhook needs to save the booking once it is paid.
     const metadata = {
-      booking_id: id, booking_ref: ref, suite, suite_name: SUITE_NAMES[suite], checkin, checkout, nights, guests,
+      booking_id: id, booking_ref: ref, suite, suite_name: suiteLabel(suite, lang), checkin, checkout, nights, guests,
       total, cleaning, coupon, guest_name: name, guest_email: guestEmail, guest_phone: text(booking.phone, 50),
       guest_message: text(booking.message, 480), lang, source: booking.source === "toki" ? "toki" : "direct",
       refund_days: refundDays, is_high_season: highSeason,

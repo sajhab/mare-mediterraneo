@@ -4,10 +4,20 @@ import "../../../prices.js"; // sets globalThis.MarePrices
 
 export type Suite = "pietra" | "cielo" | "villa";
 export const SUITE_NAMES: Record<Suite, string> = {
-  pietra: "Suite Pietra",
-  cielo: "Suite Cielo",
+  pietra: "Terra Mediterranea",
+  cielo: "Mare Mediterraneo",
   villa: "Villa Completa",
 };
+const FLOORS = {
+  en: { pietra: "ground floor", cielo: "upstairs" },
+  it: { pietra: "piano terra", cielo: "primo piano" },
+  de: { pietra: "Erdgeschoss", cielo: "1. Stock" },
+  fr: { pietra: "rez-de-chaussée", cielo: "1er étage" },
+};
+/** The name with its floor, because the whole house is called Mare Mediterraneo too. */
+export function suiteLabel(suite: Suite, lang: keyof typeof FLOORS = "en"): string {
+  return suite === "villa" ? SUITE_NAMES.villa : `${SUITE_NAMES[suite]} (${FLOORS[lang][suite]})`;
+}
 export const MAX_GUESTS: Record<Suite, number> = { pietra: 4, cielo: 4, villa: 8 };
 
 const DEFAULTS = {
@@ -89,7 +99,7 @@ export async function requireAvailable(db: SupabaseClient, suite: Suite, checkin
     p_suite: suite, p_checkin: checkin, p_checkout: checkout, p_exclude_ref: excludeRef ?? null,
   });
   if (error) throw error;
-  if (!data) throw new PublicError("not_available", `${SUITE_NAMES[suite]} is not available for these dates.`, 409);
+  if (!data) throw new PublicError("not_available", `${suiteLabel(suite)} is not available for these dates.`, 409);
 }
 
 /** Returns the discount for a code, or throws with the reason it can't be used. */

@@ -471,6 +471,7 @@
         subtitle: 'Guest Registration',
         infoBox: 'This information is required by Italian law for police registration. We\'ll verify your original documents at check-in.',
         checkingInto: 'Checking into',
+        floors: { 'Terra Mediterranea': 'ground floor', 'Mare Mediterraneo': 'upstairs' },
         dates: 'Dates',
         guestTitle: 'Guest',
         firstName: 'First Name',
@@ -501,6 +502,7 @@
         subtitle: 'Registrazione Ospiti',
         infoBox: 'Queste informazioni sono richieste dalla legge italiana per la registrazione di polizia. Verificheremo i tuoi documenti originali al check-in.',
         checkingInto: 'Ospiti in',
+        floors: { 'Terra Mediterranea': 'piano terra', 'Mare Mediterraneo': 'primo piano' },
         dates: 'Date',
         guestTitle: 'Ospite',
         firstName: 'Nome',
@@ -544,11 +546,19 @@
       updateTranslations();
     }
 
+    // The house is called Mare Mediterraneo too, so the floor shows which apartment is meant
+    function showSuiteName() {
+      if (!currentRegistration) return;
+      const floor = t('floors')[currentRegistration.suite];
+      document.getElementById('suiteName').textContent = currentRegistration.suite + (floor ? ' (' + floor + ')' : '');
+    }
+
     function updateTranslations() {
       document.getElementById('subtitle').textContent = t('subtitle');
       document.getElementById('infoBox').textContent = t('infoBox');
       document.getElementById('checkingIntoLabel').textContent = t('checkingInto');
       document.getElementById('datesLabel').textContent = t('dates');
+      showSuiteName();
       document.getElementById('addGuestBtn').textContent = t('addGuest');
       document.getElementById('submitBtn').textContent = t('submit');
       renderGuestFields();
@@ -585,7 +595,7 @@ async function loadRegistration() {
   try {
     currentRegistration = await guestApi('registration_open', { token });
 
-    document.getElementById('suiteName').textContent = currentRegistration.suite;
+    showSuiteName();
     document.getElementById('checkinDate').textContent = currentRegistration.checkin;
     document.getElementById('checkoutDate').textContent = currentRegistration.checkout;
     document.getElementById('suiteInfo').style.display = 'block';
