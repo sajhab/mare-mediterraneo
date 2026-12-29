@@ -263,6 +263,8 @@ dialog[open]{animation:rise .22s var(--ease)}
 .id-photos img{display:block;width:100%;max-height:420px;object-fit:contain;background:var(--raised);border-radius:8px}
 .id-photos figcaption{color:var(--soft);font-size:15px;margin-top:4px}
 .drawer h3{font-size:18px;font-weight:600;margin:24px 0 12px}
+#policeSettings h3{font-size:16px;font-weight:600;margin-bottom:8px}
+.police .field{width:100%}
 .police{display:grid;gap:12px;justify-items:start;padding:16px;margin-bottom:24px;color:var(--text)}
 .police h3{margin:0}
 .police ul,.steps{padding-left:20px;display:grid;gap:6px}
@@ -679,7 +681,7 @@ dialog[open]{animation:rise .22s var(--ease)}
       </div>
       <div class="card">
         <h2>Police portal</h2>
-        <p class="soft">With this login your website can send guest reports to Alloggiati Web, after you approve each one.</p>
+        <p class="soft">With these logins your website can send guest reports to Alloggiati Web, after you approve each one. Each apartment has its own login.</p>
         <div id="policeSettings"></div>
       </div>
       <div class="card" data-form="property">
@@ -2559,10 +2561,19 @@ async function showPolice(id) {
 function policeHtml(id, p) {
   function form(x) { return forms.filter(function(f) { return String(f.id) === String(x); })[0]; }
   function button(act, text, more, gold) { return '<button class="btn ' + (gold ? 'btn-gold' : 'btn-line') + '" data-act="' + act + '" data-id="' + esc(id) + '"' + (more || '') + '>' + text + '</button>'; }
+  function where(x) { return p.villa && x.account ? ' in ' + SUITES[x.account] : ''; }
   function in_(state) { return p.forms.filter(function(f) { return f.state === state; }); }
-  var out = '', ready = in_('ready'), people = 0;
+  var out = '', ready = in_('ready'), offline = in_('offline'), people = 0;
   ready.forEach(function(f) { people += f.people; });
 
+  // In a villa stay each guest is reported where they sleep, because each apartment has its own login
+  if (p.villa) {
+    var open = p.forms.filter(function(x) { return ['sent', 'waiting', 'duplicate'].indexOf(x.state) < 0; });
+    if (open.length) out += '<p>Each guest is reported for the apartment where they sleep. If the people of one form sleep in both, ask them to send one form for each apartment.</p>' + open.map(function(x) {
+      return '<label class="field"><span>' + esc(form(x.id).guest_name) + ' and the others in this form sleep in</span><select class="input" data-sleeps="' + esc(x.id) + '" data-stay="' + esc(id) + '"><option value="">Choose</option>'
+        + ['pietra', 'cielo'].map(function(s) { return '<option value="' + s + '"' + (x.account === s ? ' selected' : '') + '>' + SUITES[s] + '</option>'; }).join('') + '</select></label>';
+    }).join('');
+  }
   p.reports.forEach(function(r) {
     var f = form(r.form_id), name = f ? esc(f.guest_name) : 'this form';
     if (r.status === 'sent') {
@@ -2591,7 +2602,9 @@ function policeHtml(id, p) {
   p.forms.forEach(function(x) {
     var f = form(x.id);
     if (!x.problems.length || ['sent', 'waiting', 'duplicate', 'late'].indexOf(x.state) >= 0) return;
-    out += '<p class="bad">Correct this first:</p><ul>' + x.problems.map(function(q) {
+    var others = x.problems.filter(function(q) { return q.field !== 'sleeps_in'; });
+    if (!others.length) { out += '<p class="bad">Choose where the people in the form of ' + esc(f.guest_name) + ' sleep.</p>'; return; }
+    out += '<p class="bad">Correct this first:</p><ul>' + others.map(function(q) {
       var g = f.guests[q.guest];
       return '<li>' + (g ? '<b>' + esc(g.firstName + ' ' + g.lastName) + '</b>: ' : '') + esc(q.message) + '</li>';
     }).join('') + '</ul><button class="btn btn-line" data-act="edit-form" data-id="' + esc(x.id) + '">Correct details</button>';
@@ -2601,14 +2614,20 @@ function policeHtml(id, p) {
     var f = form(ready[0].id);
     var b = bookings.filter(function(x) { return String(x.id) === String(id); })[0];
     out += '<p><b>Ready to send: ' + peopleText(people) + '.</b> ' + deadline(f.checkin, f.checkout) + (f.checkin < p.today ? '. Today is the last day the portal takes it.' : '.') + '</p>';
+    if (p.villa) out += '<ul>' + ready.map(function(x) { return '<li>' + esc(form(x.id).guest_name) + ', ' + peopleText(x.people) + where(x) + '</li>'; }).join('') + '</ul>';
     if (b && formState(b).state === 'partly') out += '<p class="dirty-note">Not everyone has filled in the form. You can send the others later.</p>';
     ready.forEach(function(x) { x.notes.forEach(function(n) { out += '<p class="dirty-note">' + esc(n) + '</p>'; }); });
-    if (p.connection === 'not_connected') out += '<p>The police portal is not connected yet.</p><button class="btn btn-line" data-go="setup">Enter the login in Settings</button>';
-    else if (p.connection) out += '<p class="bad">' + esc(p.connectionMessage) + '</p>' + button('police-check', 'Try again');
-    else out += '<p class="soft">The portal has checked the details and found no mistakes.</p><label class="check"><input type="checkbox" id="faceCheck"><span>I have compared each guest’s face with their ID, in person or by live video</span></label>'
+    out += '<p class="soft">The portal has checked the details and found no mistakes.</p><label class="check"><input type="checkbox" id="faceCheck"><span>I have compared each guest’s face with their ID, in person or by live video</span></label>'
       + button('police-send', 'Approve and send', ' data-version="' + esc(p.version) + '" data-people="' + people + '"', true);
-    out += '<details><summary>Send it by hand instead</summary><p>Download the file and upload it on the portal under Invio File. When the portal has taken it, press the second button. The ID photos are then deleted.</p><div class="actions">'
-      + button('police-file', 'Download file') + button('police-sent', 'I have sent it myself') + '</div></details>';
+  }
+  if (offline.length) {
+    out += '<p class="bad">' + (ready.length ? 'Not included: ' : '') + esc(offline.map(function(x) { return form(x.id).guest_name + where(x); }).join(', ')) + '. ' + esc(p.offline) + '</p><div class="actions"><button class="btn btn-line" data-go="setup">Open Settings</button>' + button('police-check', 'Try again') + '</div>';
+  }
+  var byHand = ready.concat(offline);
+  if (byHand.length) {
+    out += '<details><summary>Send it by hand instead</summary><p>Download the file and upload it on the portal under Invio File, with the login of the same apartment. When the portal has taken everything, press the last button. The ID photos are then deleted.</p><div class="actions">'
+      + ['pietra', 'cielo'].filter(function(s) { return byHand.some(function(x) { return x.account === s; }); }).map(function(s) { return button('police-file', 'Download file for ' + SUITES[s], ' data-suite="' + s + '"'); }).join('')
+      + button('police-sent', 'I have sent it myself') + '</div></details>';
   } else if (in_('late').length) {
     out += '<details><summary>Already reported another way?</summary><p>Then press here. The ID photos are deleted.</p>' + button('police-sent', 'It is reported') + '</details>';
   }
@@ -2646,14 +2665,14 @@ function saveBlob(blob, name) {
 }
 function policeFile(el) {
   busyButton(el, async function() {
-    var f = await police('file', {bookingId: el.dataset.id});
+    var f = await police('file', {bookingId: el.dataset.id, suite: el.dataset.suite});
     saveBlob(new Blob([f.content], {type: 'text/plain'}), f.name);
   });
 }
 async function openReceipt(path) {
   try {
     var r = await auth.fetch(SB_URL + '/storage/v1/object/authenticated/police-receipts/' + path, {headers: {'apikey': SB_KEY}}).then(sbCheck);
-    saveBlob(await r.blob(), 'police-receipt-' + path);
+    saveBlob(await r.blob(), 'police-receipt-' + path.replace('/', '-').replace('pietra', 'terra').replace('cielo', 'mare'));
   } catch (e) { showToast('The receipt could not be opened: ' + e.message); }
 }
 function getReceipts(el) {
@@ -2723,62 +2742,72 @@ function saveForm(el) {
   });
 }
 
-// The login goes to the server once and is never shown again
-var policeLogin = null;
+$('drawerBody').addEventListener('change', async function(e) {
+  var id = e.target.dataset.sleeps;
+  if (!id) return;
+  try { await sbPatch('guest_registrations', id, {sleeps_in: e.target.value || null}); } catch (err) { showToast('Not saved: ' + err.message); }
+  showPolice(e.target.dataset.stay);
+});
+
+// The logins go to the server once and are never shown again
+var policeLogins = null;
+var policeEditing = {};
 async function loadPoliceSettings() {
-  if ($('policeLoginForm') && [].some.call($('policeLoginForm').elements, function(i) { return i.value; })) return;
+  if ([].some.call($('policeSettings').querySelectorAll('input'), function(i) { return i.value; })) return;
   try {
-    policeLogin = await police('status');
+    policeLogins = await police('status');
     renderPoliceSettings();
   } catch (e) { $('policeSettings').innerHTML = '<p class="bad">' + esc(e.message) + '</p>'; }
 }
-function renderPoliceSettings(change) {
-  var p = policeLogin;
-  if (!p.connected || change) {
-    $('policeSettings').innerHTML = '<ol class="steps"><li>Sign in to <a href="https://alloggiatiweb.poliziadistato.it" target="_blank" rel="noopener">Alloggiati Web</a>.</li><li>Press your user name at the top right, then Chiave Web Service, then Genera Nuovo Codice.</li><li>Type your portal login here and paste the key.</li></ol>'
-      + '<form id="policeLoginForm" autocomplete="off" onsubmit="return false"><div class="form">'
-      + '<label class="field"><span>Portal user name</span><input class="input" type="text" id="policeUser" autocomplete="off" autocapitalize="none" spellcheck="false"></label>'
-      + '<label class="field"><span>Portal password</span><input class="input" type="password" id="policePass" autocomplete="new-password"></label>'
-      + '<label class="field"><span>Web service key</span><input class="input" type="password" id="policeKey" autocomplete="new-password"></label></div></form>'
-      + '<p class="error" id="policeError" role="alert" hidden></p><div class="save-row"><button class="btn btn-gold" data-act="police-save">Connect</button>' + (p.connected ? '<button class="btn btn-line" data-act="police-forget">Remove the login</button>' : '') + '</div>'
-      + '<p class="soft" style="margin-top:16px">The login is stored encrypted. Nobody can read it here again, not even you. Connecting sends no guest details.</p>';
-    return;
-  }
-  var maps = p.apartments.length ? '<p style="margin:16px 0 8px">Your portal login has several apartments. Choose which one is which.</p><div class="form">' + Object.keys(SUITES).map(function(s) {
-    return '<label class="field"><span>' + SUITES[s] + '</span><select class="input" data-apartment="' + s + '"><option value="">Choose</option>' + p.apartments.map(function(a) { return '<option value="' + a.id + '"' + (p.apartmentIds[s] === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select></label>';
-  }).join('') + '</div>' : '';
-  $('policeSettings').innerHTML = (p.problem ? '<p class="bad">' + esc(p.problem) + '</p><p class="soft">If you changed the password on the portal, you also need a new key. The portal makes one new key per day.</p>'
-    : '<p class="good">Connected as ' + esc(p.username) + ' since ' + fmtTime(p.savedAt) + '</p>') + maps
-    + '<div class="save-row"><button class="btn btn-line" data-act="police-try">Test with a made-up guest</button><button class="btn btn-line" data-act="police-change">Enter a new login</button></div><p class="soft" style="margin-top:12px">The test only asks the portal to check. Nothing is reported.</p>';
+function renderPoliceSettings() {
+  $('policeSettings').innerHTML = '<div class="cols">' + ['pietra', 'cielo'].map(function(s) {
+    return '<section data-login="' + s + '"><h3>' + SUITES[s] + '</h3>' + (policeLogins[s].connected && !policeEditing[s] ? policeConnected(s, policeLogins[s]) : policeForm(s, policeLogins[s])) + '</section>';
+  }).join('') + '</div><p class="soft" style="margin-top:20px">The logins are stored encrypted. Nobody can read them here again, not even you.</p>';
+}
+function policeForm(s, p) {
+  function field(name, label, type) { return '<label class="field"><span>' + label + '</span><input class="input" type="' + type + '" name="' + name + '" autocomplete="' + (type === 'password' ? 'new-password' : 'off') + '" autocapitalize="none" spellcheck="false"></label>'; }
+  function button(act, text, kind) { return '<button class="btn ' + kind + '" data-act="' + act + '" data-suite="' + s + '">' + text + '</button>'; }
+  return '<ol class="steps"><li>Sign in to <a href="https://alloggiatiweb.poliziadistato.it" target="_blank" rel="noopener">Alloggiati Web</a> with the login of ' + SUITES[s] + '.</li><li>Press your user name at the top right, then Chiave Web Service, then Genera Nuovo Codice.</li><li>Type that login here and paste the key.</li></ol>'
+    + '<div class="form" style="grid-template-columns:minmax(0,1fr)">' + field('username', 'Portal user name', 'text') + field('password', 'Portal password', 'password') + field('wskey', 'Web service key', 'password') + '</div>'
+    + '<p class="error" role="alert" hidden></p><div class="save-row">' + button('police-save', 'Connect', 'btn-gold') + (p.connected ? button('police-back', 'Go back', 'btn-line') + button('police-forget', 'Remove the login', 'btn-red') : '') + '</div>';
+}
+function policeConnected(s, p) {
+  function button(act, text) { return '<button class="btn btn-line" data-act="' + act + '" data-suite="' + s + '">' + text + '</button>'; }
+  return (p.problem ? '<p class="bad">' + esc(p.problem) + '</p><p class="soft">If you changed the password on the portal, you also need a new key. The portal makes one new key per day.</p>'
+    : '<p class="good">Connected as ' + esc(p.username) + '</p>'
+      + (!p.testedAt ? '<p class="soft">Not tested yet</p>' : p.testMessage ? '<p class="bad">Test on ' + fmtTime(p.testedAt) + ': ' + esc(p.testMessage) + '</p>' : '<p class="soft">Test passed on ' + fmtTime(p.testedAt) + '</p>'))
+    + (p.apartments.length ? '<label class="field" style="margin-top:12px"><span>Which apartment on the portal is it?</span><select class="input" data-apartment="' + s + '"><option value="">Choose</option>' + p.apartments.map(function(a) { return '<option value="' + a.id + '"' + (p.apartmentId === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select></label>' : '')
+    + '<div class="save-row">' + button('police-try', 'Test with a made-up guest') + button('police-change', 'Enter a new login') + '</div><p class="soft" style="margin-top:12px">The test only asks the portal to check. Nothing is reported.</p>';
 }
 function savePoliceLogin(el) {
-  showError('policeError', '');
+  var s = el.dataset.suite, box = el.closest('[data-login]'), error = box.querySelector('.error');
+  function value(name) { return box.querySelector('[name=' + name + ']').value; }
+  error.hidden = true;
   busyButton(el, async function() {
     el.textContent = 'Connecting';
     try {
-      policeLogin = await police('save_login', {username: $('policeUser').value, password: $('policePass').value, wskey: $('policeKey').value});
+      policeLogins = await police('save_login', {suite: s, username: value('username'), password: value('password'), wskey: value('wskey')});
+      policeEditing[s] = false;
       renderPoliceSettings();
-      showToast('Connected to the police portal');
-    } catch (e) { showError('policeError', e.message + ' Nothing was saved.'); el.textContent = 'Connect'; }
+      showToast(SUITES[s] + ' is connected to the police portal');
+    } catch (e) { error.textContent = e.message + ' Nothing was saved.'; error.hidden = false; el.textContent = 'Connect'; }
   });
 }
+function editPoliceLogin(s, on) { policeEditing[s] = on; renderPoliceSettings(); }
 function tryPoliceLogin(el) {
   busyButton(el, async function() {
     var r;
-    try { r = await police('try_out'); } finally { policeLogin = await police('status'); }
-    renderPoliceSettings();
+    try { r = await police('try_out', {suite: el.dataset.suite}); } finally { policeLogins = await police('status'); renderPoliceSettings(); }
     showToast(r.ok ? 'It works. The portal accepts the reports.' : r.message);
   });
 }
-async function forgetPoliceLogin() {
-  if (!await askDelete('Remove the portal login from your website? You can enter it again later.', 'Remove')) return;
-  try { policeLogin = await police('forget_login'); renderPoliceSettings(); } catch (e) { showToast('Not removed: ' + e.message); }
+async function forgetPoliceLogin(s) {
+  if (!await askDelete('Remove the portal login of ' + SUITES[s] + ' from your website? You can enter it again later.', 'Remove')) return;
+  try { policeLogins = await police('forget_login', {suite: s}); editPoliceLogin(s, false); } catch (e) { showToast('Not removed: ' + e.message); }
 }
 $('policeSettings').addEventListener('change', async function(e) {
   if (!e.target.dataset.apartment) return;
-  var ids = {};
-  this.querySelectorAll('[data-apartment]').forEach(function(s) { if (s.value) ids[s.dataset.apartment] = Number(s.value); });
-  try { policeLogin = await police('set_apartments', {ids: ids}); showToast('Saved'); } catch (err) { showToast('Not saved: ' + err.message); }
+  try { policeLogins = await police('set_apartment', {suite: e.target.dataset.apartment, id: Number(e.target.value)}); showToast('Saved'); } catch (err) { showToast('Not saved: ' + err.message); }
 });
 
 var PAGES = [
@@ -2838,9 +2867,10 @@ var ACTIONS = {
   'police-receipt': function(el) { openReceipt(el.dataset.path); },
   'police-receipts': function(el) { getReceipts(el); },
   'police-save': function(el) { savePoliceLogin(el); },
-  'police-change': function() { renderPoliceSettings(true); },
+  'police-change': function(el) { editPoliceLogin(el.dataset.suite, true); },
+  'police-back': function(el) { editPoliceLogin(el.dataset.suite, false); },
   'police-try': function(el) { tryPoliceLogin(el); },
-  'police-forget': function() { forgetPoliceLogin(); },
+  'police-forget': function(el) { forgetPoliceLogin(el.dataset.suite); },
   'booking-view': function(el) { bookingView = el.dataset.value; renderBookings(); },
   'photo-suite': function(el) { photoSuite = el.dataset.value; renderPhotos(); },
   'delete-photo': function(el) { deletePhoto(el.dataset.id); },
@@ -2860,7 +2890,7 @@ var ACTIONS = {
 ACTIONS['open-block-details'] = function(el) { openBlock(el.dataset.id); };
 document.addEventListener('click', function(e) {
   var link = e.target.closest('[data-go]');
-  if (link) { go(link.dataset.go); return; }
+  if (link) { if ($('drawer').open) $('drawer').close(); go(link.dataset.go); return; }
   var el = e.target.closest('[data-act]');
   if (!el) return;
   // The same name opens the empty "Block dates" window, or one blocked period if it carries an id

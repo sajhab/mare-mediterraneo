@@ -1,12 +1,14 @@
 // Turns guest forms into the lines Alloggiati Web wants: 168 characters per person, always at the same positions.
 // Layout: MANUALEALBERGHI.pdf, chapter 12, and MANUALEWS.pdf, chapter 4, on alloggiatiweb.poliziadistato.it.
 import { COUNTRY_CODES, TOWN_CODES } from "./police-codes.ts";
-import { daysBetween } from "./booking.ts";
+import { daysBetween, type Suite, SUITE_NAMES } from "./booking.ts";
 
+/** The two apartments each have their own login on the portal. The villa has none: it is both together. */
+export type Account = "pietra" | "cielo";
 type Guest = Record<string, string | undefined>;
 export interface Form {
   id: number; checkin: string; checkout: string; guests: Guest[]; travelling_as: "family" | "group" | null;
-  photos: string[]; police_sent_at: string | null; submitted_at: string;
+  police_sent_at: string | null; submitted_at: string; suite: string; sleeps_in: Account | null;
 }
 /** Something the owner has to correct. guest is the position in the form, field the name of the input. */
 export interface Problem { guest: number; field: string; message: string }
@@ -119,13 +121,21 @@ export const romeDay = (now = new Date()) => now.toLocaleDateString("sv", { time
 const person = (g: Guest) => [g.firstName, g.lastName, g.dateOfBirth].join("|").toLowerCase();
 
 export interface PlannedForm {
-  id: number; state: "sent" | "waiting" | "duplicate" | "early" | "late" | "fix" | "ready";
+  id: number; account: Account | null;
+  // offline: right, but the login of its apartment is missing or doesn't work.
+  state: "sent" | "waiting" | "duplicate" | "early" | "late" | "fix" | "offline" | "ready";
   lines: string[]; problems: Problem[]; notes: string[];
+}
+
+/** The apartment whose login reports a form. In a villa stay every guest counts where they sleep. */
+export function accountOf(form: Form, booked: Suite): Account | null {
+  if (booked !== "villa") return booked;
+  return form.sleeps_in ?? (["pietra", "cielo"] as const).find((a) => SUITE_NAMES[a] === form.suite) ?? null;
 }
 
 /** What can be done with each form of a stay today. The portal only takes guests who arrived today or yesterday.
  *  unclear: forms being sent, or where nobody knows yet whether they arrived. */
-export function planForms(forms: Form[], unclear = new Set<number | null>(), today = romeDay()): PlannedForm[] {
+export function planForms(forms: Form[], booked: Suite, unclear = new Set<number | null>(), today = romeDay()): PlannedForm[] {
   const yesterday = new Date(Date.parse(today) - 86400000).toISOString().slice(0, 10);
   // Forms already sent come first, then the newest: a guest who sends the form again corrects the older one.
   const gone = (f: Form) => Number(!!f.police_sent_at || unclear.has(f.id));
@@ -136,7 +146,9 @@ export function planForms(forms: Form[], unclear = new Set<number | null>(), tod
     const known = people.filter((p) => seen.has(p));
     people.forEach((p) => seen.add(p));
     const { lines, problems, notes } = buildLines(form);
-    const planned = (state: PlannedForm["state"]) => ({ id: form.id, state, lines, problems, notes });
+    const account = accountOf(form, booked);
+    if (!account) problems.push({ guest: -1, field: "sleeps_in", message: "Choose in which apartment these people sleep." });
+    const planned = (state: PlannedForm["state"]) => ({ id: form.id, account, state, lines, problems, notes });
     if (form.police_sent_at) return planned("sent");
     if (unclear.has(form.id)) return planned("waiting");
     if (people.length && known.length === people.length) return planned("duplicate");

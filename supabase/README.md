@@ -98,9 +98,11 @@ To put it live: run `sql/06_guest_registration.sql`, deploy `guest-api` and `che
 `police-report` sends the forms of a stay to Alloggiati Web, the police portal, when the admin presses "Approve and send".
 The portal's own manuals are `MANUALEWS.pdf` (web service) and `MANUALEALBERGHI.pdf` (line format) in its support section.
 
-- **Login:** the admin types it under Settings > Police portal. The password and the key lie in the Supabase vault, which only
+- **Logins:** Terra Mediterranea and Mare Mediterraneo each have their own. A report only ever goes out with the login of the
+  apartment; without it, nothing is sent. In a villa stay every guest counts where they sleep: the form's link says it, or the admin
+  chooses it (`sleeps_in`). The admin types the logins under Settings > Police portal. The password and the key lie in the Supabase vault, which only
   the function can read. The portal needs a new key after every password change and makes one new key per day. When it refuses
-  the login, `police_login.problem` is set and nothing tries again until the admin does: that protects the account.
+  the login, `police_logins.problem` is set and nothing tries again until the admin does: that protects the account.
 - **Dates:** the portal only takes guests who arrived today or yesterday. The rule is 24 hours after arrival, or 6 hours for
   stays of up to 24 hours.
 - **Order:** the portal's `Test` checks the lines first and keeps nothing. Only if all are right does `Send` follow, once per form.
@@ -114,4 +116,4 @@ The portal's own manuals are `MANUALEWS.pdf` (web service) and `MANUALEALBERGHI.
 The codes for countries and towns are in `_shared/police-codes.ts`.
 
 To put it live, after the guest registration: run `sql/08_police_report.sql`, deploy `police-report`, merge the pages, and run
-`sql/09_police_receipts_schedule.sql`. Then enter the login and press "Test with a made-up guest" before the first real report.
+`sql/09_police_receipts_schedule.sql`. `sql/10_police_two_logins.sql` gave each apartment its own login. Then enter the logins and press "Test with a made-up guest" before the first real report.

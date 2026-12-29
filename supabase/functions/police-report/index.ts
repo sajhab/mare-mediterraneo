@@ -2,14 +2,18 @@
 // The portal login goes in once and never comes out again: no answer and no log holds it.
 import { CORS, errorResponse, json, PublicError, requireAdmin, requireTimerOrAdmin, serviceClient, text } from "../_shared/http.ts";
 import { type Suite, SUITE_NAMES } from "../_shared/booking.ts";
-import { type Form, type PlannedForm, planForms, romeDay } from "../_shared/police-record.ts";
+import { type Account, type Form, type PlannedForm, planForms, romeDay } from "../_shared/police-record.ts";
 import { type Login, listApartments, NoAnswer, receipt, sendLines, type Session, signIn, testLines } from "../_shared/police-portal.ts";
 
 const db = serviceClient();
 // deno-lint-ignore no-explicit-any
 type Body = Record<string, any>;
-interface LoginRow { username: string; apartments: { id: number; name: string }[]; apartment_ids: Partial<Record<Suite, number>>; problem: string | null; saved_at: string }
-interface Report { id: number; form_id: number | null; booking_id: number; status: string; people: number; accepted: number | null; message: string | null; sent_on: string; created_at: string; receipt: string | null }
+interface LoginRow {
+  suite: Account; username: string; problem: string | null; saved_at: string; tested_at: string | null; test_message: string | null;
+  // Only for a login that manages several apartments
+  apartments: { id: number; name: string }[]; apartment_id: number | null;
+}
+interface Report { id: number; form_id: number | null; booking_id: number; suite: Account; status: string; people: number; accepted: number | null; message: string | null; sent_on: string; created_at: string; receipt: string | null }
 
 const NOT_REACHED = "The police portal doesn't answer right now. Try again in a few minutes.";
 
@@ -19,34 +23,46 @@ async function must<T>(query: PromiseLike<{ data: T | null; error: unknown }>): 
   return data as T;
 }
 
-const loginRow = () => must<LoginRow | null>(db.from("police_login").select("*").maybeSingle());
+const ACCOUNTS: Account[] = ["pietra", "cielo"];
+function parseAccount(value: unknown): Account {
+  if (value === "pietra" || value === "cielo") return value;
+  throw new PublicError("bad_suite", "Choose the apartment first.");
+}
+const loginRow = (suite: Account) => must<LoginRow | null>(db.from("police_logins").select("*").eq("suite", suite).maybeSingle());
+const saveRow = (suite: Account, values: Partial<LoginRow>) => must(db.from("police_logins").update(values).eq("suite", suite));
 
 /** What the settings page may know: never the password or the key, and only the start of the user name. */
 function describe(row: LoginRow | null) {
   if (!row) return { connected: false };
   return {
     connected: true, username: row.username.slice(0, 2) + "•".repeat(Math.max(row.username.length - 2, 3)), savedAt: row.saved_at,
-    problem: row.problem, apartments: row.apartments, apartmentIds: row.apartment_ids,
+    problem: row.problem, testedAt: row.tested_at, testMessage: row.test_message, apartments: row.apartments, apartmentId: row.apartment_id,
   };
 }
+async function describeAll() {
+  const rows = await Promise.all(ACCOUNTS.map(loginRow));
+  return Object.fromEntries(ACCOUNTS.map((a, i) => [a, describe(rows[i])]));
+}
 
-async function openSession(row: LoginRow, suite?: Suite, again = false): Promise<Session> {
-  if (row.problem && !again) throw new PublicError("login_refused", row.problem, 409);
-  const login: Login = JSON.parse(await must(db.rpc("police_secret")) || "null");
-  if (!login) throw new PublicError("not_connected", "Enter the login of the police portal in Settings first.", 409);
+/** Signs in with the login of this apartment, never with the other one. */
+async function openSession(suite: Account, again = false): Promise<Session> {
+  const name = SUITE_NAMES[suite];
+  const row = await loginRow(suite);
+  const login: Login | null = row && JSON.parse(await must<string | null>(db.rpc("police_secret", { p_suite: suite })) || "null");
+  if (!row || !login) throw new PublicError("not_connected", `${name} has no police portal login yet. Enter it in Settings.`, 409);
+  if (row.problem && !again) throw new PublicError("login_refused", `${name}: ${row.problem}`, 409);
   let session: Session;
   try {
     session = await signIn(login);
   } catch (err) {
     // Remembered, so nothing keeps trying a wrong password: that could block the account.
-    if (err instanceof PublicError) await must(db.from("police_login").update({ problem: err.message }).eq("only_row", true));
+    if (err instanceof PublicError) await saveRow(suite, { problem: err.message });
     throw err;
   }
-  if (row.problem) await must(db.from("police_login").update({ problem: null }).eq("only_row", true));
-  if (row.apartments.length && suite) {
-    const apartment = row.apartment_ids[suite];
-    if (apartment === undefined) throw new PublicError("no_apartment", `Choose in Settings which apartment on the portal is ${SUITE_NAMES[suite]}.`, 409);
-    session.apartment = apartment;
+  if (row.problem) await saveRow(suite, { problem: null });
+  if (row.apartments.length) {
+    if (row.apartment_id === null) throw new PublicError("no_apartment", `Choose in Settings which apartment on the portal is ${name}.`, 409);
+    session.apartment = row.apartment_id;
   }
   return session;
 }
@@ -57,7 +73,7 @@ async function loadStay(bookingId: unknown) {
   const booking = await must<{ id: number; suite: Suite } | null>(db.from("bookings").select("id,suite").eq("id", id).maybeSingle());
   if (!booking) throw new PublicError("bad_booking", "This stay was not found.", 404);
   const forms = await must<Form[]>(db.from("registration_forms")
-    .select("id,checkin,checkout,guests,travelling_as,photos,police_sent_at,submitted_at").eq("booking_id", id));
+    .select("id,suite,sleeps_in,checkin,checkout,guests,travelling_as,police_sent_at,submitted_at").eq("booking_id", id));
   const ids = forms.map((f) => f.id);
   // Read by form, because a form can have moved to another booking since.
   const reports = ids.length
@@ -70,14 +86,13 @@ async function loadStay(bookingId: unknown) {
       await must(db.from("police_reports").update({ status: "unknown" }).eq("id", r.id).eq("status", "sending"));
     }
   }
-  const plan = planForms(forms, new Set(reports.filter((r) => r.status !== "sent").map((r) => r.form_id)));
-  const ready = plan.filter((p) => p.state === "ready");
-  return { booking, reports, plan, ready, version: await fingerprint(ready) };
+  const plan = planForms(forms, booking.suite, new Set(reports.filter((r) => r.status !== "sent").map((r) => r.form_id)));
+  return { booking, reports, plan, ready: plan.filter((p) => p.state === "ready") };
 }
 
 /** Changes whenever a line changes, so what is sent is exactly what the owner has looked at. */
 async function fingerprint(ready: PlannedForm[]): Promise<string> {
-  const bytes = new TextEncoder().encode(JSON.stringify(ready.map((p) => [p.id, p.lines])));
+  const bytes = new TextEncoder().encode(JSON.stringify(ready.map((p) => [p.id, p.account, p.lines])));
   return [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
@@ -91,6 +106,27 @@ async function checkAtPortal(session: Session, ready: PlannedForm[]): Promise<vo
     if (!p.problems.length && (!ok || accepted !== p.lines.length)) p.problems.push({ guest: -1, field: "", message: explain(message) });
     if (p.problems.length) p.state = "fix";
   }));
+}
+
+/** Checks every form with the login of its apartment. Returns the sessions of the logins that work. */
+async function checkAll(ready: PlannedForm[]): Promise<{ sessions: Map<Account, Session>; sendable: PlannedForm[]; version: string; offline: string }> {
+  const sessions = new Map<Account, Session>();
+  const messages: string[] = [];
+  await Promise.all(ACCOUNTS.map(async (account) => {
+    const mine = ready.filter((p) => p.account === account);
+    if (!mine.length) return;
+    try {
+      const session = await openSession(account);
+      await checkAtPortal(session, mine);
+      sessions.set(account, session);
+    } catch (err) {
+      if (!(err instanceof NoAnswer) && !(err instanceof PublicError)) throw err;
+      messages.push(err instanceof PublicError ? err.message : NOT_REACHED);
+      mine.forEach((p) => p.state = "offline");
+    }
+  }));
+  const sendable = ready.filter((p) => p.state === "ready");
+  return { sessions, sendable, version: await fingerprint(sendable), offline: messages.join(" ") };
 }
 
 function explain(message: string): string {
@@ -120,114 +156,104 @@ async function finishForms(formIds: number[]): Promise<boolean> {
 
 const actions: Record<string, (body: Body) => Promise<unknown>> = {
   async status() {
-    return describe(await loginRow());
+    return await describeAll();
   },
 
   /** Tries the login first and saves it only if the portal takes it. */
   async save_login(body) {
-    // Passwords are not trimmed inside, only the spaces that copying adds around the other two.
+    const suite = parseAccount(body.suite);
+    // Only the spaces that copying adds are removed, and never from the password.
     const login: Login = { username: text(body.username, 100), password: String(body.password ?? "").slice(0, 200), wskey: text(body.wskey, 500) };
     if (!login.username || !login.password || !login.wskey) throw new PublicError("missing", "Fill in the user name, the password and the key.");
+    const other = ACCOUNTS.find((a) => a !== suite)!;
+    if ((await loginRow(other))?.username.toLowerCase() === login.username.toLowerCase()) {
+      throw new PublicError("same_login", `This is the login of ${SUITE_NAMES[other]}. Enter the one of ${SUITE_NAMES[suite]}.`, 409);
+    }
     const session = await signIn(login);
     const apartments = await listApartments(session);
-    const old = await loginRow();
-    const kept = Object.fromEntries(Object.entries(old?.apartment_ids ?? {}).filter(([, id]) => apartments.some((a) => a.id === id)));
-    await must(db.rpc("save_police_secret", { p_secret: JSON.stringify(login) }));
-    await must(db.from("police_login").upsert({
-      only_row: true, username: login.username, apartments, apartment_ids: kept, problem: null, saved_at: new Date().toISOString(),
+    const old = await loginRow(suite);
+    const kept = apartments.some((a) => a.id === old?.apartment_id) ? old!.apartment_id : null;
+    await must(db.rpc("save_police_secret", { p_suite: suite, p_secret: JSON.stringify(login) }));
+    await must(db.from("police_logins").upsert({
+      suite, username: login.username, apartments, apartment_id: apartments.length === 1 ? apartments[0].id : kept,
+      problem: null, saved_at: new Date().toISOString(), tested_at: null, test_message: null,
     }));
-    return describe(await loginRow());
+    return await describeAll();
   },
 
-  async forget_login() {
-    await must(db.rpc("save_police_secret", { p_secret: null }));
-    await must(db.from("police_login").delete().eq("only_row", true));
-    return { connected: false };
+  async forget_login(body) {
+    const suite = parseAccount(body.suite);
+    await must(db.rpc("save_police_secret", { p_suite: suite, p_secret: null }));
+    await must(db.from("police_logins").delete().eq("suite", suite));
+    return await describeAll();
   },
 
-  async set_apartments(body) {
-    const row = await loginRow();
-    const ids: Record<string, number> = {};
-    for (const suite of Object.keys(SUITE_NAMES)) {
-      const id = Number(body.ids?.[suite] || NaN);
-      if (row?.apartments.some((a) => a.id === id)) ids[suite] = id;
-    }
-    await must(db.from("police_login").update({ apartment_ids: ids }).eq("only_row", true));
-    return describe(await loginRow());
+  async set_apartment(body) {
+    const suite = parseAccount(body.suite);
+    const id = Number(body.id || NaN);
+    const known = (await loginRow(suite))?.apartments.some((a) => a.id === id);
+    await saveRow(suite, { apartment_id: known ? id : null });
+    return await describeAll();
   },
 
   /** A made-up guest, only checked by the portal and never sent. Shows that the login and the lines work. */
-  async try_out() {
-    const row = await loginRow();
-    if (!row) throw new PublicError("not_connected", "Enter the login first.", 409);
-    const session = await openSession(row, undefined, true);
-    if (row.apartments.length) session.apartment = row.apartments[0].id;
+  async try_out(body) {
+    const suite = parseAccount(body.suite);
+    const session = await openSession(suite, true);
     const today = romeDay();
     const [sample] = planForms([{
-      id: 0, checkin: today, checkout: new Date(Date.parse(today) + 3 * 86400000).toISOString().slice(0, 10), travelling_as: null,
-      photos: [], police_sent_at: null, submitted_at: today,
+      id: 0, suite: SUITE_NAMES[suite], sleeps_in: null, checkin: today, checkout: new Date(Date.parse(today) + 3 * 86400000).toISOString().slice(0, 10),
+      travelling_as: null, police_sent_at: null, submitted_at: today,
       guests: [{ firstName: "Prova", lastName: "Esempio", gender: "M", dateOfBirth: "1980-01-01", birthCountry: "DE", citizenship: "DE", documentType: "passport", documentNumber: "TEST12345", issueCountry: "DE" }],
-    }]);
+    }], suite);
     await checkAtPortal(session, [sample]);
-    return { ok: sample.state === "ready", message: sample.problems.map((p) => p.message).join(" ") };
+    const message = sample.problems.map((p) => p.message).join(" ");
+    await saveRow(suite, { tested_at: new Date().toISOString(), test_message: message || null });
+    return { ok: sample.state === "ready", message };
   },
 
   /** Everything the owner needs to see before pressing "Approve and send". Sends nothing. */
   async preview(body) {
-    const { booking, reports, plan, ready, version } = await loadStay(body.bookingId);
-    const row = await loginRow();
-    let connection = row ? "" : "not_connected", connectionMessage = "";
-    if (row && ready.length) {
-      try {
-        await checkAtPortal(await openSession(row, booking.suite), ready);
-      } catch (err) {
-        if (!(err instanceof NoAnswer) && !(err instanceof PublicError)) throw err;
-        connection = "problem";
-        connectionMessage = err instanceof PublicError ? err.message : NOT_REACHED;
-      }
-    }
+    const { booking, reports, plan, ready } = await loadStay(body.bookingId);
+    const { version, offline } = await checkAll(ready);
     return {
-      today: romeDay(), version, connection, connectionMessage, reports,
-      forms: plan.map(({ id, state, problems, notes, lines }) => ({ id, state, problems, notes, people: lines.length })),
+      today: romeDay(), version, offline, villa: booking.suite === "villa", reports,
+      forms: plan.map(({ id, account, state, problems, notes, lines }) => ({ id, account, state, problems, notes, people: lines.length })),
     };
   },
 
   /** The same lines as a file, to upload on the portal by hand. */
   async file(body) {
-    const { ready } = await loadStay(body.bookingId);
+    // One file per login, because it is uploaded there
+    const account = parseAccount(body.suite);
+    const ready = (await loadStay(body.bookingId)).ready.filter((p) => p.account === account);
     if (!ready.length) throw new PublicError("nothing", "There is nothing to report for this stay right now.", 409);
-    return { name: `alloggiati-${romeDay()}.txt`, content: ready.flatMap((p) => p.lines).join("\r\n") };
+    return { name: `alloggiati-${account === "pietra" ? "terra" : "mare"}-${romeDay()}.txt`, content: ready.flatMap((p) => p.lines).join("\r\n") };
   },
 
   async send(body) {
     if (body.faceChecked !== true) throw new PublicError("face_check", "First compare each guest's face with their ID.");
-    const { booking, plan, ready, version } = await loadStay(body.bookingId);
+    const { booking, plan, ready } = await loadStay(body.bookingId);
     if (!ready.length) throw new PublicError("nothing", "There is nothing to send for this stay right now.", 409);
-    if (body.version !== version) throw new PublicError("changed", "The details have changed. Look at them again before you send.", 409);
-    const row = await loginRow();
-    if (!row) throw new PublicError("not_connected", "Enter the login of the police portal in Settings first.", 409);
-
     // Until here nothing has left for real, so any problem simply stops it.
-    let session: Session;
-    try {
-      session = await openSession(row, booking.suite);
-      await checkAtPortal(session, ready);
-    } catch (err) {
-      throw err instanceof NoAnswer ? new PublicError("not_reached", `${NOT_REACHED} Nothing was sent.`, 502) : err;
+    const { sessions, sendable, version, offline } = await checkAll(ready);
+    if (!sendable.length || body.version !== version) {
+      if (ready.some((p) => p.state === "fix")) throw new PublicError("refused", "The portal found a mistake. Nothing was sent.", 409);
+      if (offline) throw new PublicError("offline", `${offline} Nothing was sent.`, 409);
+      throw new PublicError("changed", "The details have changed. Look at them again before you send.", 409);
     }
-    if (ready.some((p) => p.state === "fix")) throw new PublicError("refused", "The portal found a mistake. Nothing was sent.", 409);
 
     const sent: number[] = [];
     let photosLeft = false;
-    for (const p of ready) {
+    for (const p of sendable) {
       const { data: report, error } = await db.from("police_reports")
-        .insert({ form_id: p.id, booking_id: booking.id, people: p.lines.length, sent_on: romeDay() }).select("id").single();
+        .insert({ form_id: p.id, booking_id: booking.id, suite: p.account, people: p.lines.length, sent_on: romeDay() }).select("id").single();
       if (error?.code === "23505") continue; // Another press is already sending this form
       if (error) throw error;
       const save = (values: Partial<Report>) => must(db.from("police_reports").update(values).eq("id", report.id));
       let result;
       try {
-        result = await sendLines(session, p.lines);
+        result = await sendLines(sessions.get(p.account!)!, p.lines);
       } catch (err) {
         if (!(err instanceof NoAnswer)) throw err;
         await save({ status: "unknown" });
@@ -248,7 +274,7 @@ const actions: Record<string, (body: Body) => Promise<unknown>> = {
     // An older copy of a form that was sent is done as well.
     const copies = plan.filter((p) => p.state === "duplicate").map((p) => p.id);
     if (copies.length && sent.length === ready.length) photosLeft = !await finishForms(copies) || photosLeft;
-    return { sent: sent.length, of: ready.length, photosLeft };
+    return { sent: sent.length, of: sendable.length, photosLeft };
   },
 
   /** The owner has looked on the portal how an unclear report ended. */
@@ -265,30 +291,27 @@ const actions: Record<string, (body: Body) => Promise<unknown>> = {
   async receipts() {
     const today = romeDay();
     const monthAgo = new Date(Date.parse(today) - 30 * 86400000).toISOString().slice(0, 10);
-    const waiting = await must<{ sent_on: string }[]>(db.from("police_reports").select("sent_on").in("status", ["sent", "partial"])
+    const waiting = await must<{ sent_on: string; suite: Account }[]>(db.from("police_reports").select("sent_on,suite").in("status", ["sent", "partial"])
       .is("receipt", null).lt("sent_on", today).gte("sent_on", monthAgo));
-    const days = [...new Set(waiting.map((r) => r.sent_on))];
-    const row = days.length ? await loginRow() : null;
-    if (!row) return { saved: 0, waiting: days.length };
-    let session: Session;
-    try {
-      session = await openSession(row);
-    } catch (err) {
-      throw err instanceof NoAnswer ? new PublicError("not_reached", NOT_REACHED, 502) : err;
-    }
-    let saved = 0, message = "";
-    for (const day of days) {
-      try {
-        const path = `${day}.pdf`;
-        await must(db.storage.from("police-receipts").upload(path, await receipt(session, day), { contentType: "application/pdf", upsert: true }));
-        await must(db.from("police_reports").update({ receipt: path }).eq("sent_on", day).in("status", ["sent", "partial"]));
-        saved++;
-      } catch (err) {
-        if (!(err instanceof NoAnswer) && !(err instanceof PublicError)) throw err;
-        message = err instanceof PublicError ? err.message : NOT_REACHED;
+    let saved = 0, left = 0, message = "";
+    for (const suite of ACCOUNTS) {
+      const days = [...new Set(waiting.filter((r) => r.suite === suite).map((r) => r.sent_on))];
+      let session: Session | null = null;
+      for (const day of days) {
+        try {
+          session ??= await openSession(suite);
+          const path = `${suite}/${day}.pdf`;
+          await must(db.storage.from("police-receipts").upload(path, await receipt(session, day), { contentType: "application/pdf", upsert: true }));
+          await must(db.from("police_reports").update({ receipt: path }).eq("sent_on", day).eq("suite", suite).in("status", ["sent", "partial"]));
+          saved++;
+        } catch (err) {
+          if (!(err instanceof NoAnswer) && !(err instanceof PublicError)) throw err;
+          message = err instanceof PublicError ? err.message : NOT_REACHED;
+          left++;
+        }
       }
     }
-    return { saved, waiting: days.length - saved, message };
+    return { saved, waiting: left, message };
   },
 };
 
