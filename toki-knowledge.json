@@ -23,14 +23,14 @@
       "floor": "First floor",
       "description": "First floor suite with large private terrace, terrace furniture and stunning views over the Salento landscape.",
       "maxGuests": 4,
-      "features": ["2 bedrooms","1 bathroom","Open kitchen and living area","Large private terrace","Terrace furniture","Sun area","Parking on site","2 air conditioners","Outdoor shower","Washing machine","Fast WiFi","Private entrance"]
+      "features": ["2 bedrooms","1 bathroom","Open kitchen and living area","Large private terrace","Terrace furniture","Sun area","No parking of its own","2 air conditioners","Outdoor shower","Washing machine","Fast WiFi","Private entrance"]
     },
     "villa": {
       "name": "Villa Completa",
       "floor": "Both floors",
       "description": "The entire property — both apartments together. Perfect for large families or two couples who want their own space but to holiday together.",
       "maxGuests": 8,
-      "features": ["4 bedrooms total","2 bathrooms total","Garden + Terrace","4 air conditioners","Full parking","2 full kitchens","2 outdoor showers","2 washing machines","Fast WiFi throughout","Two private entrances"]
+      "features": ["4 bedrooms total","2 bathrooms total","Garden + Terrace","4 air conditioners","Private parking (from Suite Pietra)","2 full kitchens","2 outdoor showers","2 washing machines","Fast WiFi throughout","Two private entrances"]
     }
   },
   "pricing": {

@@ -422,7 +422,7 @@ function toggleToki(){ if(window._toggleToki) window._toggleToki(); }
         <p class="stay-where"><span>Erdgeschoss mit Garten</span></p>
         <h3>Suite Pietra</h3>
         <p class="stay-desc"><span>Apartment im Erdgeschoss mit eigenem Garten, Esstisch im Freien und Sonnenliegen. 2 Schlafzimmer, 1 Bad, voll ausgestattete Küche, bis zu 4 Gäste.</span></p>
-        <ul class="stay-list"><li><span>Bis zu 4 Gäste</span></li><li><span>2 Schlafzimmer</span></li><li><span>Eigener Garten</span></li><li><span>Esstisch im Freien</span></li><li><span>Sonnenliegen</span></li><li><span>Außendusche</span></li><li><span>Waschmaschine</span></li><li><span>2 Klimaanlagen</span></li></ul>
+        <ul class="stay-list"><li><span>Bis zu 4 Gäste</span></li><li><span>2 Schlafzimmer</span></li><li><span>Eigener Garten</span></li><li><span>Eigener Parkplatz</span></li><li><span>Esstisch im Freien</span></li><li><span>Sonnenliegen</span></li><li><span>Außendusche</span></li><li><span>Waschmaschine</span></li><li><span>2 Klimaanlagen</span></li></ul>
         <p class="suite-from"><span>Ab <b>€<span data-price="pietra">108</span></b> pro Nacht</span></p>
         <p class="suite-note"><span>+ €<span data-clean="pietra">100</span> einmalige Reinigungsgebühr · Bis zu 4 Gäste</span></p>
         <div class="stay-go">
@@ -482,7 +482,7 @@ function toggleToki(){ if(window._toggleToki) window._toggleToki(); }
     <div class="am"><span class="am-icon"><ion-icon name="water-outline"></ion-icon></span><span class="am-name"><span>400m Meer</span></span></div>
     <div class="am"><span class="am-icon"><ion-icon name="snow-outline"></ion-icon></span><span class="am-name"><span>Klimaanlage</span></span></div>
     <div class="am"><span class="am-icon"><ion-icon name="wifi-outline"></ion-icon></span><span class="am-name"><span>Schnelles WLAN</span></span></div>
-    <div class="am"><span class="am-icon"><ion-icon name="car-outline"></ion-icon></span><span class="am-name"><span>Parkplatz</span></span></div>
+    <div class="am"><span class="am-icon"><ion-icon name="car-outline"></ion-icon></span><span class="am-name"><span>Parkplatz (Suite Pietra)</span></span></div>
     <div class="am"><span class="am-icon"><ion-icon name="restaurant-outline"></ion-icon></span><span class="am-name"><span>Küche</span></span></div>
     <div class="am"><span class="am-icon"><ion-icon name="leaf-outline"></ion-icon></span><span class="am-name"><span>Garten</span></span></div>
     <div class="am"><span class="am-icon"><ion-icon name="partly-sunny-outline"></ion-icon></span><span class="am-name"><span>Terrasse</span></span></div>
@@ -1001,7 +1001,7 @@ function revSubmit(){
     <div class="faq-item"><h3>Wie viele Personen können übernachten?</h3><p>Suite Pietra und Suite Cielo bieten jeweils Platz für bis zu 4 Gäste in 2 Schlafzimmern. Villa Completa umfasst beide Apartments für bis zu 8 Gäste in 4 Schlafzimmern.</p></div>
     <div class="faq-item"><h3>Was kostet der Aufenthalt?</h3><p>Suite Pietra gibt es ab €108 pro Nacht, Suite Cielo ab €90 und Villa Completa ab €198. Hinzu kommt eine einmalige Reinigungsgebühr von €100 pro Apartment oder €200 für die Villa. Das Buchungsformular zeigt den aktuellen Preis für Ihre Daten.</p></div>
     <div class="faq-item"><h3>Wie lange ist der Mindestaufenthalt?</h3><p>4 Nächte, für jedes Apartment und für die ganze Villa.</p></div>
-    <div class="faq-item"><h3>Gibt es Parkplätze?</h3><p>Ja, an der Unterkunft gibt es Parkplätze. Mit dem Auto erreichen Sie die Strände und Städte des Salento am einfachsten.</p></div>
+    <div class="faq-item"><h3>Gibt es Parkplätze?</h3><p>Ja, Suite Pietra hat einen eigenen Parkplatz, auch wenn Sie die ganze Villa buchen. Suite Cielo hat keinen eigenen Parkplatz. Mit dem Auto erreichen Sie die Strände und Städte des Salento am einfachsten.</p></div>
     <div class="faq-item"><h3>Sind Haustiere erlaubt?</h3><p>Nein, Haustiere sind in beiden Apartments nicht erlaubt.</p></div>
     <div class="faq-item"><h3>Wie sind die Stornobedingungen?</h3><p>Von Oktober bis Mai erhalten Sie bei Stornierung bis 14 Tage vor Anreise den vollen Betrag zurück, von Juni bis September bis 30 Tage vor Anreise.</p></div>
     <div class="faq-item"><h3>Wie buche ich?</h3><p>Wählen Sie auf dieser Seite Apartment und Termine und zahlen Sie sicher per Karte über Stripe. Bei Direktbuchung fallen keine Plattformgebühren an.</p></div>
@@ -3573,11 +3573,6 @@ window.setLang = function(l) {
        "@type": "LocationFeatureSpecification",
        "name": "Terrace furniture",
        "value": true
-      },
-      {
-       "@type": "LocationFeatureSpecification",
-       "name": "Parking",
-       "value": true
       }
      ]
     },
@@ -3674,7 +3669,7 @@ window.setLang = function(l) {
      "name": "Gibt es Parkplätze?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Ja, an der Unterkunft gibt es Parkplätze. Mit dem Auto erreichen Sie die Strände und Städte des Salento am einfachsten."
+      "text": "Ja, Suite Pietra hat einen eigenen Parkplatz, auch wenn Sie die ganze Villa buchen. Suite Cielo hat keinen eigenen Parkplatz. Mit dem Auto erreichen Sie die Strände und Städte des Salento am einfachsten."
      }
     },
     {
