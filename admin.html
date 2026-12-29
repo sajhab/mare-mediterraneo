@@ -554,15 +554,17 @@ dialog[open]{animation:rise .22s var(--ease)}
             <div class="list" id="finCostList"></div>
           </div>
           <div class="card">
-            <h2>Add a cleaner’s invoice</h2>
+            <h2 id="fcTitle">Add a cleaner’s invoice</h2>
             <p class="soft">Add each invoice when you pay it. It counts in the year of the payment. Don’t add it under Costs as well.</p>
             <div class="form">
-              <label class="field"><span>Paid on</span><input type="date" class="input" id="fcDate"></label>
+              <label class="field" id="fcDateField"><span>Paid on</span><input type="date" class="input" id="fcDate"></label>
+              <label class="field" id="fcYearField" hidden><span>Paid in the year</span><input type="number" inputmode="numeric" min="2000" max="2100" class="input" id="fcYear"></label>
               <label class="field euro"><span>Amount</span><input type="number" inputmode="decimal" min="0" step="any" class="input" id="fcAmount"></label>
               <label class="field"><span>For</span><select class="input" id="fcSuite"><option value="all">Both suites</option><option value="pietra">Suite Pietra</option><option value="cielo">Suite Cielo</option><option value="villa">Villa Completa</option></select></label>
               <label class="field"><span>Note (optional)</span><input type="text" class="input" id="fcNotes" placeholder="Invoice number, months"></label>
             </div>
-            <div class="save-row"><button class="btn btn-gold" id="fcAdd">Add invoice</button></div>
+            <label class="check" style="margin-top:8px"><input type="checkbox" id="fcYearOnly"><span>I only know the year</span></label>
+            <div class="save-row"><button class="btn btn-gold" id="fcAdd">Add invoice</button><button class="btn btn-line" id="fcCancel" hidden>Cancel</button></div>
           </div>
         </div>
 
@@ -573,7 +575,7 @@ dialog[open]{animation:rise .22s var(--ease)}
           <div class="save-row"><button class="btn btn-gold" id="savePayouts">Save amounts</button><span class="dirty-note" hidden>Not saved yet</span></div>
         </div>
 
-        <div class="card">
+        <div class="card" id="finMonthsCard">
           <h2 style="margin-bottom:12px">Month by month</h2>
           <table class="months"><thead><tr><th>Month</th><th>Nights</th><th>You keep</th><th>Costs</th><th>Result so far</th></tr></thead><tbody id="finMonths"></tbody></table>
         </div>
@@ -1916,7 +1918,7 @@ function openChat(id) {
 }
 
 // FINANCES
-var costs = [], editingCost = null;
+var costs = [], editingCost = null, cleaningCosts = [], editingInvoice = null;
 function eur(n) { var whole = Math.round(Math.abs(n)); return (n < 0 && whole ? '−' : '') + '€' + whole.toLocaleString('en-GB'); }
 function rates() {
   var r = saved.finances || {};
@@ -1968,7 +1970,6 @@ function averageNight(r) {
 }
 
 async function loadFinances() {
-  var cleaningCosts;
   // Still loading, or failed with its own message at the top of the page
   if (!settingsLoaded) { $('finBody').hidden = true; return; }
   try {
@@ -2002,7 +2003,8 @@ async function loadFinances() {
   var withCleaning = paid.length > 0, paidOut = invoiced(paid);
   var months = MONTH_NAMES.map(function(name, i) {
     var month = year + '-' + two(i + 1);
-    return {name:name, month:month, nights:0, keep:0, cost:costs.reduce(function(s, c) { return s + costInMonth(c, month); }, 0) + invoiced(paid.filter(function(c) { return c.date.slice(0, 7) === month; }))};
+    return {name:name, month:month, nights:0, keep:0, cost:costs.reduce(function(s, c) { return s + costInMonth(c, month); }, 0) + invoiced(paid.filter(function(c) { return !c.year_only && c.date.slice(0, 7) === month; }))
+      + invoiced(paid.filter(function(c) { return c.year_only; })) / 12};
   });
   stays.forEach(function(b) {
     if (b.checkin.slice(0, 4) !== year) return;
@@ -2018,14 +2020,17 @@ async function loadFinances() {
   });
   var cost = months.reduce(function(s, m) { return s + m.cost; }, 0), income = sum.keep + (withCleaning ? sum.cleaning : 0), left = income - cost;
 
-  $('finVerdict').textContent = !cost ? 'Add your costs below to see if the bookings pay for them.'
+  // A past year from before the bookings were kept here has costs but no income to set against them
+  var noBookings = Number(year) < thisYear && !stays.some(function(b) { return b.checkin.slice(0, 4) === year; });
+  $('finSum').hidden = $('finMonthsCard').hidden = noBookings;
+  $('finVerdict').textContent = noBookings ? 'No bookings from ' + year + ' are saved here, so there is no result for that year.' : !cost ? 'Add your costs below to see if the bookings pay for them.'
     : left >= 0 ? 'The bookings pay for everything in ' + year + ', with ' + eur(left) + ' left over.'
     : 'The bookings pay ' + eur(income) + ' of your ' + eur(cost) + ' costs in ' + year + '. ' + eur(-left) + ' is missing.';
-  $('finMeter').hidden = !cost;
+  $('finMeter').hidden = !cost || noBookings;
   $('finMeter').classList.toggle('full', left >= 0);
   $('finMeter').firstElementChild.style.width = (cost ? Math.max(0, Math.min(100, income / cost * 100)) : 0) + '%';
   var night = averageNight(r);
-  $('finNights').hidden = !cost || left >= 0 || night.keep <= 0;
+  $('finNights').hidden = noBookings || !cost || left >= 0 || night.keep <= 0;
   $('finNights').textContent = 'That is about ' + plural(Math.ceil(-left / night.keep), 'more night') + ' over both suites together, at your average Airbnb price of ' + eur(night.price) + '.';
   $('finSum').innerHTML = [['Price of the nights, without cleaning', sum.price], ['Airbnb and Booking.com fee on the nights', -sum.fee], ['Tax, ' + r.tax + '%', -sum.tax],
     ['You keep from the nights', sum.keep, 1]].concat(withCleaning ? [['Cleaning fees from guests, after the platform’s fee', sum.cleaning], ['Paid to the cleaner', -paidOut]] : [],
@@ -2068,11 +2073,12 @@ async function loadFinances() {
 
   $('cleaningTotal').textContent = withCleaning ? eur(paidOut) + ' paid in ' + year : '';
   var over = Math.round(sum.cleaning) - Math.round(paidOut), fees = 'Guests paid about ' + eur(sum.cleaning) + ' for cleaning in ' + year + ', after the Airbnb and Booking.com fee. ';
-  $('cleaningNote').textContent = fees + (!withCleaning ? 'Add the first invoice to see if that is enough. Until then, cleaning is not part of the result above.'
+  $('cleaningNote').textContent = noBookings ? 'No bookings from ' + year + ' are saved here, so this can’t be compared with what guests paid.' : fees + (!withCleaning ? 'Add the first invoice to see if that is enough. Until then, cleaning is not part of the result above.'
     : over >= 0 ? 'That pays for the cleaner, with ' + eur(over) + ' left over.' : 'That is ' + eur(-over) + ' less than you paid the cleaner.');
   $('finCostList').innerHTML = paid.map(function(c) {
-    return '<div><div class="grow"><b class="num">' + money(c.amount) + '</b> <span class="soft">' + fmtDate(c.date) + ', ' + esc(suiteName(c.suite)) + (c.notes ? ', ' + esc(c.notes) : '') + '</span></div>'
-      + '<button class="btn btn-red btn-icon" data-act="delete-cost" data-id="' + esc(c.id) + '" aria-label="Delete the invoice of ' + fmtDate(c.date) + '">' + icon('trash-2') + '</button></div>';
+    return '<div><div class="grow"><b class="num">' + money(c.amount) + '</b> <span class="soft">' + (c.year_only ? 'Date unknown' : fmtDate(c.date)) + ', ' + esc(suiteName(c.suite)) + (c.notes ? ', ' + esc(c.notes) : '') + '</span></div>'
+      + '<button class="link" data-act="edit-invoice" data-id="' + esc(c.id) + '" aria-label="Change the invoice of ' + money(c.amount) + '">Change</button>'
+      + '<button class="btn btn-red btn-icon" data-act="delete-cost" data-id="' + esc(c.id) + '" aria-label="Delete the invoice of ' + money(c.amount) + '">' + icon('trash-2') + '</button></div>';
   }).join('');
 }
 
@@ -2156,24 +2162,46 @@ function saveRates() {
   });
 }
 
-function addCleaningCost() {
+function invoiceDates() {
+  $('fcDateField').hidden = $('fcYearOnly').checked;
+  $('fcYearField').hidden = !$('fcYearOnly').checked;
+}
+function editInvoice(id) {
+  var c = cleaningCosts.filter(function(x) { return String(x.id) === String(id); })[0];
+  editingInvoice = c ? c.id : null;
+  $('fcTitle').textContent = c ? 'Change this invoice' : 'Add a cleaner’s invoice';
+  $('fcAdd').textContent = c ? 'Save invoice' : 'Add invoice';
+  $('fcCancel').hidden = !c;
+  $('fcAmount').value = c ? c.amount : '';
+  $('fcNotes').value = c && c.notes || '';
+  $('fcSuite').value = c ? c.suite : 'all';
+  $('fcYearOnly').checked = !!c && c.year_only;
+  $('fcDate').value = c && !c.year_only ? c.date : today();
+  $('fcYear').value = c ? c.date.slice(0, 4) : $('finYear').value;
+  invoiceDates();
+  if (c) $('fcAmount').focus();
+}
+function saveInvoice() {
   return withButton('fcAdd', async function() {
-    var amount = parseFloat($('fcAmount').value), date = $('fcDate').value;
-    if (!(amount > 0) || !date) { showToast('Enter the date and an amount above 0'); return; }
-    await sbInsert('cleaning_costs', {suite:$('fcSuite').value, amount:amount, date:date, notes:$('fcNotes').value.trim()});
-    $('fcAmount').value = '';
-    $('fcNotes').value = '';
+    var yearOnly = $('fcYearOnly').checked, typed = $('fcYear').valueAsNumber;
+    var date = !yearOnly ? $('fcDate').value : typed >= 2000 && typed <= 2100 && typed % 1 === 0 ? typed + '-12-31' : '';
+    var amount = $('fcAmount').valueAsNumber;
+    if (!(amount > 0) || !date) { showToast('Enter the ' + (yearOnly ? 'year' : 'date') + ' and an amount above 0'); return; }
+    var c = {suite:$('fcSuite').value, amount:amount, date:date, year_only:yearOnly, notes:$('fcNotes').value.trim()};
+    var done = editingInvoice ? 'Invoice saved' : 'Invoice added';
+    if (editingInvoice) await sbPatch('cleaning_costs', editingInvoice, c); else await sbInsert('cleaning_costs', c);
     // An invoice of another year would otherwise seem to vanish
     var y = date.slice(0, 4);
     if (!Array.from($('finYear').options).some(function(o) { return o.value === y; })) $('finYear').add(new Option(y, y));
     if ($('finYear').value !== y) { setDirty('payouts', false); $('finYear').value = y; }
+    editInvoice(null);
     await loadFinances();
-    showToast('Invoice added');
+    showToast(done);
   });
 }
 async function deleteCost(id) {
   if (!await askDelete('Delete this invoice?', 'Delete invoice')) return;
-  try { await sbDelete('cleaning_costs', id); showToast('Invoice deleted'); } catch (e) { showToast('Not deleted: ' + e.message); }
+  try { await sbDelete('cleaning_costs', id); showToast('Invoice deleted'); if (String(editingInvoice) === String(id)) editInvoice(null); } catch (e) { showToast('Not deleted: ' + e.message); }
   loadFinances();
 }
 
@@ -2405,6 +2433,7 @@ var ACTIONS = {
   'open-chat': function(el) { openChat(el.dataset.id); },
   'open-form': function(el) { openForm(el.dataset.id); },
   'save-payout': function(el) { saveOnePayout(el.dataset.id); },
+  'edit-invoice': function(el) { editInvoice(el.dataset.id); },
   'edit-cost': function(el) { editCost(el.dataset.id); },
   'delete-house-cost': function(el) { deleteHouseCost(el.dataset.id); },
   'delete-cost': function(el) { deleteCost(el.dataset.id); },
@@ -2463,7 +2492,9 @@ $('syncIcalBtn').addEventListener('click', syncIcal);
 $('saveContactBtn').addEventListener('click', saveContact);
 $('saveTokiBtn').addEventListener('click', saveToki);
 $('cpSave').addEventListener('click', saveCoupons);
-$('fcAdd').addEventListener('click', addCleaningCost);
+$('fcAdd').addEventListener('click', saveInvoice);
+$('fcCancel').addEventListener('click', function() { editInvoice(null); });
+$('fcYearOnly').addEventListener('change', function() { if (!$('fcYear').value) $('fcYear').value = $('finYear').value; invoiceDates(); });
 $('grCreate').addEventListener('click', createRegistration);
 $('grCopy').addEventListener('click', copyLink);
 $('grFrom').addEventListener('change', function() { fillFormFrom(this.value); });

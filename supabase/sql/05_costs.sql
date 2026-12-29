@@ -23,3 +23,6 @@ create policy "admin full access" on public.costs for all to authenticated
 -- What reached the owner, cleaning included and after the platform's fee. Empty = not entered yet,
 -- 0 = a free stay. The calendars never send an amount, and the sync leaves this column alone.
 alter table public.bookings add column if not exists payout numeric check (payout >= 0);
+
+-- A cleaner's invoice whose day is forgotten: only the year of its date counts.
+alter table public.cleaning_costs add column if not exists year_only boolean not null default false;
