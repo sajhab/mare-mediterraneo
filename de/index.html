@@ -129,16 +129,54 @@ h1{font-size:60px;line-height:1.08;max-width:15em;letter-spacing:-.01em}
 .trip b{display:block;font:500 21px/1.25 var(--head);letter-spacing:-.01em;margin-top:14px}
 .trip>span{color:var(--muted);font-size:16px}
 .trip:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-.explore-layout{display:grid;grid-template-columns:5fr 7fr;gap:56px;align-items:center;margin-top:88px}
-.explore-layout h3{font-size:30px;line-height:1.2;margin-bottom:12px}
-.map-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.drive{margin-top:88px}
+.drive-head{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:end;justify-content:space-between}
+.drive-head h3{font-size:30px;line-height:1.2;margin-bottom:8px}
+.map-tabs{display:flex;flex-wrap:wrap;gap:8px}
 .map-tab{min-height:44px;padding:0 16px;border-radius:22px;background:none;border:1px solid var(--edge);font-size:16px;white-space:nowrap}
 .map-tab:hover{border-color:var(--text)}.map-tab.active{background:var(--text);border-color:var(--text);color:var(--ink);font-weight:600}
-.map-legend-row{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:24px}
-.map-leg-item{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted)}
-.map-leg-dot{width:9px;height:9px;border-radius:50%;box-shadow:none!important}
-.explore-right{background:#091525;border:1px solid var(--line);border-radius:12px;padding:20px 12px}
-#salento-svg{width:100%!important;height:auto!important;max-height:720px;display:block}
+.drive-map{position:relative;height:clamp(520px,76vh,720px);margin-top:24px;background:#081424;border:1px solid var(--line);border-radius:12px;overflow:hidden;isolation:isolate}
+.dm-world{position:absolute;left:0;top:0;width:0;height:0}
+.dm-world img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform}
+.dm-world img:not([src]){visibility:hidden}
+.drive-map canvas{position:absolute;inset:0;width:100%;height:100%}
+.dm-pins{position:absolute;inset:0;pointer-events:none}
+.dm-pin{position:absolute;left:0;top:0;transition:opacity .25s}
+.dm-pin.off{opacity:0}
+.dm-pin i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--stone);border:2px solid #0A0A12;box-shadow:0 0 0 1.5px rgba(245,239,230,.75)}
+.dm-pin.air i{background:#8FC7E8}
+.dm-pin.home i{left:-16px;top:-16px;width:32px;height:32px;display:grid;place-items:center;background:var(--text);color:var(--ink);border:0;box-shadow:0 2px 10px rgba(0,0,0,.6)}
+.dm-pin.on i{background:#fff}
+.dm-pin.on:not(.home) i{animation:dmArrive 1.6s ease-out infinite}
+.moving .dm-pin.on:not(.home) i{animation:none}
+@keyframes dmArrive{from{box-shadow:0 0 0 1.5px rgba(245,239,230,.75),0 0 0 2px rgba(240,188,94,.8)}to{box-shadow:0 0 0 1.5px rgba(245,239,230,.75),0 0 0 22px rgba(240,188,94,0)}}
+.dm-pin b{position:absolute;white-space:nowrap;font:600 15px/1.2 var(--body);padding:3px 5px;color:#fff;text-shadow:0 0 3px #06080f,0 0 6px #06080f,0 1px 10px #06080f;transition:opacity .2s}
+.dm-pin.on b{font-size:18px}
+.moving .dm-pin:not(.on):not(.home) b{opacity:0}
+.dm-all{position:absolute;left:16px;top:16px;z-index:2;min-height:44px;padding:0 16px;border:1px solid var(--edge);border-radius:22px;background:var(--ground);font-size:16px}
+.dm-all:hover{border-color:var(--text)}
+.dm-card{position:absolute;z-index:2;right:20px;top:20px;width:340px;max-height:calc(100% - 40px);overflow:auto;background:var(--raised);border:1px solid var(--line);border-radius:12px}
+.dm-card.in{animation:dmIn .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes dmIn{from{opacity:0;transform:translateY(16px)}}
+.dm-photo{aspect-ratio:3/2;background:var(--ground)}.dm-photo img{width:100%;height:100%;object-fit:cover}
+.dm-body{padding:16px 20px 12px}
+.dm-name{font:500 26px/1.2 var(--head);letter-spacing:-.01em}
+.dm-time{color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}.dm-time b{font-size:24px;font-weight:600;color:var(--stone)}
+.dm-time:empty{display:none}
+.dm-desc{font-size:16px;line-height:1.5;margin-top:8px;color:var(--muted)}
+.dm-links{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:6px}
+.dm-more,.dm-way{display:inline-flex;align-items:center;min-height:44px;border:0;background:none;padding:0;font-size:16px;font-weight:600;color:var(--text);text-decoration:underline;text-decoration-color:var(--stone);text-decoration-thickness:2px;text-underline-offset:5px}
+.dm-close{position:absolute;right:10px;top:10px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--ground)}
+.dm-credit{font-size:13px;color:var(--muted);margin-top:14px}
+.dm-row{display:flex;align-items:center;gap:10px;margin-top:16px}
+.dm-arrow{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--edge);background:none}.dm-arrow:hover{border-color:var(--text)}
+.dm-strip{flex:1;min-width:0;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:4px}
+.dm-strip::-webkit-scrollbar{display:none}
+.dm-tile{flex:none;width:148px;scroll-snap-align:start;scroll-margin-left:4px;border:0;background:none;padding:0;text-align:left;line-height:1.3}
+.dm-tile img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:8px;margin-bottom:8px}
+.dm-tile b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dm-tile span{font-size:15px;color:var(--muted)}
+.dm-tile.on img{outline:3px solid var(--stone);outline-offset:1px}.dm-tile.on span{color:var(--stone)}
+.dm-tile:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .fade-bottom{display:none}
 
 /* booking */
@@ -279,7 +317,7 @@ footer{background:#07070D;border-top:1px solid var(--line);padding:56px 0 64px}
 
 @media(max-width:1100px){
   .nav-links{display:none}
-  .stay,.stay.flip,.explore-layout,.booking-layout,.intro{gap:40px}
+  .stay,.stay.flip,.booking-layout,.intro{gap:40px}
   .am-grid{grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:860px){
@@ -293,13 +331,23 @@ footer{background:#07070D;border-top:1px solid var(--line);padding:56px 0 64px}
   .search{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:-44px;padding:12px;gap:10px}
   .search .field:first-child,.search .btn{grid-column:1/-1}.search .btn{min-height:54px}
   .search .field{padding-left:12px;padding-right:8px}
-  .intro,.stay,.stay.flip,.explore-layout,.booking-layout,.pol-grid,.faq-list{grid-template-columns:minmax(0,1fr)}
+  .intro,.stay,.stay.flip,.booking-layout,.pol-grid,.faq-list{grid-template-columns:minmax(0,1fr)}
   .stay.flip .shots{order:0}.stay{gap:24px;margin-top:56px}
   .shots{gap:6px}.stay h3{font-size:29px}
   .stay-go .btn{flex:1 1 100%}
   .am-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px}.am{gap:10px;font-size:16px;line-height:1.3}
   .trips{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 14px}.trip img{aspect-ratio:1}
-  .explore-layout{margin-top:64px}
+  .drive{margin-top:64px}.drive-head h3{font-size:27px}
+  .map-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px;max-width:100vw}.map-tabs::-webkit-scrollbar{display:none}
+  .drive-map{height:clamp(460px,68svh,620px);margin:18px -20px 0;border-width:1px 0;border-radius:0}
+  .dm-card{left:10px;right:10px;top:auto;bottom:10px;width:auto;display:grid;grid-template-columns:clamp(92px,29vw,118px) minmax(0,1fr)}
+  .dm-photo{aspect-ratio:auto;position:relative}.dm-photo img{position:absolute;inset:0}
+  .dm-body{padding:10px 14px 2px}.dm-name{font-size:21px;padding-right:38px}.dm-time{margin:0;font-size:15px}.dm-time b{font-size:20px}
+  .dm-desc{font-size:15px;line-height:1.4;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .dm-links{margin-top:0;gap:0 14px}.dm-more,.dm-way{font-size:15px}.dm-close{right:4px;top:4px;background:none}
+  .dm-pin b{font-size:14px}.dm-pin.on b{font-size:16px}
+  .dm-all{left:10px;top:10px}
+  .dm-arrow{display:none}.dm-row{margin:12px -20px 0}.dm-strip{padding:4px 20px;scroll-padding-left:20px}.dm-tile{width:128px;scroll-margin-left:20px}
   .book-card{padding:20px 16px}.f-field{padding-left:12px;padding-right:6px}.book-tab{font-size:15px}
   #faq{padding:72px 20px}
   .ft-links{grid-template-columns:1fr 1fr;gap:0 24px}footer{padding-bottom:120px}
@@ -506,225 +554,42 @@ function toggleToki(){ if(window._toggleToki) window._toggleToki(); }
       <button class="trip" onclick="mmOpen('grotta-poesia')"><img src="img/day-grotta.jpg" alt="" width="600" height="750" loading="lazy"><b>Grotta della Poesia</b><span><span>45 Min. mit dem Auto</span></span></button>
       <button class="trip" onclick="mmOpen('otranto')"><img src="img/day-otranto.jpg" alt="" width="600" height="750" loading="lazy"><b>Otranto</b><span><span>65 Min. mit dem Auto</span></span></button>
   </div>
-  <div class="explore-layout" id="explore">
-    <div>
-      <h3><span>Wählen Sie einen Ort auf der Karte</span></h3>
-      <p class="lead"><span>Fahrzeiten mit dem Auto ab dem Haus.</span></p>
+  <div class="drive" id="explore">
+    <div class="drive-head">
+      <div>
+        <h3><span>Wohin möchten Sie fahren?</span></h3>
+        <p class="lead"><span>Wählen Sie einen Ort und sehen Sie den Weg ab dem Haus.</span></p>
+      </div>
       <div class="map-tabs">
-    <button class="map-tab active" onclick="mmFilter('all',this)">
-      <span>Alle</span>
-    </button>
-    <button class="map-tab" onclick="mmFilter('home',this)">
-      <span>Basis</span>
-    </button>
-    <button class="map-tab" onclick="mmFilter('beach',this)">
-      <span>Unser Strand</span>
-    </button>
-    <button class="map-tab" onclick="mmFilter('city',this)">
-      <span>Städte</span>
-    </button>
-    <button class="map-tab" onclick="mmFilter('adriatic',this)">
-      <span>Adria</span>
-    </button>
-    <button class="map-tab" onclick="mmFilter('ionian',this)">
-      <span>Ionisch</span>
-    </button>
-    <button class="map-tab" onclick="mmFilter('tip',this)">
-      <span>Südspitze</span>
-    </button>
-    <button class="map-tab" onclick="mmFilter('airport',this)">
-      <span>Flughäfen</span>
-    </button>
-  </div>
-      <div class="map-legend-row">
-    <div class="map-leg-item"><div class="map-leg-dot" style="background:#E8534A;box-shadow:0 0 5px #E8534A;"></div>
-      <span>Basis</span>
+        <button type="button" class="map-tab active" aria-pressed="true" data-filter="all"><span>Alle</span></button>
+        <button type="button" class="map-tab" aria-pressed="false" data-filter="city"><span>Städte</span></button>
+        <button type="button" class="map-tab" aria-pressed="false" data-filter="adriatic"><span>Adriaküste</span></button>
+        <button type="button" class="map-tab" aria-pressed="false" data-filter="ionian"><span>Ionische Küste</span></button>
+        <button type="button" class="map-tab" aria-pressed="false" data-filter="airport"><span>Flughäfen</span></button>
+      </div>
     </div>
-    <div class="map-leg-item"><div class="map-leg-dot" style="background:#5BC4D8;box-shadow:0 0 5px #5BC4D8;"></div>
-      <span>Unser Strand</span>
+    <div class="drive-map" id="driveMap">
+      <div class="dm-world" aria-hidden="true"></div>
+      <canvas aria-hidden="true"></canvas>
+      <div class="dm-pins" aria-hidden="true"></div>
+      <button type="button" class="dm-all" hidden></button>
+      <article class="dm-card" hidden>
+        <div class="dm-photo"><img alt=""></div>
+        <div class="dm-body">
+          <h4 class="dm-name" aria-live="polite"></h4>
+          <p class="dm-time"></p>
+          <p class="dm-desc"></p>
+          <p class="dm-links"><button type="button" class="dm-more"></button><a class="dm-way" target="_blank" rel="noopener"></a></p>
+        </div>
+        <button type="button" class="dm-close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      </article>
     </div>
-    <div class="map-leg-item"><div class="map-leg-dot" style="background:#C8963E;"></div>
-      <span>Ziele</span>
+    <div class="dm-row">
+      <button type="button" class="dm-arrow" data-dir="-1" aria-label="←"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="dm-strip" id="driveStrip"></div>
+      <button type="button" class="dm-arrow" data-dir="1" aria-label="→"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
-    <div class="map-leg-item"><div class="map-leg-dot" style="background:#7EB8D4;"></div>
-      <span>Flughäfen</span>
-    </div>
-  </div><!-- end map-legend-row -->
-    </div>
-    <div class="explore-right"><div class="map-svg-wrap">
-    <svg id="salento-svg" viewBox="0 -24 345 624" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="touch-action:manipulation;width:100%;height:100%;display:block;background:transparent">
-      <defs>
-        <linearGradient id="mmSeaA" x1="1" y1="0" x2="0.2" y2="1"><stop offset="0%" stop-color="#091525"/><stop offset="100%" stop-color="#0C1D32"/></linearGradient>
-        <linearGradient id="mmSeaI" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0%" stop-color="#0A1B2E"/><stop offset="100%" stop-color="#0D2138"/></linearGradient>
-        <linearGradient id="mmLand" x1="0" y1="0" x2="0.5" y2="1"><stop offset="0%" stop-color="#27375A"/><stop offset="100%" stop-color="#1B2746"/></linearGradient>
-        <filter id="mmGlow"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        <filter id="mmGlowH"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        <filter id="mmGlowB"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        <clipPath id="mmClip"><rect width="340" height="570"/></clipPath>
-      </defs>
-      <rect width="340" height="570" fill="transparent"/>
-      <path d="M0,0 L55,0 L22,100 L6,200 L0,310 L0,570 L340,570 L340,0Z" fill="url(#mmSeaI)" opacity="0"/>
-      <g opacity="0.045" stroke="#7EB8D4" stroke-width="0.4" fill="none">
-        <path d="M0,95 Q170,85 340,100"/><path d="M0,185 Q170,175 340,190"/>
-        <path d="M0,275 Q170,265 340,280"/><path d="M0,365 Q170,355 340,370"/>
-        <path d="M0,455 Q170,445 340,460"/><path d="M0,540 Q170,530 340,545"/>
-      </g>
-      <g clip-path="url(#mmClip)">
-        <!-- Land mass -->
-        <path d="M60,0 L262,0 C278,10 294,24 308,46 C318,63 322,85 322,110 C322,132 318,152 314,168 C312,178 313,190 316,205 C320,222 323,242 322,262 C321,280 316,298 310,314 C306,326 305,338 308,352 C310,365 308,378 302,390 C294,405 284,418 274,432 C265,446 256,460 248,475 C238,492 226,508 212,522 C200,534 187,544 175,552 C167,558 161,564 158,570 L112,570 C109,565 103,557 95,547 C84,533 72,516 60,498 C49,481 38,462 28,442 C20,425 12,405 7,384 C3,365 1,344 3,322 C5,302 10,283 8,262 C6,242 3,220 3,198 C3,176 6,154 4,132 C2,108 5,82 13,58 C22,36 38,16 60,0Z" fill="url(#mmLand)" stroke="transparent" stroke-width="0"/>
-        <!-- Interior -->
-        <path d="M85,0 L242,0 C265,18 298,55 310,105 C320,148 318,200 318,245 C316,290 306,330 290,368 C272,408 250,445 225,478 C205,504 180,525 162,542 L148,570 L118,570 L100,548 C78,518 54,476 34,432 C16,392 4,346 3,298 C2,250 10,202 6,156 C3,118 10,72 32,38Z" fill="rgba(255,255,255,0.014)"/>
-        <!-- Terrain -->
-        <g opacity="0.05" fill="none" stroke="#C8963E" stroke-width="0.4">
-          <ellipse cx="148" cy="105" rx="27" ry="10"/><ellipse cx="215" cy="138" rx="22" ry="8"/>
-          <ellipse cx="155" cy="215" rx="24" ry="9"/><ellipse cx="198" cy="285" rx="19" ry="7"/>
-          <ellipse cx="135" cy="350" rx="17" ry="6"/><ellipse cx="168" cy="430" rx="13" ry="5"/>
-        </g>
-        <!-- Roads -->
-        <g opacity="0.22" fill="none" stroke="rgba(200,150,62,0.4)" stroke-width="0.6" stroke-dasharray="4,3">
-          <path d="M190,25 Q224,65 236,108 Q244,138 242,168"/>
-          <path d="M242,168 Q239,200 237,235"/>
-          <path d="M237,235 Q220,272 208,312 Q195,352 180,392 Q165,432 158,472 Q150,508 148,545"/>
-          <path d="M95,295 Q132,283 168,276 Q202,270 237,265"/>
-          <path d="M28,378 Q65,368 100,362 Q135,356 162,365"/>
-        </g>
-        <!-- City name overlays -->
-        <text x="138" y="202" font-family="Figtree,sans-serif" font-size="10" font-style="italic" fill="rgba(200,150,62,0.1)" letter-spacing="0.18em">SALENTO</text>
-        <!-- Water labels -->
-        <text x="330" y="245" class="wn" transform="rotate(90,330,245)">ADRIATIC SEA</text>
-        <text x="14" y="435" class="wn" transform="rotate(-90,14,435)">IONIAN SEA</text>
-      </g>
-
-      <!-- ── HOME BASE: Torre Chianca — RED pin ── -->
-      <g class="pin-grp" data-mm="torre-chianca" data-cat="home" onclick="mmOpen('torre-chianca')" filter="url(#mmGlowH)">
-        <circle class="pin-ring" cx="316" cy="248" r="13" fill="none" stroke="#E8534A" stroke-width="1.3" opacity="0.55"/>
-        <circle cx="316" cy="248" r="7" fill="#E8534A" opacity="0.18"/>
-        <circle cx="316" cy="248" r="5" fill="#E8534A"/>
-        <!-- house icon -->
-        <polygon points="316,238 321,244 321,252 311,252 311,244" fill="none" stroke="rgba(10,10,18,0.9)" stroke-width="1"/>
-        <polygon points="316,235 324,243 308,243" fill="rgba(10,10,18,0.7)"/>
-        <text x="303" y="252" class="ml ml-r" text-anchor="end">Torre Chianca</text>
-      </g>
-
-      <!-- ── BEACH: 400m ── -->
-      <g class="pin-grp" data-mm="spiaggia-torre-chianca" data-cat="beach" onclick="mmOpen('spiaggia-torre-chianca')" filter="url(#mmGlowB)">
-        <circle class="pin-ring" cx="320" cy="262" r="8" fill="none" stroke="#5BC4D8" stroke-width="1" opacity="0.65"/>
-        <circle cx="320" cy="262" r="3.5" fill="#5BC4D8"/>
-        <text x="307" y="266" class="ml ml-b" text-anchor="end">Beach 400m</text>
-      </g>
-
-      <!-- ── AIRPORTS ── -->
-      <g class="pin-grp" data-mm="brindisi-airport" data-cat="airport" onclick="mmOpen('brindisi-airport')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="242" cy="162" r="9" fill="none" stroke="#7EB8D4" stroke-width="1"/>
-        <circle cx="242" cy="162" r="3.5" fill="#7EB8D4"/>
-        <text x="230" y="166" class="ml ml-ap" text-anchor="end">Brindisi Airport ✈ <tspan class="ml-t">45 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="bari-airport" data-cat="airport" onclick="mmOpen('bari-airport')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="125" cy="18" r="9" fill="none" stroke="#7EB8D4" stroke-width="1"/>
-        <circle cx="125" cy="18" r="3.5" fill="#7EB8D4"/>
-        <text x="133" y="22" class="ml ml-ap">Bari Airport ✈ <tspan class="ml-t">135 min</tspan></text>
-      </g>
-
-      <!-- ── CITIES ── -->
-      <g class="pin-grp" data-mm="lecce" data-cat="city" onclick="mmOpen('lecce')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="237" cy="232" r="9" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="237" cy="232" r="3.5" fill="#C8963E"/>
-        <text x="226" y="236" class="ml ml-g" text-anchor="end">Lecce <tspan class="ml-t">25 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="ostuni" data-cat="city" onclick="mmOpen('ostuni')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="175" cy="115" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="175" cy="115" r="3.5" fill="#C8963E"/>
-        <text x="164" y="119" class="ml ml-g" text-anchor="end">Ostuni <tspan class="ml-t">70 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="alberobello" data-cat="city" onclick="mmOpen('alberobello')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="130" cy="82" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="130" cy="82" r="3.5" fill="#C8963E"/>
-        <text x="119" y="86" class="ml ml-g" text-anchor="end">Alberobello <tspan class="ml-t">100 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="nardo" data-cat="city" onclick="mmOpen('nardo')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="170" cy="345" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="170" cy="345" r="3.5" fill="#C8963E"/>
-        <text x="159" y="349" class="ml ml-g" text-anchor="end">Nardò <tspan class="ml-t">50 min</tspan></text>
-      </g>
-
-      <!-- ── ADRIATIC — labels on LEFT side ── -->
-      <g class="pin-grp" data-mm="polignano" data-cat="adriatic" onclick="mmOpen('polignano')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="315" cy="32" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="315" cy="32" r="3.5" fill="#C8963E"/>
-        <text x="303" y="36" class="ml ml-g" text-anchor="end">Polignano a Mare <tspan class="ml-t">95 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="monopoli" data-cat="adriatic" onclick="mmOpen('monopoli')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="318" cy="60" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="318" cy="60" r="3.5" fill="#C8963E"/>
-        <text x="306" y="64" class="ml ml-g" text-anchor="end">Monopoli <tspan class="ml-t">90 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="torre-orso" data-cat="adriatic" onclick="mmOpen('torre-orso')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="322" cy="278" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="322" cy="278" r="3.5" fill="#C8963E"/>
-        <text x="310" y="282" class="ml ml-g" text-anchor="end">Torre dell'Orso <tspan class="ml-t">50 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="grotta-poesia" data-cat="adriatic" onclick="mmOpen('grotta-poesia')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="324" cy="310" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="324" cy="310" r="3.5" fill="#C8963E"/>
-        <text x="312" y="314" class="ml ml-g" text-anchor="end">Grotta della Poesia <tspan class="ml-t">45 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="otranto" data-cat="adriatic" onclick="mmOpen('otranto')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="318" cy="352" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="318" cy="352" r="3.5" fill="#C8963E"/>
-        <text x="306" y="356" class="ml ml-g" text-anchor="end">Otranto <tspan class="ml-t">65 min</tspan></text>
-      </g>
-
-      <!-- ── TIP ── -->
-      <g class="pin-grp" data-mm="leuca" data-cat="tip" onclick="mmOpen('leuca')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="178" cy="562" r="9" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="178" cy="562" r="5" fill="#C8963E" opacity="0.14"/>
-        <circle cx="178" cy="562" r="3.5" fill="#C8963E"/>
-        <text x="167" y="566" class="ml ml-g" text-anchor="end">S.M. di Leuca <tspan class="ml-t">95 min</tspan></text>
-      </g>
-
-      <!-- ── IONIAN — pins moved inward ── -->
-      <g class="pin-grp" data-mm="porto-cesareo" data-cat="ionian" onclick="mmOpen('porto-cesareo')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="22" cy="332" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="22" cy="332" r="3.5" fill="#C8963E"/>
-        <text x="30" y="336" class="ml ml-g">Porto Cesareo <tspan class="ml-t">55 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="punta-prosciutto" data-cat="ionian" onclick="mmOpen('punta-prosciutto')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="18" cy="362" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="18" cy="362" r="3.5" fill="#C8963E"/>
-        <text x="26" y="366" class="ml ml-g">Punta Prosciutto <tspan class="ml-t">70 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="santa-maria-bagno" data-cat="ionian" onclick="mmOpen('santa-maria-bagno')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="16" cy="393" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="16" cy="393" r="3.5" fill="#C8963E"/>
-        <text x="24" y="397" class="ml ml-g">S.M. al Bagno <tspan class="ml-t">55 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="gallipoli" data-cat="ionian" onclick="mmOpen('gallipoli')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="18" cy="425" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="18" cy="425" r="3.5" fill="#C8963E"/>
-        <text x="26" y="429" class="ml ml-g">Gallipoli <tspan class="ml-t">55 min</tspan></text>
-      </g>
-      <g class="pin-grp" data-mm="torre-sg" data-cat="ionian" onclick="mmOpen('torre-sg')" filter="url(#mmGlow)">
-        <circle class="pin-ring" cx="25" cy="462" r="8" fill="none" stroke="#C8963E" stroke-width="1"/>
-        <circle cx="25" cy="462" r="3.5" fill="#C8963E"/>
-        <text x="33" y="466" class="ml ml-g">Torre San Giovanni <tspan class="ml-t">85 min</tspan></text>
-      </g>
-
-      <!-- Compass -->
-      <g opacity="0.34" transform="translate(295,530)">
-        <circle r="11" fill="none" stroke="rgba(200,150,62,0.25)" stroke-width="0.7"/>
-        <polygon points="0,-9 1.8,-3.5 0,-5.5 -1.8,-3.5" fill="#C8963E"/>
-        <polygon points="0,9 1.8,3.5 0,5.5 -1.8,3.5" fill="rgba(240,232,216,0.2)"/>
-        <text x="0" y="-12" text-anchor="middle" fill="#C8963E" font-size="5" font-family="Figtree,sans-serif" letter-spacing="0.1em">N</text>
-      </g>
-      <!-- Scale -->
-      <g opacity="0.28" transform="translate(30,556)">
-        <line x1="0" y1="0" x2="50" y2="0" stroke="rgba(200,150,62,0.6)" stroke-width="0.8"/>
-        <line x1="0" y1="-3" x2="0" y2="3" stroke="rgba(200,150,62,0.6)" stroke-width="0.8"/>
-        <line x1="50" y1="-3" x2="50" y2="3" stroke="rgba(200,150,62,0.6)" stroke-width="0.8"/>
-        <text x="25" y="-5" text-anchor="middle" fill="rgba(240,232,216,0.4)" font-size="4.8" font-family="Figtree,sans-serif">~50 km</text>
-      </g>
-    </svg>
-  </div></div>
+    <p class="dm-credit">Contains modified Copernicus Sentinel data 2025–2026 · Roads © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
   </div>
 </div></section>
 
@@ -2116,6 +1981,7 @@ if(!location.hash)window.scrollTo(0,0);
   const _origSetLang = window.setLang;
   window.setLang = function(l) {
     if (_origSetLang) _origSetLang(l);
+  if (window.driveLang) driveLang();
     // Update Toki input placeholder live
     const inp = document.getElementById('tokiInput');
     if (inp) inp.placeholder = (T[l] || T.en).placeholder;
@@ -3348,6 +3214,7 @@ var _origSetLang = window.setLang;
 window.setLang = function(l) {
   mmLang = l;
   if (_origSetLang) _origSetLang(l);
+  if (window.driveLang) driveLang();
 };
 
   var D = {
@@ -3406,15 +3273,6 @@ window.setLang = function(l) {
     document.body.style.overflow = 'hidden';
   };
 
-  // Better touch handling for map pins
-  document.querySelectorAll('.pin-grp').forEach(function(pin) {
-    pin.addEventListener('touchend', function(e) {
-      e.preventDefault();
-      var id = pin.getAttribute('data-mm');
-      if (id) mmOpen(id);
-    }, { passive: false });
-  });
-
   window.mmClose = function() {
     document.getElementById('expOverlay').classList.remove('open');
     document.body.style.overflow = '';
@@ -3422,18 +3280,6 @@ window.setLang = function(l) {
 
   window.mmHandleOverlay = function(e) {
     if (e.target === document.getElementById('expOverlay')) mmClose();
-  };
-
-  window.mmFilter = function(cat, btn) {
-    var tabs = document.querySelectorAll('.map-tab');
-    for (var i=0;i<tabs.length;i++) tabs[i].classList.remove('active');
-    btn.classList.add('active');
-    var pins = document.querySelectorAll('.pin-grp');
-    for (var j=0;j<pins.length;j++) {
-      var show = cat==='all' || pins[j].getAttribute('data-cat')===cat;
-      pins[j].style.opacity = show ? '1' : '0.1';
-      pins[j].style.pointerEvents = show ? 'auto' : 'none';
-    }
   };
 
   // Swipe to close
@@ -3452,6 +3298,7 @@ window.setLang = function(l) {
     });
   }
 </script>
+<script src="places-map.js?v=1" defer></script>
 
 <script type="application/ld+json">
 {
