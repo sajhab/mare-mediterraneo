@@ -4,15 +4,17 @@
 - `sql/02_lock.sql` sets the final visitor rules. Run it last.
 - `sql/03_calendar_sync.sql` and `sql/04_calendar_schedule.sql` set up the calendar sync (see below).
 - `sql/05_costs.sql` adds the house costs and the paid-out amount of each stay for the Finances page. Run it before the page that uses it goes live.
+- `sql/06_guest_registration.sql` and `sql/07_registration_schedule.sql` set up the guest registration (see below).
 - `functions/` holds the server functions the website uses.
 
 | Function | Who calls it | JWT check |
 | --- | --- | --- |
-| `guest-api` | Website visitors: booking lookup, change and cancel, coupons, registration form, chat | off |
+| `guest-api` | Website visitors: booking lookup, change and cancel, coupons, guest registration, chat | off |
 | `create-checkout-session` | Website visitors: starts a payment | off |
 | `stripe-webhook` | Stripe (checked by signature) | off |
 | `send-booking-email` | Admin page (checked inside the function) | off |
 | `sync-ical` | A timer every 15 minutes, and the admin page (checked inside the function) | off |
+| `check-registrations` | A timer every morning, and the signed-in admin (checked inside the function) | off |
 | `send-coupon-email`, `send-guest-registration-email` | Nobody: retired, answer 410 | off |
 
 They use the secrets that are already set: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and `RESEND_API_KEY`.
@@ -33,7 +35,7 @@ Do steps 2 to 5 in one sitting: between 3 and 5 the old pages can't send booking
 
 3. Deploy the functions with the JWT check off.
 4. Merge the pages, and wait until the site shows the new admin login.
-5. Test: sign in to `admin.html` and `clean.html`, create a registration link and submit it, start a payment.
+5. Test: sign in to `admin.html` and `clean.html`, send a guest registration, start a payment.
 6. Run `sql/02_lock.sql`.
 
 To go back before step 6, revert the pages and deploy the previous functions.
@@ -65,3 +67,19 @@ fees are not discounted. A season with `closed: true` can't be booked: the page 
 
 After changing `prices.js`, redeploy `create-checkout-session` and `guest-api` too: the live functions are pinned to a
 commit. Deploy them before merging the pages.
+
+## Guest registration
+
+Each apartment has one fixed link: `register.html?a=terra`, `?a=mare` and `?a=villa`. `&in=` and `&out=` fill in the dates.
+`guest-api` checks the form and always adds a new row to `guest_registrations`. Its answer is the same whether or not a
+booking fits, so the link never tells who is staying. Only the admin can read the rows.
+
+`match_registration` finds the booking: the same arrival day, or a stay inside a longer booking. A form that comes before
+its booking is synced finds it later, in the view `registration_forms`. `registration_status` counts the people per booking.
+`check-registrations` emails the owner once about stays that begin within two days and are missing or partly filled in.
+
+The form asks only for what Alloggiati Web needs: the document only for the first person of each form, and no photos.
+Countries are saved as ISO codes (`DE`), which still have to be turned into the police codes.
+
+To put it live: run `sql/06_guest_registration.sql`, deploy `guest-api` and `check-registrations`, merge the pages, and run
+`sql/07_registration_schedule.sql`.

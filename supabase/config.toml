@@ -15,3 +15,5 @@ verify_jwt = false
 verify_jwt = false
 [functions.send-guest-registration-email]
 verify_jwt = false
+[functions.check-registrations]
+verify_jwt = false

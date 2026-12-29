@@ -433,31 +433,11 @@ dialog[open]{animation:rise .22s var(--ease)}
 
     <!-- GUEST ID FORMS -->
     <section id="panel-guest-ids" class="tab-panel">
-      <div class="page-head"><div><h1>Guest ID forms</h1><p>Create a link, send it to the guest, and their ID details arrive here.</p></div></div>
-      <div class="card">
-        <h2 style="margin-bottom:16px">New form</h2>
-        <div class="form">
-          <label class="field full" id="grFromWrap"><span>Fill in from a booking</span><select class="input" id="grFrom"></select></label>
-          <label class="field"><span>Guest name</span><input type="text" class="input" id="grGuestName"></label>
-          <label class="field"><span>Suite</span><select class="input" id="grSuite">
-            <option value="">Choose a suite</option><option value="Mare Mediterraneo">Mare Mediterraneo</option><option value="Terra Mediterranea">Terra Mediterranea</option>
-          </select></label>
-          <label class="field"><span>Check-in</span><input type="date" class="input" id="grCheckin"></label>
-          <label class="field"><span>Check-out</span><input type="date" class="input" id="grCheckout"></label>
-          <label class="field"><span>Guest email (optional)</span><input type="email" class="input" id="grEmail"></label>
-        </div>
-        <p class="error" id="grError" role="alert" hidden></p>
-        <div class="save-row"><button class="btn btn-gold" id="grCreate">Create link</button><span class="muted">The link stops working on the check-in date.</span></div>
-        <div class="notice" id="registrationLinkBox" style="margin-top:20px" hidden>
-          <label class="field"><span>Link for <b id="grLinkName"></b></span><input type="text" id="registrationLinkInput" class="input" readonly></label>
-          <div class="save-row" style="margin-top:12px">
-            <button class="btn btn-gold" id="grCopy"><svg class="icon"><use href="#i-copy"/></svg>Copy link</button>
-            <a class="btn btn-line" id="grMail" style="color:inherit;text-decoration:none"><svg class="icon"><use href="#i-mail"/></svg>Write an email</a>
-            <a class="btn btn-line" id="grWa" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><svg class="icon"><use href="#i-message-circle"/></svg>Send on WhatsApp</a>
-          </div>
-        </div>
-      </div>
-      <div class="card"><h2 style="margin-bottom:16px">Latest 20 forms</h2><div class="list" id="guestRegistrationsList"></div></div>
+      <div class="page-head"><div><h1>Guest ID forms</h1><p>Guests open your link, choose their dates and fill in what the police need. Each form finds its booking by itself.</p></div></div>
+      <div class="card"><h2 style="margin-bottom:12px">Coming and current stays</h2><div class="list" id="formStays"></div></div>
+      <div class="card" id="looseCard" hidden><h2>Forms without a booking</h2><p class="soft">The dates don't fit any booking. Often a guest typed a wrong date. Choose the booking the form belongs to, or delete it.</p><div class="list" id="looseForms"></div></div>
+      <div class="card"><h2>Links for your guests</h2><p class="soft">Put them in your automatic Airbnb and Booking.com messages. They never change and don't show who is staying.</p><div class="list" id="formLinks"></div></div>
+      <div class="card"><h2 style="margin-bottom:12px">Earlier forms</h2><div class="list" id="pastForms"></div></div>
     </section>
 
     <!-- PRICES -->
@@ -919,6 +899,7 @@ async function loadAll() {
   renderToday();
   renderCalendar();
   renderBookings();
+  renderForms();
 }
 
 // Puts the stored settings in the forms, except where there are changes that are not saved yet.
@@ -1043,14 +1024,13 @@ function renderCalendar() {
 phone.addEventListener('change', function() { renderCalendar(); renderToday(); });
 
 // TODAY
-var side = {reviews:null, forms:null, feeds:null}; // extra lists for "Needs your attention"
+var side = {reviews:null, feeds:null}; // extra lists for "Needs your attention"
 async function loadSide() {
   var res = await Promise.all([
     sbRows('reviews?select=*&order=created_at.desc').catch(function() { return null; }),
-    sbRows('guest_registrations?select=id,guest_name,suite,checkin,checkout,submitted_at&submitted_at=is.null&order=checkin.asc').catch(function() { return null; }),
     sbRows('calendar_sync?select=*&order=feed').catch(function() { return null; })
   ]);
-  side = {reviews:res[0], forms:res[1], feeds:res[2]};
+  side = {reviews:res[0], feeds:res[1]};
   if (res[0]) { allReviews = res[0]; renderReviews(); }
   renderToday();
 }
@@ -1081,9 +1061,15 @@ function attentionItems() {
   });
   var pending = (side.reviews || []).filter(function(r) { return r.status === 'pending'; }).length;
   if (pending) add(plural(pending, 'review') + ' to approve', 'Guests cannot see ' + (pending === 1 ? 'it' : 'them') + ' on the website yet', go('reviews'));
-  (side.forms || []).forEach(function(f) {
-    if (f.checkin && f.checkin >= now && f.checkin <= addDays(now, 14)) add('No ID details from ' + f.guest_name, 'Arrives ' + fmtDate(f.checkin), go('guest-ids'));
-  });
+  if (forms) {
+    stayRows().forEach(function(b) {
+      if (b.checkout <= now || b.checkin > addDays(now, 7) || b.status !== 'confirmed') return;
+      var state = formState(b).state;
+      if (state !== 'complete') add(state === 'missing' ? 'No guest form yet' : 'Guest form partly filled in', suiteName(b.suite) + ', ' + fmtStay(b.checkin, b.checkout), go('guest-ids'));
+    });
+    var loose = forms.filter(function(f) { return !f.booking_id && f.checkout >= now; }).length;
+    if (loose) add(plural(loose, 'guest form') + ' without a booking', 'Choose which booking ' + (loose === 1 ? 'it belongs' : 'they belong') + ' to', go('guest-ids'));
+  }
   return items;
 }
 
@@ -1201,7 +1187,8 @@ function openBooking(id) {
   ]) + '<div class="form" style="align-items:end;margin-bottom:24px"><label class="field euro"><span>' + (b.status === 'cancelled' ? 'Money you kept' : 'Paid out to you, with cleaning') + '</span><input type="number" inputmode="decimal" min="0" step="any" class="input" id="payoutOne" value="' + esc(b.payout == null ? '' : b.payout) + '"></label>'
     + '<div><button class="btn btn-line" id="payoutSave" data-act="save-payout" data-id="' + esc(b.id) + '">Save amount</button></div></div>'
     + '<div class="actions">'
-    + (b.status === 'cancelled' ? '' : '<button class="btn btn-line" data-act="id-form" data-id="' + esc(b.id) + '">' + icon('id-card') + 'Create ID form</button>')
+    + (b.status === 'cancelled' ? '' : formsOf(b.id).length ? '<button class="btn btn-line" data-act="stay-forms" data-id="' + esc(b.id) + '">' + icon('id-card') + 'View guest forms</button>'
+      : '<button class="btn btn-line" data-act="copy-form-link" data-id="' + esc(b.id) + '">' + icon('id-card') + 'Copy guest form link</button>')
     + '<button class="btn btn-red" data-act="delete-booking" data-id="' + esc(b.id) + '">' + icon('trash-2') + 'Delete</button></div>'
     + (b.reference_id ? '<h3>History</h3><div class="list" id="history">' + empty('Loading') + '</div>' : ''));
   if (b.reference_id) loadHistory(b.reference_id);
@@ -2321,81 +2308,122 @@ function syncIcal() {
 }
 
 // GUEST ID FORMS
-function fillFromList(chosen) {
-  var now = today();
-  var list = bookings.filter(function(b) { return !b.linked_to_villa && (b.checkout >= now || String(b.id) === String(chosen)); });
-  $('grFromWrap').hidden = !list.length;
-  $('grFrom').innerHTML = '<option value="">Choose a booking, or type below</option>' + list.map(function(b) {
-    return '<option value="' + esc(b.id) + '">' + esc((b.guest || 'Guest') + ', ' + suiteName(b.suite) + ', ' + fmtStay(b.checkin, b.checkout)) + '</option>';
-  }).join('');
+// Forms come in through register.html. The view registration_forms finds the booking of each one.
+var forms = null; // null until they are loaded
+var REGISTER = {pietra:'terra', cielo:'mare', villa:'villa'};
+function registerLink(suite, b) { return 'https://maremediterraneo.com/register.html?a=' + REGISTER[suite] + (b ? '&in=' + b.checkin + '&out=' + b.checkout : ''); }
+
+async function loadForms() {
+  try {
+    forms = await sbRows('registration_forms?select=*&order=submitted_at.desc');
+    renderForms();
+  } catch (e) {
+    ['formStays', 'pastForms'].forEach(function(id) { $(id).innerHTML = '<p class="bad">The forms could not be loaded</p>'; });
+  }
+  renderToday();
 }
-function fillFormFrom(id) {
-  var b = bookings.filter(function(x) { return String(x.id) === String(id); })[0];
-  if (!b) return;
-  $('grFrom').value = b.id;
-  $('grGuestName').value = b.guest || '';
-  $('grCheckin').value = b.checkin;
-  $('grCheckout').value = b.checkout;
-  $('grEmail').value = b.email || '';
-  $('grSuite').focus();
-}
-function createRegistration() {
-  return withButton('grCreate', async function() {
-    var name = $('grGuestName').value.trim(), suite = $('grSuite').value, checkin = $('grCheckin').value, checkout = $('grCheckout').value, email = $('grEmail').value.trim();
-    showError('grError', !name ? 'Enter the guest name.' : !suite ? 'Choose the suite.' : !checkin || !checkout ? 'Choose the check-in and check-out dates.' : '');
-    if (!$('grError').hidden) return;
-    var token = 'reg_' + crypto.randomUUID();
-    await auth.fetch(SB_URL + '/rest/v1/guest_registrations', {
-      method: 'POST', headers: Object.assign({}, sbHeaders(), {'Prefer': 'return=minimal'}),
-      body: JSON.stringify({
-        registration_token: token, suite: suite, guest_name: name, checkin: checkin, checkout: checkout,
-        owner_email: 'online.mmarts@gmail.com', expires_at: checkin, guest_dob: null, nationality: null, passport_id: null
-      })
-    }).then(sbCheck);
-    var url = window.location.origin + '/register.html?token=' + token;
-    var text = 'Hello ' + name + ', please fill in your guest details for your stay at Mare Mediterraneo before you arrive: ' + url;
-    $('grLinkName').textContent = name;
-    $('registrationLinkInput').value = url;
-    $('grMail').href = 'mailto:' + encodeURIComponent(email).replace('%40', '@') + '?subject=' + encodeURIComponent('Your stay at Mare Mediterraneo') + '&body=' + encodeURIComponent(text);
-    $('grWa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
-    $('registrationLinkBox').hidden = false;
-    ['grGuestName', 'grSuite', 'grCheckin', 'grCheckout', 'grEmail', 'grFrom'].forEach(function(f) { $(f).value = ''; });
-    showToast('Link created');
-    loadRegistrations();
+
+function formsOf(id) { return (forms || []).filter(function(f) { return String(f.booking_id) === String(id); }); }
+// The same counting as the view registration_status, which the morning email uses
+function formState(b) {
+  // Airbnb and Booking.com calendars don't say how many people come, so there only the forms tell
+  var list = formsOf(b.id), names = {}, party = b.source === 'direct' && b.guests || 0;
+  list.forEach(function(f) {
+    party = Math.max(party, f.party_size || 0);
+    (f.guests || []).forEach(function(g) { names[[g.firstName, g.lastName, g.dateOfBirth].join('|').toLowerCase()] = g.firstName + ' ' + g.lastName; });
   });
+  var people = Object.keys(names).length;
+  party = party || people;
+  var state = !people ? 'missing' : people < party ? 'partly' : 'complete';
+  return {
+    state: state, names: Object.values(names),
+    tag: state === 'missing' ? '<span class="bad">Missing</span>' : state === 'partly' ? '<span class="dirty-note">Partly filled in, ' + people + ' of ' + party + '</span>' : '<span class="good">Complete, ' + plural(people, 'person').replace('persons', 'people') + '</span>',
+    // What to look at even when the form itself is complete
+    note: list.some(function(f) { return f.checkin !== b.checkin || f.checkout !== b.checkout; }) ? 'A form has other dates than the booking' : ''
+  };
 }
-async function copyLink() {
-  var input = $('registrationLinkInput');
-  try { await navigator.clipboard.writeText(input.value); }
-  catch (e) { input.select(); document.execCommand('copy'); }
-  showToast('Link copied');
+function stayRows() { return bookings.filter(function(b) { return !b.linked_to_villa; }); }
+
+function renderForms() {
+  if (!forms) return;
+  var now = today();
+  $('formStays').innerHTML = stayRows().filter(function(b) { return b.checkout >= now; }).map(function(b) {
+    var s = formState(b);
+    return '<div style="flex-wrap:wrap"><div class="grow" style="flex-basis:220px"><b>' + esc(suiteName(b.suite)) + ', ' + fmtStay(b.checkin, b.checkout) + '</b><br><span class="soft">'
+      + esc(s.names.join(', ') || b.guest || 'Guest') + '</span>' + (s.note ? '<br><span class="dirty-note">' + s.note + '</span>' : '') + '</div>'
+      + s.tag + '<div class="actions">' + (s.names.length ? '<button class="btn btn-line" data-act="stay-forms" data-id="' + esc(b.id) + '">View</button>' : '')
+      + (s.state === 'complete' ? '' : '<button class="btn btn-line" data-act="copy-form-link" data-id="' + esc(b.id) + '">' + icon('copy') + 'Copy link</button>') + '</div></div>';
+  }).join('') || empty('No stays are booked');
+
+  var loose = forms.filter(function(f) { return !f.booking_id && f.checkout >= now; });
+  $('looseCard').hidden = !loose.length;
+  $('looseForms').innerHTML = loose.map(function(f) {
+    return '<div style="flex-wrap:wrap"><div class="grow" style="flex-basis:220px"><b>' + esc(f.guest_name) + '</b><br><span class="soft">' + esc(f.suite) + ', ' + fmtStay(f.checkin, f.checkout) + '</span></div>'
+      + '<select class="input" style="width:auto;max-width:100%" data-attach="' + esc(f.id) + '" aria-label="Booking for ' + esc(f.guest_name) + '"><option value="">Choose the booking</option>'
+      + stayRows().filter(function(b) { return b.checkout >= now; }).map(function(b) { return '<option value="' + esc(b.id) + '">' + esc(suiteName(b.suite) + ', ' + fmtStay(b.checkin, b.checkout)) + '</option>'; }).join('')
+      + '</select><button class="btn btn-line" data-act="open-form" data-id="' + esc(f.id) + '">View</button></div>';
+  }).join('');
+
+  $('formLinks').innerHTML = ['pietra', 'cielo', 'villa'].map(function(s) {
+    return '<div><div class="grow"><b>' + SUITES[s] + '</b><br><span class="soft">' + esc(registerLink(s)) + '</span></div><button class="btn btn-line" data-act="copy-form-link" data-suite="' + s + '">' + icon('copy') + 'Copy</button></div>';
+  }).join('');
+
+  $('pastForms').innerHTML = forms.filter(function(f) {
+    var b = stayRows().filter(function(x) { return String(x.id) === String(f.booking_id); })[0];
+    return b ? b.checkout < now : f.checkout < now || f.booking_id;
+  }).map(function(f) {
+    return '<div><div class="grow"><b>' + esc(f.guest_name) + '</b><br><span class="soft">' + esc(f.suite) + ', ' + fmtStay(f.checkin, f.checkout) + '</span></div><button class="btn btn-line" data-act="open-form" data-id="' + esc(f.id) + '">View</button></div>';
+  }).join('') || empty('No earlier forms');
 }
-async function loadRegistrations() {
+
+async function copyFormLink(el) {
+  var b = bookings.filter(function(x) { return String(x.id) === el.dataset.id; })[0];
+  var url = registerLink(b ? b.suite : el.dataset.suite, b);
+  try { await navigator.clipboard.writeText(url); showToast('Link copied'); }
+  catch (e) { showToast(url); }
+}
+async function attachForm(id, bookingId) {
   try {
-    var rows = await sbRows('guest_registrations?select=id,suite,guest_name,checkin,checkout,submitted_at&order=created_at.desc&limit=20');
-    $('guestRegistrationsList').innerHTML = rows.map(function(r) {
-      return '<div><div class="grow"><b>' + esc(r.guest_name) + '</b><br><span class="soft">' + esc(r.suite) + (r.checkin && r.checkout ? ', ' + fmtStay(r.checkin, r.checkout) : '') + '</span></div>'
-        + (r.submitted_at ? '<button class="btn btn-line" data-act="open-form" data-id="' + esc(r.id) + '">View details</button>' : '<span class="dirty-note">Waiting for the guest</span>') + '</div>';
-    }).join('') || empty('No forms yet');
-  } catch (e) { $('guestRegistrationsList').innerHTML = '<p class="bad">The forms could not be loaded</p>'; }
+    await sbPatch('guest_registrations', id, {booking_id: Number(bookingId)});
+    showToast('The form belongs to that booking now');
+  } catch (e) { showToast('Not saved: ' + e.message); }
+  loadForms();
 }
-async function openForm(id) {
+async function deleteForm(id) {
+  if (!await askDelete('Delete this form with the ID details in it? This cannot be undone.', 'Delete form')) return;
   try {
-    var r = (await sbRows('guest_registrations?id=eq.' + encodeURIComponent(id)))[0];
-    if (!r) { showToast('This form was not found'); return; }
-    var guests = r.guests || [];
-    openDrawer(r.guest_name || 'Guest', r.suite, facts([
-      ['Check-in', r.checkin ? fmtDate(r.checkin, longDay) : ''], ['Check-out', r.checkout ? fmtDate(r.checkout, longDay) : ''],
-      ['Guests', String(guests.length)], ['Sent', r.submitted_at ? fmtTime(r.submitted_at) : 'Not yet']
-    ]) + guests.map(function(g, i) {
-      return '<h3>Guest ' + (i + 1) + ': ' + esc(g.firstName) + ' ' + esc(g.lastName) + '</h3>' + facts([
-        ['Date of birth', esc(g.dateOfBirth)], ['Place of birth', esc(g.placeOfBirth)],
-        ['Gender', g.gender === 'M' ? 'Male' : g.gender === 'F' ? 'Female' : 'Other'], ['Nationality', esc(g.nationality)],
-        ['Document', esc(g.documentType)], ['Document number', esc(g.documentNumber)],
-        ['Issued by', esc(g.issuingAuthority)], ['Place of issue', esc(g.placeOfIssue)]
-      ]);
-    }).join(''));
-  } catch (e) { showToast('The details could not be loaded: ' + e.message); }
+    await sbDelete('guest_registrations', id);
+    $('drawer').close();
+    showToast('Form deleted');
+  } catch (e) { showToast('Not deleted: ' + e.message); }
+  loadForms();
+}
+
+var countryNames = new Intl.DisplayNames(['en'], {type:'region'});
+// Forms from before 2027 hold free text instead of a country code
+function country(v) { return esc(/^[A-Z]{2}$/.test(v || '') ? countryNames.of(v) : v); }
+function place(town, province, c) { return [town && esc(town) + (province ? ' (' + esc(province) + ')' : ''), country(c)].filter(Boolean).join(', '); }
+function formHtml(f) {
+  return facts([
+    ['Arrival', fmtDate(f.checkin, longDay)], ['Departure', fmtDate(f.checkout, longDay)],
+    ['People staying', esc(f.party_size)], ['Sent', fmtTime(f.submitted_at)]
+  ]) + (f.guests || []).map(function(g) {
+    return '<h3>' + esc(g.firstName) + ' ' + esc(g.lastName) + '</h3>' + facts([
+      ['Date of birth', /^\d{4}-\d{2}-\d{2}$/.test(g.dateOfBirth) ? fmtDate(g.dateOfBirth) : esc(g.dateOfBirth)],
+      ['Place of birth', g.birthCountry ? place(g.birthTown, g.birthProvince, g.birthCountry) : esc(g.placeOfBirth)],
+      ['Sex', g.gender === 'M' ? 'Male' : g.gender === 'F' ? 'Female' : 'Other'], ['Citizenship', country(g.citizenship || g.nationality)],
+      ['Document', g.documentType === 'idCard' ? 'ID card' : g.documentType === 'passport' ? 'Passport' : esc(g.documentType)], ['Document number', esc(g.documentNumber)],
+      ['Issued by', esc(g.issuingAuthority)], ['Issued in', g.issueCountry ? place(g.issueTown, '', g.issueCountry) : esc(g.placeOfIssue)]
+    ]);
+  }).join('') + '<button class="btn btn-red" data-act="delete-form" data-id="' + esc(f.id) + '">' + icon('trash-2') + 'Delete this form</button>';
+}
+function openForm(id) {
+  var f = (forms || []).filter(function(x) { return String(x.id) === String(id); })[0];
+  if (f) openDrawer(f.guest_name || 'Guest', f.suite, formHtml(f));
+}
+function openStayForms(id) {
+  var b = bookings.filter(function(x) { return String(x.id) === String(id); })[0];
+  if (b) openDrawer('Guest forms', suiteName(b.suite) + ', ' + fmtStay(b.checkin, b.checkout), formsOf(id).map(formHtml).join('<hr style="border:0;border-top:1px solid var(--line);margin:24px 0">'));
 }
 
 // PAGES
@@ -2406,7 +2434,7 @@ var PAGES = [
   ['', [['setup', 'Settings', 'settings']]]
 ];
 var LOADERS = {
-  'guest-ids': function() { fillFromList(); loadRegistrations(); }, finances: loadFinances, coupons: loadCoupons, photos: loadPhotos,
+  'guest-ids': loadForms, finances: loadFinances, coupons: loadCoupons, photos: loadPhotos,
   reviews: loadReviews, chats: loadChats, setup: loadSyncStatus
 };
 $('navList').innerHTML = PAGES.map(function(group) {
@@ -2442,7 +2470,9 @@ var ACTIONS = {
   'open-booking': function(el) { openBooking(el.dataset.id); },
   'delete-booking': function(el) { deleteEntry(el.dataset.id, 'booking'); },
   'delete-block': function(el) { deleteEntry(el.dataset.id, 'block'); },
-  'id-form': async function(el) { $('drawer').close(); go('guest-ids'); await new Promise(function(r) { setTimeout(r, 50); }); fillFromList(el.dataset.id); fillFormFrom(el.dataset.id); },
+  'stay-forms': function(el) { openStayForms(el.dataset.id); },
+  'copy-form-link': function(el) { copyFormLink(el); },
+  'delete-form': function(el) { deleteForm(el.dataset.id); },
   'booking-view': function(el) { bookingView = el.dataset.value; renderBookings(); },
   'photo-suite': function(el) { photoSuite = el.dataset.value; renderPhotos(); },
   'delete-photo': function(el) { deletePhoto(el.dataset.id); },
@@ -2515,9 +2545,7 @@ $('cpSave').addEventListener('click', saveCoupons);
 $('fcAdd').addEventListener('click', saveInvoice);
 $('fcCancel').addEventListener('click', function() { editInvoice(null); });
 $('fcYearOnly').addEventListener('change', function() { if (!$('fcYear').value) $('fcYear').value = $('finYear').value; invoiceDates(); });
-$('grCreate').addEventListener('click', createRegistration);
-$('grCopy').addEventListener('click', copyLink);
-$('grFrom').addEventListener('change', function() { fillFormFrom(this.value); });
+$('looseForms').addEventListener('change', function(e) { if (e.target.value) attachForm(e.target.dataset.attach, e.target.value); });
 $('finYear').addEventListener('change', function() { setDirty('payouts', false); loadFinances(); });
 $('savePayouts').addEventListener('click', savePayouts);
 $('costEvery').addEventListener('change', costFormDates);
@@ -2557,6 +2585,7 @@ function showApp() {
   showPage(currentPage(), true);
   loadAll().then(function() { showPage(currentPage()); });
   loadSide();
+  if (currentPage() !== 'guest-ids') loadForms();
 }
 $('loginForm').addEventListener('submit', async function(e) {
   e.preventDefault();

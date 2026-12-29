@@ -43,6 +43,15 @@ export async function requireAdmin(req: Request, db: SupabaseClient): Promise<vo
   }
 }
 
+/** Throws unless the call comes from a database timer or the signed-in admin. */
+export async function requireTimerOrAdmin(req: Request, db: SupabaseClient): Promise<void> {
+  const key = req.headers.get("x-calendar-key");
+  if (!key) return await requireAdmin(req, db);
+  const { data, error } = await db.rpc("is_calendar_key", { p_key: key });
+  if (error) throw error;
+  if (!data) throw new PublicError("bad_key", "Not allowed.", 401);
+}
+
 export async function limit(req: Request, db: SupabaseClient, action: string, max: number, seconds: number) {
   const ip = (req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
   const { data, error } = await db.rpc("allow_request", { p_key: `${action}:${ip}`, p_max: max, p_seconds: seconds });

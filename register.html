@@ -1,775 +1,394 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1">
-  <title>Guest Registration - Mare Mediterraneo</title>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Tenor+Sans&display=swap" rel="stylesheet">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    
-    :root {
-      --gold: #C8963E;
-      --pietra: #C8B99A;
-      --notte: #0A0A12;
-      --notte2: #0F0F1A;
-      --sabbia: #F5EFE6;
-      --text: #E8DDD0;
-      --muted: rgba(232, 221, 208, 0.5);
-      --border: rgba(200, 185, 154, 0.15);
-    }
-    
-    html, body {
-      height: 100%;
-      width: 100%;
-      overflow-x: hidden;
-    }
-    
-    body {
-      background: var(--notte);
-      color: var(--text);
-      font-family: 'Tenor Sans', sans-serif;
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-      padding: 0;
-      margin: 0;
-      overflow-x: hidden;
-    }
-    
-    .container {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      width: 100vw;
-      max-width: 100%;
-      padding: 10px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overflow-x: hidden;
-    }
-    
-    @media (min-width: 600px) {
-      .container {
-        width: 100%;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-      }
-    }
-    
-    .form-wrapper {
-      width: calc(100% - 0px);
-      background: var(--notte2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 14px;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-    
-    @media (min-width: 600px) {
-      .form-wrapper {
-        max-width: 600px;
-        padding: 40px;
-      }
-    }
-    
-    .header {
-      text-align: center;
-      margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    
-    .header-left {
-      flex: 1;
-      text-align: left;
-    }
-    
-    .logo-link {
-      text-decoration: none;
-      display: block;
-      margin-bottom: 6px;
-    }
-    
-    .logo {
-      font-family: 'Newsreader', Georgia, serif; font-weight: 500;
-      font-style: italic;
-      font-size: 20px;
-      color: var(--pietra);
-      transition: color 0.2s;
-    }
-    
-    .logo-link:hover .logo {
-      color: var(--gold);
-    }
-    
-    .subtitle {
-      font-size: 8px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    
-    .lang-toggle {
-      display: flex;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-    
-    .lang-btn {
-      padding: 5px 8px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--muted);
-      border-radius: 2px;
-      cursor: pointer;
-      font-size: 7px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      font-family: 'Tenor Sans', sans-serif;
-      transition: all 0.2s;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    
-    .lang-btn.active {
-      background: var(--gold);
-      color: var(--notte);
-      border-color: var(--gold);
-    }
-    
-    .lang-btn:active {
-      transform: scale(0.95);
-    }
-    
-    .info-box {
-      background: rgba(200, 150, 62, 0.08);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 10px;
-      margin-bottom: 12px;
-      font-size: 11px;
-      line-height: 1.4;
-      color: var(--muted);
-      word-wrap: break-word;
-    }
-    
-    .suite-info {
-      background: rgba(200, 185, 154, 0.06);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 10px;
-      margin-bottom: 12px;
-      font-size: 10px;
-    }
-    
-    .suite-info-label {
-      color: var(--muted);
-      font-size: 7px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      margin-bottom: 3px;
-      font-weight: 600;
-    }
-    
-    .suite-info-value {
-      font-family: 'Newsreader', Georgia, serif; font-weight: 500;
-      font-size: 16px;
-      color: var(--sabbia);
-      margin-bottom: 8px;
-      word-break: break-word;
-    }
-    
-    .form-group {
-      margin-bottom: 10px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-    
-    @media (min-width: 500px) {
-      .form-row {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-    
-    .form-row.full {
-      grid-template-columns: 1fr;
-    }
-    
-    .form-label {
-      font-size: 7px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
-    
-    .form-input, .form-select {
-      background: rgba(200, 185, 154, 0.06);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 9px;
-      font-family: 'Tenor Sans', sans-serif;
-      font-size: 12px;
-      color: var(--text);
-      outline: none;
-      -webkit-appearance: none;
-      appearance: none;
-      transition: all 0.2s;
-      width: 100%;
-      word-wrap: break-word;
-    }
-    
-    .form-input:focus, .form-select:focus {
-      border-color: var(--gold);
-      background: rgba(200, 185, 154, 0.1);
-    }
-    
-    .form-input::placeholder {
-      color: rgba(200, 185, 154, 0.3);
-      font-size: 11px;
-    }
-    
-    .form-select {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='%23E8DDD0' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 8px center;
-      padding-right: 26px;
-    }
-    
-    .btn {
-      width: 100%;
-      padding: 12px;
-      background: var(--gold);
-      color: var(--notte);
-      border: none;
-      border-radius: 3px;
-      font-family: 'Tenor Sans', sans-serif;
-      font-size: 10px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      cursor: pointer;
-      font-weight: 600;
-      transition: all 0.2s;
-      -webkit-appearance: none;
-      appearance: none;
-    }
-    
-    .btn:active {
-      transform: scale(0.98);
-    }
-    
-    .btn:disabled {
-      background: var(--muted);
-      cursor: not-allowed;
-      opacity: 0.6;
-    }
-    
-    .btn-secondary {
-      background: transparent;
-      color: var(--pietra);
-      border: 1px solid var(--border);
-      margin-top: 8px;
-      padding: 9px 12px;
-      font-size: 9px;
-    }
-    
-    .btn-secondary:active {
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-    
-    .guest-card {
-      background: rgba(200, 185, 154, 0.04);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 10px;
-      margin-bottom: 10px;
-      position: relative;
-      overflow: hidden;
-    }
-    
-    .guest-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      gap: 8px;
-      overflow: hidden;
-    }
-    
-    .guest-card-title {
-      font-size: 9px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: var(--gold);
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    
-    .remove-guest-btn {
-      background: rgba(192, 57, 43, 0.15);
-      color: #e74c3c;
-      border: none;
-      padding: 4px 8px;
-      border-radius: 2px;
-      cursor: pointer;
-      font-size: 7px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      font-family: 'Tenor Sans', sans-serif;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    
-    .remove-guest-btn:active {
-      background: rgba(192, 57, 43, 0.25);
-    }
-    
-    .error {
-      background: rgba(231, 76, 60, 0.15);
-      border: 1px solid rgba(231, 76, 60, 0.3);
-      color: #e74c3c;
-      padding: 10px;
-      border-radius: 3px;
-      font-size: 11px;
-      margin-bottom: 12px;
-      display: none;
-      line-height: 1.4;
-      word-wrap: break-word;
-    }
-    
-    .success {
-      background: rgba(39, 174, 96, 0.15);
-      border: 1px solid rgba(39, 174, 96, 0.3);
-      color: #27ae60;
-      padding: 12px;
-      border-radius: 3px;
-      font-size: 12px;
-      text-align: center;
-      display: none;
-      line-height: 1.5;
-      word-wrap: break-word;
-    }
-    
-    .loading {
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border: 2px solid rgba(232, 221, 208, 0.3);
-      border-top-color: var(--gold);
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
-      margin-right: 6px;
-    }
-    
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    
-    .add-guest-section {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-    
-    .guest-count {
-      font-size: 10px;
-      color: var(--muted);
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-    
-    .footer {
-      text-align: center;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-    
-    .footer-link {
-      font-size: 8px;
-      color: var(--muted);
-      text-decoration: none;
-      transition: color 0.2s;
-      letter-spacing: 1px;
-    }
-    
-    .footer-link:active {
-      color: var(--gold);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Guest registration - Mare Mediterraneo</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --ground:#0A0A12;--raised:#111120;--line:#2A2937;--edge:#77748A;
+  --text:#F5EFE6;--muted:#CBC4BC;--gold:#D9A74E;--ink:#0A0A12;--bad:#FFA899;
+  --head:'Newsreader',Georgia,serif;--body:'Figtree',system-ui,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--ground);color:var(--text);font:400 17px/1.55 var(--body)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2{font-family:var(--head);font-weight:500;letter-spacing:-.01em;line-height:1.15;text-wrap:balance}
+h1{font-size:36px;margin-bottom:12px}
+h2{font-size:26px;margin-bottom:16px}
+header{border-bottom:1px solid var(--line)}
+.wrap{max-width:680px;margin:0 auto;padding:0 20px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.brand{font:500 21px/1.2 var(--head);letter-spacing:-.01em}
+.langs{display:flex}
+.langs button{min-width:40px;min-height:44px;font-size:15px;color:var(--muted)}
+.langs [aria-pressed=true]{color:var(--text);font-weight:600;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:7px}
+main.wrap{padding-top:36px;padding-bottom:72px}
+.lead{color:var(--muted);margin-bottom:32px}
+section{border-top:1px solid var(--line);padding:28px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.full{grid-column:1/-1}
+.field{display:block;min-width:0;border:0}
+.field>span,legend{display:block;font-size:16px;color:var(--muted);margin-bottom:6px}
+.input{width:100%;min-width:0;min-height:52px;background:var(--raised);border:1px solid var(--edge);border-radius:8px;padding:0 14px;font-size:17px}
+select.input{text-overflow:ellipsis}
+.input:hover{border-color:var(--text)}
+.wrong .input,.wrong .opts{border-color:var(--bad)}
+.err{display:none;color:var(--bad);font-size:16px;margin-top:6px}
+.wrong .err{display:block}
+.hint{color:var(--muted);font-size:16px;margin-top:6px}
+.birth{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,4fr);gap:8px}
+.opts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--raised);border:1px solid var(--edge);border-radius:8px;padding:4px}
+.opts label{position:relative;display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:6px;color:var(--muted);cursor:pointer;text-align:center;line-height:1.25;padding:4px}
+.opts input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.opts label:has(:checked){background:var(--text);color:var(--ink);font-weight:600}
+.opts label:has(:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.apts{grid-auto-flow:row}
+.count{display:flex;align-items:center;gap:16px}
+.count button{width:52px;height:52px;border:1px solid var(--edge);border-radius:8px;font-size:24px;line-height:1}
+.count button:disabled{opacity:.4;cursor:default}
+.count b{min-width:28px;text-align:center;font-size:22px;font-weight:600}
+.p-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.p-head h2{margin:0}
+.link{color:var(--gold);text-decoration:underline;text-underline-offset:4px;min-height:44px;text-align:left}
+.doc{border-top:1px dashed var(--line);padding-top:16px}
+.main{width:100%;min-height:56px;border-radius:8px;background:var(--gold);color:var(--ink);font-weight:600;font-size:18px;padding:8px 20px}
+.main:hover{background:#E9BF70}
+.main:disabled{opacity:.6;cursor:default}
+.alert{color:var(--bad);margin-bottom:16px}
+.privacy{color:var(--muted);font-size:16px;margin-bottom:20px}
+#done p{margin-bottom:16px}
+#done .link{display:block}
+@media(max-width:400px){h1{font-size:32px}.wrap{padding-left:16px;padding-right:16px}.brand{font-size:19px}.langs button{min-width:36px}}
+</style>
 </head>
 <body>
-  <div class="container">
-    <div class="form-wrapper">
-      <div class="header">
-        <div class="header-left">
-        <div class="logo">Mare Mediterraneo</div>
-          <div class="subtitle" id="subtitle">Guest Registration</div>
-        </div>
-        <div class="lang-toggle">
-          <button class="lang-btn active" onclick="setLanguage('en')" id="langEN">EN</button>
-          <button class="lang-btn" onclick="setLanguage('it')" id="langIT">IT</button>
-        </div>
-      </div>
+<header><div class="wrap"><span class="brand">Mare Mediterraneo</span><div class="langs" id="langs"></div></div></header>
+<main class="wrap">
+  <form id="form" novalidate>
+    <h1 data-t="title"></h1>
+    <p class="lead" data-t="lead"></p>
+    <section>
+      <h2 data-t="stay"></h2>
+      <div class="grid" id="stay"></div>
+    </section>
+    <div id="people"></div>
+    <section>
+      <p class="alert" id="alert" role="alert" hidden></p>
+      <p class="privacy" data-t="privacy"></p>
+      <button class="main" id="send" data-t="send"></button>
+    </section>
+  </form>
+  <div id="done" tabindex="-1" hidden></div>
+</main>
+<script>
+var API = 'https://wbosfegdgizkygxjxjiz.supabase.co/functions/v1/guest-api';
+var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indib3NmZWdkZ2l6a3lneGp4aml6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0OTQ5NjksImV4cCI6MjA5NDA3MDk2OX0.aQxHyA8NJmY0LAbRNo6EibF5zN5shQey-JNyI0t-GCg';
 
-      <div class="error" id="errorBox"></div>
-      <div class="success" id="successBox"></div>
-
-      <div id="formContent">
-        <div class="info-box" id="infoBox">
-          This information is required by Italian law for police registration. We'll verify your original documents at check-in.
-        </div>
-
-        <div id="suiteInfo" class="suite-info" style="display:none">
-          <div class="suite-info-label" id="checkingIntoLabel">Checking into</div>
-          <div class="suite-info-value" id="suiteName"></div>
-          <div class="suite-info-label" style="margin-top:10px" id="datesLabel">Dates</div>
-          <div style="font-size:12px;color:var(--text);line-height:1.6"><span id="checkinDate"></span> → <span id="checkoutDate"></span></div>
-        </div>
-
-        <form id="registrationForm" onsubmit="submitForm(event)">
-          <div id="guestsContainer"></div>
-
-          <div class="add-guest-section">
-            <div class="guest-count" id="guestCountText">Guest 1 of 4</div>
-            <button type="button" class="btn btn-secondary" id="addGuestBtn" onclick="addGuestField()">+ Add Another Guest</button>
-          </div>
-
-          <button type="submit" class="btn" id="submitBtn" style="margin-top:20px">Submit Registration</button>
-        </form>
-      <div class="footer"></div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const SB_URL = 'https://wbosfegdgizkygxjxjiz.supabase.co';
-    const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indib3NmZWdkZ2l6a3lneGp4aml6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0OTQ5NjksImV4cCI6MjA5NDA3MDk2OX0.aQxHyA8NJmY0LAbRNo6EibF5zN5shQey-JNyI0t-GCg';
-
-    let currentRegistration = null;
-    let currentLanguage = 'en';
-    let guests = [];
-
-    const translations = {
-      en: {
-        subtitle: 'Guest Registration',
-        infoBox: 'This information is required by Italian law for police registration. We\'ll verify your original documents at check-in.',
-        checkingInto: 'Checking into',
-        floors: { 'Terra Mediterranea': 'ground floor', 'Mare Mediterraneo': 'upstairs' },
-        dates: 'Dates',
-        guestTitle: 'Guest',
-        firstName: 'First Name',
-        lastName: 'Last Name',
-        dateOfBirth: 'Date of Birth',
-        placeOfBirth: 'Place of Birth',
-        gender: 'Gender',
-        male: 'Male',
-        female: 'Female',
-        other: 'Other',
-        nationality: 'Nationality',
-        documentType: 'Document Type',
-        passport: 'Passport',
-        idCard: 'ID Card',
-        driverLicense: 'Driver License',
-        documentNumber: 'Document Number',
-        issuingAuthority: 'Issuing Authority',
-        placeOfIssue: 'Place of Issue',
-        addGuest: '+ Add Another Guest',
-        submit: 'Submit Registration',
-        success: '✓ Your information has been received. We\'ll verify your documents at check-in. Thank you!',
-        guestCount: 'Guest {n} of 4',
-        remove: 'Remove',
-        required: 'Required field',
-        maxGuests: 'Maximum 4 guests allowed'
-      },
-      it: {
-        subtitle: 'Registrazione Ospiti',
-        infoBox: 'Queste informazioni sono richieste dalla legge italiana per la registrazione di polizia. Verificheremo i tuoi documenti originali al check-in.',
-        checkingInto: 'Ospiti in',
-        floors: { 'Terra Mediterranea': 'piano terra', 'Mare Mediterraneo': 'primo piano' },
-        dates: 'Date',
-        guestTitle: 'Ospite',
-        firstName: 'Nome',
-        lastName: 'Cognome',
-        dateOfBirth: 'Data di Nascita',
-        placeOfBirth: 'Luogo di Nascita',
-        gender: 'Genere',
-        male: 'Maschio',
-        female: 'Femmina',
-        other: 'Altro',
-        nationality: 'Nazionalità',
-        documentType: 'Tipo di Documento',
-        passport: 'Passaporto',
-        idCard: 'Carta d\'Identità',
-        driverLicense: 'Patente di Guida',
-        documentNumber: 'Numero Documento',
-        issuingAuthority: 'Autorità Rilasciante',
-        placeOfIssue: 'Luogo di Rilascio',
-        addGuest: '+ Aggiungi Altro Ospite',
-        submit: 'Invia Registrazione',
-        success: '✓ Le tue informazioni sono state ricevute. Verificheremo i tuoi documenti al check-in. Grazie!',
-        guestCount: 'Ospite {n} di 4',
-        remove: 'Rimuovi',
-        required: 'Campo obbligatorio',
-        maxGuests: 'Massimo 4 ospiti consentiti'
-      }
-    };
-
-    function t(key, params = {}) {
-      let text = translations[currentLanguage][key] || translations['en'][key];
-      for (let [k, v] of Object.entries(params)) {
-        text = text.replace('{' + k + '}', v);
-      }
-      return text;
-    }
-
-    function setLanguage(lang) {
-      currentLanguage = lang;
-      document.getElementById('langEN').classList.toggle('active', lang === 'en');
-      document.getElementById('langIT').classList.toggle('active', lang === 'it');
-      updateTranslations();
-    }
-
-    // The house is called Mare Mediterraneo too, so the floor shows which apartment is meant
-    function showSuiteName() {
-      if (!currentRegistration) return;
-      const floor = t('floors')[currentRegistration.suite];
-      document.getElementById('suiteName').textContent = currentRegistration.suite + (floor ? ' (' + floor + ')' : '');
-    }
-
-    function updateTranslations() {
-      document.getElementById('subtitle').textContent = t('subtitle');
-      document.getElementById('infoBox').textContent = t('infoBox');
-      document.getElementById('checkingIntoLabel').textContent = t('checkingInto');
-      document.getElementById('datesLabel').textContent = t('dates');
-      showSuiteName();
-      document.getElementById('addGuestBtn').textContent = t('addGuest');
-      document.getElementById('submitBtn').textContent = t('submit');
-      renderGuestFields();
-    }
-
-    function getQueryParam(name) {
-      const params = new URLSearchParams(window.location.search);
-      return params.get(name);
-    }
-
-    async function guestApi(action, data) {
-      const r = await fetch(SB_URL + '/functions/v1/guest-api', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY },
-        body: JSON.stringify({ action, ...data })
-      });
-      const out = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(out.error || 'Something went wrong. Please try again.');
-      return out;
-    }
-
-    function esc(value) {
-      return String(value == null ? '' : value).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-    }
-
-async function loadRegistration() {
-  const token = getQueryParam('token');
-  if (!token) {
-    showError('Invalid or missing registration link');
-    document.getElementById('registrationForm').style.display = 'none';
-    return;
+var TEXT = {
+  en: {
+    title: 'Guest registration', lead: 'Italian law asks us to register every guest with the police, babies and children too. Please fill this in before you arrive. It takes about 2 minutes per person.',
+    stay: 'Your stay', apartment: 'Apartment', pietra: 'Terra Mediterranea, ground floor', cielo: 'Mare Mediterraneo, upstairs', villa: 'Villa Completa, the whole house',
+    checkin: 'Arrival', checkout: 'Departure', count: 'How many people are staying?', countHint: 'Everyone in the apartment, babies too.', fewer: 'One person fewer', more: 'One person more',
+    as: 'You are travelling as', family: 'A family', group: 'Friends or a group',
+    person: 'Person {n}', main: 'Person 1 must be an adult.', later: 'Someone else will fill this in', back: 'Fill it in here',
+    laterText: 'They can open the same link, choose the same dates and add their own details.',
+    firstName: 'First name', lastName: 'Last name', asDoc: 'All names as written on the ID.', gender: 'Sex on the ID', F: 'Female', M: 'Male',
+    birth: 'Date of birth', day: 'Day', month: 'Month', year: 'Year', birthCountry: 'Country of birth', birthTown: 'Town of birth', birthProvince: 'Province (2 letters)', citizenship: 'Citizenship',
+    documentType: 'ID document', passport: 'Passport', idCard: 'ID card', documentNumber: 'Document number', issueCountry: 'Issued in (country)', issueTown: 'Issued in (town)',
+    choose: 'Choose', privacy: 'We use these details only for the police registration that Italian law requires (art. 109 TULPS). Please bring your ID: we check it when you arrive. Questions: hello@maremediterraneo.com',
+    send: 'Send registration', sending: 'Sending', fix: 'Please check the fields marked in red.', needed: 'Please fill this in.', latin: 'Please use Latin letters.', badDate: 'Please check this date.', adult: 'Person 1 must be 18 or older.', badOut: 'Departure must be after arrival.', badProvince: 'Two letters, such as LE.', badNumber: 'Please check the number.',
+    failed: 'This could not be sent. Please check your connection and try again.', tooMany: 'Too many attempts. Please try again in an hour.',
+    thanks: 'Thank you, we have received it', doneAll: 'Everyone is registered: {names}. Please bring your ID, we check it when you arrive.', donePart: 'We have the details of {names}. Still missing: {n} of {total}. Everyone can use the same link and choose the same dates.', add: 'Add another person now'
+  },
+  it: {
+    title: 'Registrazione ospiti', lead: 'La legge italiana ci chiede di registrare ogni ospite presso la polizia, anche neonati e bambini. Compila il modulo prima dell’arrivo. Servono circa 2 minuti a persona.',
+    stay: 'Il tuo soggiorno', apartment: 'Appartamento', pietra: 'Terra Mediterranea, piano terra', cielo: 'Mare Mediterraneo, primo piano', villa: 'Villa Completa, tutta la casa',
+    checkin: 'Arrivo', checkout: 'Partenza', count: 'Quante persone soggiornano?', countHint: 'Tutti nell’appartamento, anche i neonati.', fewer: 'Una persona in meno', more: 'Una persona in più',
+    as: 'Viaggiate come', family: 'Famiglia', group: 'Amici o gruppo',
+    person: 'Persona {n}', main: 'La persona 1 deve essere maggiorenne.', later: 'La compila un’altra persona', back: 'Compila qui',
+    laterText: 'Può aprire lo stesso link, scegliere le stesse date e aggiungere i propri dati.',
+    firstName: 'Nome', lastName: 'Cognome', asDoc: 'Tutti i nomi come sul documento.', gender: 'Sesso sul documento', F: 'Femmina', M: 'Maschio',
+    birth: 'Data di nascita', day: 'Giorno', month: 'Mese', year: 'Anno', birthCountry: 'Stato di nascita', birthTown: 'Comune di nascita', birthProvince: 'Provincia (2 lettere)', citizenship: 'Cittadinanza',
+    documentType: 'Documento', passport: 'Passaporto', idCard: 'Carta d’identità', documentNumber: 'Numero del documento', issueCountry: 'Rilasciato in (Stato)', issueTown: 'Rilasciato a (comune)',
+    choose: 'Scegli', privacy: 'Usiamo questi dati solo per la registrazione di polizia richiesta dalla legge italiana (art. 109 TULPS). Porta con te il documento: lo controlliamo all’arrivo. Domande: hello@maremediterraneo.com',
+    send: 'Invia la registrazione', sending: 'Invio in corso', fix: 'Controlla i campi segnati in rosso.', needed: 'Compila questo campo.', latin: 'Usa lettere latine.', badDate: 'Controlla questa data.', adult: 'La persona 1 deve avere almeno 18 anni.', badOut: 'La partenza deve essere dopo l’arrivo.', badProvince: 'Due lettere, per esempio LE.', badNumber: 'Controlla il numero.',
+    failed: 'Invio non riuscito. Controlla la connessione e riprova.', tooMany: 'Troppi tentativi. Riprova tra un’ora.',
+    thanks: 'Grazie, abbiamo ricevuto i dati', doneAll: 'Sono tutti registrati: {names}. Porta con te il documento, lo controlliamo all’arrivo.', donePart: 'Abbiamo i dati di {names}. Ne mancano ancora {n} su {total}: possono usare lo stesso link e scegliere le stesse date.', add: 'Aggiungi ora un’altra persona'
+  },
+  de: {
+    title: 'Gästeanmeldung', lead: 'Das italienische Gesetz verlangt, dass wir jeden Gast bei der Polizei anmelden, auch Babys und Kinder. Bitte füllen Sie das Formular vor der Anreise aus. Es dauert etwa 2 Minuten pro Person.',
+    stay: 'Ihr Aufenthalt', apartment: 'Wohnung', pietra: 'Terra Mediterranea, Erdgeschoss', cielo: 'Mare Mediterraneo, 1. Stock', villa: 'Villa Completa, das ganze Haus',
+    checkin: 'Anreise', checkout: 'Abreise', count: 'Wie viele Personen übernachten?', countHint: 'Alle in der Wohnung, auch Babys.', fewer: 'Eine Person weniger', more: 'Eine Person mehr',
+    as: 'Sie reisen als', family: 'Familie', group: 'Freunde oder Gruppe',
+    person: 'Person {n}', main: 'Person 1 muss volljährig sein.', later: 'Das füllt jemand anderes aus', back: 'Hier ausfüllen',
+    laterText: 'Die Person kann denselben Link öffnen, dieselben Daten wählen und ihre Angaben ergänzen.',
+    firstName: 'Vorname', lastName: 'Nachname', asDoc: 'Alle Namen wie im Ausweis.', gender: 'Geschlecht laut Ausweis', F: 'Weiblich', M: 'Männlich',
+    birth: 'Geburtsdatum', day: 'Tag', month: 'Monat', year: 'Jahr', birthCountry: 'Geburtsland', birthTown: 'Geburtsort', birthProvince: 'Provinz (2 Buchstaben)', citizenship: 'Staatsangehörigkeit',
+    documentType: 'Ausweis', passport: 'Reisepass', idCard: 'Personalausweis', documentNumber: 'Ausweisnummer', issueCountry: 'Ausgestellt in (Land)', issueTown: 'Ausgestellt in (Ort)',
+    choose: 'Auswählen', privacy: 'Wir verwenden diese Angaben nur für die polizeiliche Anmeldung, die das italienische Gesetz verlangt (Art. 109 TULPS). Bitte bringen Sie Ihren Ausweis mit: Wir prüfen ihn bei der Ankunft. Fragen: hello@maremediterraneo.com',
+    send: 'Anmeldung senden', sending: 'Wird gesendet', fix: 'Bitte prüfen Sie die rot markierten Felder.', needed: 'Bitte ausfüllen.', latin: 'Bitte lateinische Buchstaben verwenden.', badDate: 'Bitte prüfen Sie dieses Datum.', adult: 'Person 1 muss mindestens 18 Jahre alt sein.', badOut: 'Die Abreise muss nach der Anreise liegen.', badProvince: 'Zwei Buchstaben, zum Beispiel LE.', badNumber: 'Bitte prüfen Sie die Nummer.',
+    failed: 'Das Senden hat nicht geklappt. Bitte prüfen Sie die Verbindung und versuchen Sie es erneut.', tooMany: 'Zu viele Versuche. Bitte versuchen Sie es in einer Stunde erneut.',
+    thanks: 'Danke, wir haben Ihre Angaben erhalten', doneAll: 'Alle sind angemeldet: {names}. Bitte bringen Sie Ihren Ausweis mit, wir prüfen ihn bei der Ankunft.', donePart: 'Wir haben die Angaben von {names}. Es fehlen noch {n} von {total}. Alle können denselben Link nutzen und dieselben Daten wählen.', add: 'Jetzt eine weitere Person eintragen'
+  },
+  fr: {
+    title: 'Enregistrement des voyageurs', lead: 'La loi italienne nous demande d’enregistrer chaque voyageur auprès de la police, bébés et enfants compris. Merci de remplir ce formulaire avant votre arrivée. Comptez environ 2 minutes par personne.',
+    stay: 'Votre séjour', apartment: 'Appartement', pietra: 'Terra Mediterranea, rez-de-chaussée', cielo: 'Mare Mediterraneo, 1er étage', villa: 'Villa Completa, toute la maison',
+    checkin: 'Arrivée', checkout: 'Départ', count: 'Combien de personnes séjournent ?', countHint: 'Tout le monde dans l’appartement, bébés compris.', fewer: 'Une personne de moins', more: 'Une personne de plus',
+    as: 'Vous voyagez', family: 'En famille', group: 'Entre amis ou en groupe',
+    person: 'Personne {n}', main: 'La personne 1 doit être majeure.', later: 'Une autre personne le remplira', back: 'Remplir ici',
+    laterText: 'Elle peut ouvrir le même lien, choisir les mêmes dates et ajouter ses informations.',
+    firstName: 'Prénom', lastName: 'Nom', asDoc: 'Tous les noms, comme sur la pièce d’identité.', gender: 'Sexe sur la pièce d’identité', F: 'Femme', M: 'Homme',
+    birth: 'Date de naissance', day: 'Jour', month: 'Mois', year: 'Année', birthCountry: 'Pays de naissance', birthTown: 'Ville de naissance', birthProvince: 'Province (2 lettres)', citizenship: 'Nationalité',
+    documentType: 'Pièce d’identité', passport: 'Passeport', idCard: 'Carte d’identité', documentNumber: 'Numéro du document', issueCountry: 'Délivré en (pays)', issueTown: 'Délivré à (ville)',
+    choose: 'Choisir', privacy: 'Nous utilisons ces informations uniquement pour l’enregistrement de police exigé par la loi italienne (art. 109 TULPS). Merci d’apporter votre pièce d’identité : nous la vérifions à l’arrivée. Questions : hello@maremediterraneo.com',
+    send: 'Envoyer', sending: 'Envoi en cours', fix: 'Merci de vérifier les champs en rouge.', needed: 'Merci de remplir ce champ.', latin: 'Merci d’utiliser des lettres latines.', badDate: 'Merci de vérifier cette date.', adult: 'La personne 1 doit avoir 18 ans ou plus.', badOut: 'Le départ doit être après l’arrivée.', badProvince: 'Deux lettres, par exemple LE.', badNumber: 'Merci de vérifier le numéro.',
+    failed: 'L’envoi a échoué. Vérifiez votre connexion et réessayez.', tooMany: 'Trop de tentatives. Réessayez dans une heure.',
+    thanks: 'Merci, nous avons bien reçu vos informations', doneAll: 'Tout le monde est enregistré : {names}. Merci d’apporter votre pièce d’identité, nous la vérifions à l’arrivée.', donePart: 'Nous avons les informations de {names}. Il en manque encore {n} sur {total}. Tout le monde peut utiliser le même lien et choisir les mêmes dates.', add: 'Ajouter une autre personne'
   }
+};
+var COUNTRIES = 'AF AX AL DZ AS AD AO AI AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR BN BG BF BI KH CM CA CV KY CF TD CL CN CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UY UZ VU VE VN VG VI WF EH YE ZM ZW'.split(' ');
+var LINKS = {terra: 'pietra', mare: 'cielo', villa: 'villa'};
+var MAX = {pietra: 6, cielo: 6, villa: 10}; // the server checks the same numbers
 
-  try {
-    currentRegistration = await guestApi('registration_open', { token });
+var params = new URLSearchParams(location.search);
+var iso = function(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || '') ? s : ''; };
+var lang = [params.get('lang'), (navigator.language || '').slice(0, 2)].filter(function(l) { return TEXT[l]; })[0] || 'en';
+// What is typed lives only here, never in the browser's storage
+var stay = {suite: LINKS[params.get('a')] || '', checkin: iso(params.get('in')), checkout: iso(params.get('out')), partySize: 2, travellingAs: ''};
+var suiteFixed = !!stay.suite;
+var people = [{}, {}];
+var errors = {}; // 'checkin' or '0.firstName' -> text key
+var changed = false;
+var sent = []; // names sent from this page
 
-    showSuiteName();
-    document.getElementById('checkinDate').textContent = currentRegistration.checkin;
-    document.getElementById('checkoutDate').textContent = currentRegistration.checkout;
-    document.getElementById('suiteInfo').style.display = 'block';
+function $(id) { return document.getElementById(id); }
+function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+function t(key, values) { return TEXT[lang][key].replace(/\{(\w+)\}/g, function(_, k) { return values[k]; }); }
+function localDay(add) { var d = new Date(); d.setDate(d.getDate() + add); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function capitals(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
-    addGuestField();
-
-  } catch (e) {
-    console.error('Load error:', e);
-    showError(e.message);
-    document.getElementById('registrationForm').style.display = 'none';
-  }
+function countryOptions(value) {
+  var names = new Intl.DisplayNames([lang], {type: 'region'});
+  return COUNTRIES.map(function(c) { return [c, names.of(c)]; }).sort(function(a, b) { return a[1].localeCompare(b[1], lang); })
+    .map(function(c) { return option(c[0], c[1], value); }).join('');
+}
+function option(value, label, current) { return '<option value="' + esc(value) + '"' + (String(current || '') === String(value) ? ' selected' : '') + '>' + esc(label) + '</option>'; }
+function wrap(path, label, inner, cls, tag, extra) {
+  var bad = errors[path];
+  return '<' + tag + ' class="field ' + (cls || '') + (bad ? ' wrong' : '') + '" data-path="' + path + '">'
+    + (tag === 'fieldset' ? '<legend>' + esc(label) + '</legend>' : '<span>' + esc(label) + '</span>') + inner + (extra || '')
+    + '<span class="err">' + (bad ? esc(t(bad)) : '') + '</span></' + tag + '>';
+}
+function input(path, label, value, attrs, cls, extra) { return wrap(path, label, '<input class="input" data-set="' + path + '" value="' + esc(value) + '" ' + (attrs || 'type="text"') + '>', cls, 'label', extra); }
+function select(path, label, options, cls) { return wrap(path, label, '<select class="input" data-set="' + path + '"><option value="">' + esc(t('choose')) + '</option>' + options + '</select>', cls, 'label'); }
+function radios(path, label, options, value, cls, optsCls) {
+  return wrap(path, label, '<div class="opts ' + (optsCls || '') + '">' + options.map(function(o) {
+    return '<label><input type="radio" name="' + path + '" data-set="' + path + '" value="' + o + '"' + (value === o ? ' checked' : '') + '>' + esc(t(o)) + '</label>';
+  }).join('') + '</div>', cls, 'fieldset');
 }
 
-    function addGuestField() {
-      if (guests.length >= 4) {
-        showError(t('maxGuests'));
-        return;
-      }
-      guests.push({
-        firstName: '',
-        lastName: '',
-        dateOfBirth: '',
-        placeOfBirth: '',
-        gender: '',
-        nationality: '',
-        documentType: '',
-        documentNumber: '',
-        issuingAuthority: '',
-        placeOfIssue: ''
-      });
-      renderGuestFields();
+function drawStay() {
+  $('stay').innerHTML =
+    (suiteFixed ? '<p class="full"><b>' + esc(t(stay.suite)) + '</b></p>' : radios('suite', t('apartment'), ['pietra', 'cielo', 'villa'], stay.suite, 'full', 'apts'))
+    + input('checkin', t('checkin'), stay.checkin, 'type="date" min="' + localDay(-7) + '"')
+    + input('checkout', t('checkout'), stay.checkout, 'type="date" min="' + (stay.checkin || localDay(-6)) + '"')
+    + '<div class="full"><span class="field"><span>' + esc(t('count')) + '</span></span><div class="count">'
+    + '<button type="button" data-count="-1" aria-label="' + esc(t('fewer')) + '"' + (stay.partySize <= 1 ? ' disabled' : '') + '>−</button><b aria-live="polite">' + stay.partySize + '</b>'
+    + '<button type="button" data-count="1" aria-label="' + esc(t('more')) + '"' + (stay.partySize >= (MAX[stay.suite] || 6) ? ' disabled' : '') + '>+</button></div><p class="hint">' + esc(t('countHint')) + '</p></div>'
+    + (stay.partySize > 1 ? radios('travellingAs', t('as'), ['family', 'group'], stay.travellingAs, 'full') : '');
+}
+
+function drawPeople() {
+  $('people').innerHTML = people.map(function(p, i) {
+    var k = i + '.', months = [];
+    for (var m = 0; m < 12; m++) months.push(option(m + 1, capitals(new Date(2024, m, 1).toLocaleDateString(lang, {month: 'long'})), p.month));
+    var head = '<div class="p-head"><h2>' + esc(t('person', {n: i + 1})) + '</h2>'
+      + (i ? '<button type="button" class="link" data-later="' + i + '">' + esc(t(p.later ? 'back' : 'later')) + '</button>' : '') + '</div>';
+    if (p.later) return '<section>' + head + '<p class="hint">' + esc(t('laterText')) + '</p></section>';
+    return '<section>' + head + '<p class="hint" style="margin:-6px 0 16px">' + esc(t('asDoc')) + (i ? '' : ' ' + esc(t('main'))) + '</p><div class="grid">'
+      + input(k + 'firstName', t('firstName'), p.firstName, 'type="text" maxlength="60" autocomplete="' + (i ? 'off' : 'given-name') + '"')
+      + input(k + 'lastName', t('lastName'), p.lastName, 'type="text" maxlength="60" autocomplete="' + (i ? 'off' : 'family-name') + '"')
+      + wrap(k + 'dateOfBirth', t('birth'), '<div class="birth">'
+        + '<input class="input" type="text" inputmode="numeric" maxlength="2" data-set="' + k + 'day" value="' + esc(p.day) + '" placeholder="' + esc(t('day')) + '" aria-label="' + esc(t('day')) + '">'
+        + '<select class="input" data-set="' + k + 'month" aria-label="' + esc(t('month')) + '"><option value="">' + esc(t('month')) + '</option>' + months.join('') + '</select>'
+        + '<input class="input" type="text" inputmode="numeric" maxlength="4" data-set="' + k + 'year" value="' + esc(p.year) + '" placeholder="' + esc(t('year')) + '" aria-label="' + esc(t('year')) + '"></div>', 'full', 'fieldset')
+      + radios(k + 'gender', t('gender'), ['F', 'M'], p.gender, 'full')
+      + select(k + 'citizenship', t('citizenship'), countryOptions(p.citizenship), 'full')
+      + select(k + 'birthCountry', t('birthCountry'), countryOptions(p.birthCountry), 'full')
+      + (p.birthCountry === 'IT' ? input(k + 'birthTown', t('birthTown'), p.birthTown, 'type="text" maxlength="80" autocomplete="off"') + input(k + 'birthProvince', t('birthProvince'), p.birthProvince, 'type="text" maxlength="2" autocapitalize="characters" autocomplete="off" placeholder="LE"') : '')
+      + (i ? '' : '<div class="grid full doc">' + radios('0.documentType', t('documentType'), ['passport', 'idCard'], p.documentType, 'full')
+        + input('0.documentNumber', t('documentNumber'), p.documentNumber, 'type="text" maxlength="20" autocapitalize="characters" autocomplete="off" spellcheck="false"', 'full')
+        + select('0.issueCountry', t('issueCountry'), countryOptions(p.issueCountry), 'full')
+        + (p.issueCountry === 'IT' ? input('0.issueTown', t('issueTown'), p.issueTown, 'type="text" maxlength="80" autocomplete="off"', 'full') : '') + '</div>')
+      + '</div></section>';
+  }).join('');
+}
+
+function draw() {
+  document.documentElement.lang = lang;
+  document.title = t('title') + ' - Mare Mediterraneo';
+  $('langs').innerHTML = Object.keys(TEXT).map(function(l) { return '<button type="button" data-lang="' + l + '" lang="' + l + '" aria-pressed="' + (l === lang) + '">' + l.toUpperCase() + '</button>'; }).join('');
+  document.querySelectorAll('[data-t]').forEach(function(el) { el.textContent = t(el.dataset.t); });
+  drawStay();
+  drawPeople();
+}
+
+function birthDate(p) {
+  var d = Number(p.day), m = Number(p.month), y = Number(p.year), date = new Date(Date.UTC(y, m - 1, d));
+  if (!d || !m || !(y >= 1900) || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return '';
+  return date.toISOString().slice(0, 10);
+}
+var LATIN = /^\p{Script=Latin}[\p{Script=Latin}\p{M}\s.,'’‘`()\/-]*$/u;
+
+function check() {
+  errors = {};
+  function need(path, value, valid, message) {
+    value = (value || '').trim();
+    if (!value) errors[path] = 'needed';
+    else if (valid && !valid.test(value)) errors[path] = message;
+  }
+  need('suite', stay.suite);
+  need('checkin', stay.checkin);
+  need('checkout', stay.checkout);
+  if (stay.checkin && (stay.checkin < localDay(-7) || stay.checkin > localDay(730))) errors.checkin = 'badDate';
+  if (stay.checkin && stay.checkout && stay.checkout <= stay.checkin) errors.checkout = 'badOut';
+  else if (stay.checkin && stay.checkout && new Date(stay.checkout) - new Date(stay.checkin) > 90 * 86400000) errors.checkout = 'badDate';
+  if (people.filter(function(p) { return !p.later; }).length > 1) need('travellingAs', stay.travellingAs);
+  people.forEach(function(p, i) {
+    if (p.later) return;
+    var k = i + '.', born = birthDate(p);
+    need(k + 'firstName', p.firstName, LATIN, 'latin');
+    need(k + 'lastName', p.lastName, LATIN, 'latin');
+    need(k + 'gender', p.gender);
+    if (!p.day && !p.month && !p.year) errors[k + 'dateOfBirth'] = 'needed';
+    else if (!born || born > (stay.checkin || localDay(0))) errors[k + 'dateOfBirth'] = 'badDate';
+    need(k + 'citizenship', p.citizenship);
+    need(k + 'birthCountry', p.birthCountry);
+    if (p.birthCountry === 'IT') {
+      need(k + 'birthTown', p.birthTown, LATIN, 'latin');
+      need(k + 'birthProvince', p.birthProvince, /^[A-Za-z]{2}$/, 'badProvince');
     }
+    if (i) return;
+    var arrival = stay.checkin || localDay(0);
+    if (born && born > (arrival.slice(0, 4) - 18) + arrival.slice(4)) errors['0.dateOfBirth'] = 'adult';
+    need('0.documentType', p.documentType);
+    need('0.documentNumber', p.documentNumber, /^(?=.*\d)[A-Za-z0-9 .\/-]{4,20}$/, 'badNumber');
+    need('0.issueCountry', p.issueCountry);
+    if (p.issueCountry === 'IT') need('0.issueTown', p.issueTown, LATIN, 'latin');
+  });
+  return !Object.keys(errors).length;
+}
+function showErrors() {
+  drawStay();
+  drawPeople();
+  alertText('fix');
+  var first = document.querySelector('.wrong .input,.wrong input');
+  if (first) { first.focus({preventScroll: true}); first.closest('.field').scrollIntoView({block: 'center'}); }
+}
+function alertText(key) { $('alert').hidden = !key; $('alert').textContent = key ? t(key) : ''; $('alert').dataset.key = key || ''; }
 
-    function removeGuest(index) {
-      guests.splice(index, 1);
-      renderGuestFields();
-    }
+async function send(e) {
+  e.preventDefault();
+  if (!check()) { showErrors(); return; }
+  alertText('');
+  var here = people.filter(function(p) { return !p.later; });
+  var fields = ['firstName', 'lastName', 'gender', 'birthCountry', 'birthTown', 'birthProvince', 'citizenship', 'documentType', 'documentNumber', 'issueCountry', 'issueTown'];
+  var guests = here.map(function(p) {
+    var g = {dateOfBirth: birthDate(p)};
+    fields.forEach(function(f) { if (p[f]) g[f] = p[f].trim(); });
+    if (g.birthProvince) g.birthProvince = g.birthProvince.toUpperCase();
+    return g;
+  });
+  $('send').disabled = true;
+  $('send').textContent = t('sending');
+  try {
+    var r = await fetch(API, {
+      method: 'POST', headers: {'Content-Type': 'application/json', 'apikey': KEY, 'Authorization': 'Bearer ' + KEY},
+      body: JSON.stringify(Object.assign({action: 'register_guests', guests: guests}, stay))
+    });
+    var out = await r.json().catch(function() { return {}; });
+    if (r.ok) { finished(guests); return; }
+    if (out.code === 'bad_guest') {
+      errors[people.indexOf(here[out.guest]) + '.' + out.field] = 'needed';
+      showErrors();
+    } else if (out.code === 'bad_dates') { errors.checkin = 'badDate'; showErrors(); }
+    else alertText(out.code === 'too_many' ? 'tooMany' : 'failed');
+  } catch (err) { alertText('failed'); }
+  finally { $('send').disabled = false; $('send').textContent = t('send'); }
+}
 
-    function renderGuestFields() {
-      const container = document.getElementById('guestsContainer');
-      container.innerHTML = '';
+function finished(guests) {
+  changed = false;
+  sent = sent.concat(guests.map(function(g) { return g.firstName + ' ' + g.lastName; }));
+  var missing = Math.max(0, stay.partySize - sent.length), names = sent.join(', ');
+  $('done').innerHTML = '<h1>' + esc(t('thanks')) + '</h1><p>' + esc(t(missing ? 'donePart' : 'doneAll', {names: names, n: missing, total: people.length})) + '</p>'
+    + (missing ? '<button type="button" class="link" id="again">' + esc(t('add')) + '</button>' : '');
+  // A later form holds one person; the number staying keeps its value
+  people = people.map(function(_, i) { return i ? {later: true} : {}; });
+  $('form').hidden = true;
+  $('done').hidden = false;
+  $('done').focus();
+  window.scrollTo(0, 0);
+}
 
-      guests.forEach((guest, index) => {
-        const card = document.createElement('div');
-        card.className = 'guest-card';
-        
-        card.innerHTML = `
-          <div class="guest-card-header">
-            <div class="guest-card-title">${t('guestTitle')} ${index + 1}</div>
-            ${guests.length > 1 ? `<button type="button" class="remove-guest-btn" onclick="removeGuest(${index})">${t('remove')}</button>` : ''}
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label">${t('firstName')} *</label>
-              <input type="text" class="form-input" placeholder="John" value="${esc(guest.firstName)}" onchange="guests[${index}].firstName = this.value" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label">${t('lastName')} *</label>
-              <input type="text" class="form-input" placeholder="Doe" value="${esc(guest.lastName)}" onchange="guests[${index}].lastName = this.value" required>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label">${t('dateOfBirth')} *</label>
-              <input type="date" class="form-input" value="${esc(guest.dateOfBirth)}" onchange="guests[${index}].dateOfBirth = this.value" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label">${t('placeOfBirth')} *</label>
-              <input type="text" class="form-input" placeholder="London, UK" value="${esc(guest.placeOfBirth)}" onchange="guests[${index}].placeOfBirth = this.value" required>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label">${t('gender')} *</label>
-              <select class="form-select" onchange="guests[${index}].gender = this.value" required>
-                <option value="">Select...</option>
-                <option value="M" ${guest.gender === 'M' ? 'selected' : ''}>${t('male')}</option>
-                <option value="F" ${guest.gender === 'F' ? 'selected' : ''}>${t('female')}</option>
-                <option value="O" ${guest.gender === 'O' ? 'selected' : ''}>${t('other')}</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label">${t('nationality')} *</label>
-              <input type="text" class="form-input" placeholder="Italian" value="${esc(guest.nationality)}" onchange="guests[${index}].nationality = this.value" required>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label">${t('documentType')} *</label>
-              <select class="form-select" onchange="guests[${index}].documentType = this.value" required>
-                <option value="">Select...</option>
-              <option value="passport" ${guest.documentType === 'passport' ? 'selected' : ''}>${t('passport')}</option>
-              <option value="idCard" ${guest.documentType === 'idCard' ? 'selected' : ''}>${t('idCard')}</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label">${t('documentNumber')} *</label>
-              <input type="text" class="form-input" placeholder="AB123456" value="${esc(guest.documentNumber)}" onchange="guests[${index}].documentNumber = this.value" required>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label">${t('issuingAuthority')} *</label>
-              <input type="text" class="form-input" placeholder="UK Home Office" value="${esc(guest.issuingAuthority)}" onchange="guests[${index}].issuingAuthority = this.value" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label">${t('placeOfIssue')} *</label>
-              <input type="text" class="form-input" placeholder="London" value="${esc(guest.placeOfIssue)}" onchange="guests[${index}].placeOfIssue = this.value" required>
-            </div>
-          </div>
-        `;
-
-        container.appendChild(card);
-      });
-
-      document.getElementById('guestCountText').textContent = t('guestCount', { n: guests.length });
-      document.getElementById('addGuestBtn').disabled = guests.length >= 4;
-    }
-
-    async function submitForm(event) {
-      event.preventDefault();
-
-      if (!currentRegistration) {
-        showError('Registration data lost. Please reload the page.');
-        return;
-      }
-
-      if (guests.length === 0) {
-        showError('Please add at least one guest.');
-        return;
-      }
-
-      for (let guest of guests) {
-        if (!guest.firstName || !guest.lastName || !guest.dateOfBirth || !guest.placeOfBirth ||
-            !guest.gender || !guest.nationality || !guest.documentType || !guest.documentNumber ||
-            !guest.issuingAuthority || !guest.placeOfIssue) {
-          showError('Please fill in all required fields for all guests.');
-          return;
-        }
-      }
-
-      const submitBtn = document.getElementById('submitBtn');
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span class="loading"></span>Submitting...';
-
-      try {
-        await guestApi('registration_submit', { token: getQueryParam('token'), guests });
-
-        document.getElementById('registrationForm').style.display = 'none';
-        document.getElementById('errorBox').style.display = 'none';
-        document.getElementById('successBox').textContent = t('success');
-        document.getElementById('successBox').style.display = 'block';
-
-      } catch (e) {
-        console.error('Error:', e);
-        showError(e.message);
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = t('submit');
-      }
-    }
-
-    function showError(msg) {
-      const errorBox = document.getElementById('errorBox');
-      errorBox.textContent = msg;
-      errorBox.style.display = 'block';
-      window.scrollTo(0, 0);
-    }
-
-    loadRegistration();
-  </script>
+document.addEventListener('input', function(e) {
+  var path = e.target.dataset.set;
+  if (!path) return;
+  changed = true;
+  var parts = path.split('.'), value = e.target.value;
+  if (parts.length === 2) people[parts[0]][parts[1]] = value; else stay[path] = value;
+  var box = e.target.closest('.field');
+  delete errors[box.dataset.path];
+  box.classList.remove('wrong');
+  // These fields decide which others are shown
+  if (/^\d+\.(birthCountry|issueCountry)$/.test(path)) { drawPeople(); refocus(path); }
+  if (path === 'suite') { setCount(Math.min(stay.partySize, MAX[stay.suite])); refocus(path); }
+  if (path === 'checkin') document.querySelector('[data-set=checkout]').min = value;
+});
+function refocus(path) { var el = document.querySelector('[data-set="' + path + '"]:checked') || document.querySelector('[data-set="' + path + '"]'); if (el) el.focus({preventScroll: true}); }
+function setCount(n) {
+  stay.partySize = n;
+  while (people.length < n) people.push({});
+  people.length = n;
+  if (n === 1) stay.travellingAs = '';
+  drawStay();
+  drawPeople();
+}
+document.addEventListener('click', function(e) {
+  var el = e.target.closest('button');
+  if (!el) return;
+  if (el.dataset.lang) {
+    lang = el.dataset.lang;
+    draw();
+    if ($('alert').dataset.key) alertText($('alert').dataset.key);
+    document.querySelector('[data-lang=' + lang + ']').focus();
+  }
+  if (el.dataset.count) {
+    setCount(stay.partySize + Number(el.dataset.count));
+    var again = document.querySelector('[data-count="' + el.dataset.count + '"]');
+    if (!again.disabled) again.focus({preventScroll: true});
+  }
+  if (el.dataset.later) {
+    var p = people[el.dataset.later];
+    p.later = !p.later;
+    drawPeople();
+    document.querySelector('[data-later="' + el.dataset.later + '"]').focus({preventScroll: true});
+  }
+  if (el.id === 'again') { $('done').hidden = true; $('form').hidden = false; draw(); window.scrollTo(0, 0); }
+});
+$('form').addEventListener('submit', send);
+window.addEventListener('beforeunload', function(e) { if (changed) e.preventDefault(); });
+draw();
+</script>
 </body>
 </html>

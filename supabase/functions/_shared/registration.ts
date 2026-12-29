@@ -1,0 +1,72 @@
+// Checks the guest registration form. It asks only for what the Italian police report (Alloggiati Web) needs:
+// the document only for the first person of each form, and no photos.
+import { PublicError, text } from "./http.ts";
+import { daysBetween, MAX_GUESTS, parseSuite, type Suite, today } from "./booking.ts";
+
+// deno-lint-ignore no-explicit-any
+type Body = Record<string, any>;
+export interface Registration {
+  suite: Suite; checkin: string; checkout: string; partySize: number;
+  travellingAs: "family" | "group" | null; guests: Record<string, string>[];
+}
+
+// Babies are registered too, but they are often not counted in the booking.
+export const maxPeople = (suite: Suite) => MAX_GUESTS[suite] + 2;
+
+function isDate(d: unknown): d is string {
+  if (typeof d !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const t = Date.parse(d + "T00:00:00Z");
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d;
+}
+
+export function parseRegistration(body: Body): Registration {
+  const suite = parseSuite(body.suite);
+  const { checkin, checkout } = body;
+  if (!isDate(checkin) || !isDate(checkout) || checkout <= checkin) throw new PublicError("bad_dates", "Please choose valid dates.");
+  const ahead = daysBetween(today(), checkin);
+  if (ahead < -7 || ahead > 730 || daysBetween(checkin, checkout) > 90) {
+    throw new PublicError("bad_dates", "Please check your arrival and departure dates.");
+  }
+  const partySize = Number(body.partySize);
+  const list = Array.isArray(body.guests) ? body.guests : [];
+  if (!Number.isInteger(partySize) || partySize < 1 || partySize > maxPeople(suite) || !list.length || list.length > partySize) {
+    throw new PublicError("bad_guests", "Please check the number of people.");
+  }
+  const guests = list.map((g: Body, i: number) => parseGuest(g ?? {}, i, checkin));
+  const travellingAs = list.length === 1 ? null : body.travellingAs === "family" ? "family" : "group";
+  return { suite, checkin, checkout, partySize, travellingAs, guests };
+}
+
+function parseGuest(g: Body, index: number, checkin: string): Record<string, string> {
+  const wrong = (field: string) => {
+    throw new PublicError("bad_guest", "Please check the details of person " + (index + 1) + ".", 400, { guest: index, field });
+  };
+  const out: Record<string, string> = {};
+  const read = (field: string, max: number, valid: RegExp) => {
+    out[field] = text(g[field], max);
+    if (!valid.test(out[field])) wrong(field);
+  };
+  // The police system takes Latin letters only.
+  const name = /^\p{Script=Latin}[\p{Script=Latin}\p{M}\s.,'’‘`()\/-]*$/u;
+  const country = /^[A-Z]{2}$/;
+  read("firstName", 60, name);
+  read("lastName", 60, name);
+  read("gender", 1, /^[MF]$/);
+  out.dateOfBirth = text(g.dateOfBirth, 10);
+  if (!isDate(out.dateOfBirth) || out.dateOfBirth < "1900-01-01" || out.dateOfBirth > checkin) wrong("dateOfBirth");
+  read("birthCountry", 2, country);
+  if (out.birthCountry === "IT") {
+    read("birthTown", 80, name);
+    read("birthProvince", 2, /^[A-Z]{2}$/);
+  }
+  read("citizenship", 2, country);
+  if (index === 0) {
+    const adult = `${Number(checkin.slice(0, 4)) - 18}${checkin.slice(4)}`;
+    if (out.dateOfBirth > adult) wrong("dateOfBirth");
+    read("documentType", 10, /^(passport|idCard)$/);
+    read("documentNumber", 20, /^(?=.*\d)[A-Za-z0-9 .\/-]{4,20}$/);
+    read("issueCountry", 2, country);
+    if (out.issueCountry === "IT") read("issueTown", 80, name);
+  }
+  return out;
+}

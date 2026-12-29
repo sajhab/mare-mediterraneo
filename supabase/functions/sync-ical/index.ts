@@ -1,7 +1,7 @@
 // Makes the bookings and blocked dates match the Airbnb and Booking.com calendars saved in the admin page.
 // Runs on a timer (see sql/04_calendar_schedule.sql) or when the signed-in admin clicks Sync Now.
 // Send {"preview": true} to see what would change without saving it.
-import { CORS, errorResponse, json, PublicError, requireAdmin, serviceClient } from "../_shared/http.ts";
+import { CORS, errorResponse, json, PublicError, requireTimerOrAdmin, serviceClient } from "../_shared/http.ts";
 import { suiteLabel, type Suite } from "../_shared/booking.ts";
 import { esc, FROM, OWNER_EMAIL, sendEmails } from "../_shared/emails.ts";
 
@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     if (req.method !== "POST") throw new PublicError("bad_method", "Method not allowed", 405);
-    await requireTimerOrAdmin(req);
+    await requireTimerOrAdmin(req, db);
     const { preview = false } = await req.json().catch(() => ({}));
 
     const { data, error } = await db.from("settings").select("value").eq("key", "ical").maybeSingle();
@@ -59,14 +59,6 @@ Deno.serve(async (req) => {
     return errorResponse(err);
   }
 });
-
-async function requireTimerOrAdmin(req: Request) {
-  const key = req.headers.get("x-calendar-key");
-  if (!key) return await requireAdmin(req, db);
-  const { data, error } = await db.rpc("is_calendar_key", { p_key: key });
-  if (error) throw error;
-  if (!data) throw new PublicError("bad_key", "Not allowed.", 401);
-}
 
 /** The link was removed: its blocked dates go, its bookings stay. */
 async function forget(feed: string) {

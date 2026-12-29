@@ -2,9 +2,10 @@
 // A guest proves a booking is theirs with their email and booking reference.
 import { CORS, email, errorResponse, json, language, limit, PublicError, serviceClient, text } from "../_shared/http.ts";
 import {
-  checkCoupon, checkDates, daysBetween, isHighSeason, loadPrices, parseSuite, quoteStay, requireAvailable, today,
+  checkCoupon, checkDates, daysBetween, isHighSeason, loadPrices, parseSuite, quoteStay, requireAvailable, SUITE_NAMES, today,
 } from "../_shared/booking.ts";
-import { type BookingRow, cancelEmails, changeEmails, registrationEmail, sendEmails } from "../_shared/emails.ts";
+import { type BookingRow, cancelEmails, changeEmails, OWNER_EMAIL, sendEmails } from "../_shared/emails.ts";
+import { parseRegistration } from "../_shared/registration.ts";
 import { couponEmail } from "../_shared/coupon-email.ts";
 
 const db = serviceClient();
@@ -158,28 +159,22 @@ const actions: Record<string, (req: Request, body: Body) => Promise<unknown>> = 
     return { pct: await checkCoupon(db, text(body.code, 20).toUpperCase()) };
   },
 
-  async registration_open(req, body) {
-    const r = await findRegistration(req, body);
-    return { suite: r.suite, checkin: r.checkin, checkout: r.checkout };
-  },
-
-  async registration_submit(req, body) {
-    const r = await findRegistration(req, body);
-    const list = Array.isArray(body.guests) ? body.guests : [];
-    if (list.length < 1 || list.length > 4) throw new PublicError("bad_guests", "Please add between 1 and 4 guests.");
-    const guests = list.map((g: Body) =>
-      Object.fromEntries(GUEST_FIELDS.map((key) => {
-        const value = text(g?.[key], 200);
-        if (!value) throw new PublicError("bad_guests", "Please fill in all required fields for all guests.");
-        return [key, value];
-      }))
-    );
-    const { data, error } = await db.from("guest_registrations")
-      .update({ guests, submitted_at: new Date().toISOString() })
-      .eq("id", r.id).is("submitted_at", null).select("id");
+  // Answers the same whether or not a booking fits: the link is public and must not tell who is staying.
+  async register_guests(req, body) {
+    await limit(req, db, "registration", 20, 3600);
+    const r = parseRegistration(body);
+    const stay = { suite: SUITE_NAMES[r.suite], checkin: r.checkin, checkout: r.checkout };
+    const { data: booking_id, error: matchError } = await db.rpc("match_registration", {
+      p_suite: stay.suite, p_checkin: r.checkin, p_checkout: r.checkout,
+    });
+    if (matchError) throw matchError;
+    // Always a new row, so nobody can overwrite what a guest has sent.
+    const { error } = await db.from("guest_registrations").insert({
+      ...stay, booking_id, guests: r.guests, party_size: r.partySize, travelling_as: r.travellingAs,
+      guest_name: `${r.guests[0].firstName} ${r.guests[0].lastName}`,
+      registration_token: `reg_${crypto.randomUUID()}`, owner_email: OWNER_EMAIL, submitted_at: new Date().toISOString(),
+    });
     if (error) throw error;
-    if (!data.length) throw new PublicError("already_submitted", "This registration has already been submitted. Thank you!", 409);
-    await sendEmails([registrationEmail(r, guests)]);
     return { ok: true };
   },
 
@@ -206,27 +201,6 @@ const actions: Record<string, (req: Request, body: Body) => Promise<unknown>> = 
     return { id: data.id };
   },
 };
-
-const GUEST_FIELDS = [
-  "firstName", "lastName", "dateOfBirth", "placeOfBirth", "gender", "nationality",
-  "documentType", "documentNumber", "issuingAuthority", "placeOfIssue",
-];
-
-async function findRegistration(req: Request, body: Body) {
-  await limit(req, db, "registration", 30, 600);
-  const token = text(body.token, 100);
-  const { data, error } = await db.from("guest_registrations")
-    .select("id,suite,checkin,checkout,expires_at,submitted_at").eq("registration_token", token).maybeSingle();
-  if (error) throw error;
-  if (!token || !data) throw new PublicError("not_found", "Registration not found. Please check your link.", 404);
-  if (data.submitted_at) {
-    throw new PublicError("already_submitted", "This registration has already been submitted. Thank you!", 409);
-  }
-  if (data.expires_at && Date.parse(data.expires_at) < Date.now()) {
-    throw new PublicError("expired", "This registration link has expired. Please contact the property to register your guests.", 410);
-  }
-  return data;
-}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });

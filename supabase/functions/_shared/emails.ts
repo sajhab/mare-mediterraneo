@@ -172,34 +172,28 @@ export function cancelEmails(booking: BookingRow, refundAmount: number, eligible
   ];
 }
 
-export function registrationEmail(
-  stay: { suite: string; checkin: string; checkout: string },
-  guests: Record<string, string>[],
-): Email {
-  const long = (d: string) =>
-    new Date(d + "T00:00:00Z").toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
-  const row = (label: string, value: string) =>
-    `<tr><td style="font-weight:bold;color:#666;width:40%">${label}:</td><td>${esc(value)}</td></tr>`;
-  const guestHtml = guests.map((g, i) => `
-    <div style="margin-bottom:20px;padding-bottom:15px;border-bottom:1px solid #eee">
-      <h4 style="color:#C8963E;margin:0 0 12px;font-size:14px">Guest ${i + 1}: ${esc(g.firstName)} ${esc(g.lastName)}</h4>
-      <table style="width:100%;font-size:12px;line-height:1.8">
-        ${row("Date of Birth", g.dateOfBirth)}${row("Place of Birth", g.placeOfBirth)}
-        ${row("Gender", g.gender === "M" ? "Male" : g.gender === "F" ? "Female" : "Other")}${row("Nationality", g.nationality)}
-        ${row("Document Type", g.documentType)}${row("Document Number", g.documentNumber)}
-        ${row("Issuing Authority", g.issuingAuthority)}${row("Place of Issue", g.placeOfIssue)}
-      </table>
-    </div>`).join("");
+export interface ChaseRow {
+  id: number; suite: Suite; source: string; guest: string; checkin: string; checkout: string; people: number; party_size: number | null;
+}
+
+/** Stays that start soon and still miss guest details. It carries no document data. */
+export function chaseEmail(stays: ChaseRow[]): Email {
+  const day = (d: string) =>
+    new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  const through: Record<string, string> = { airbnb: "Airbnb", booking: "Booking.com" };
+  const link = { pietra: "terra", cielo: "mare", villa: "villa" };
+  const rows = stays.map((s) => {
+    const url = `${SITE_URL}/register.html?a=${link[s.suite]}&in=${s.checkin}&out=${s.checkout}`;
+    return `<li style="margin-bottom:16px"><strong>${suiteLabel(s.suite)}</strong>, arrives ${day(s.checkin)}<br>
+      ${esc(s.guest)}, ${through[s.source] ?? "booked directly"}<br>
+      ${s.people ? `Filled in for ${s.people} of ${s.party_size} people` : "Nobody has filled in the form"}<br>
+      Link to send again: <a href="${url}">${url.replaceAll("&", "&amp;")}</a></li>`;
+  });
   return {
     from: FROM, to: OWNER_EMAIL,
-    subject: `✓ Guest Registration: ${guests.length} guest(s) for ${stay.suite}`,
-    html: `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#333;max-width:600px;margin:0 auto">
-      <h2 style="background:#0A0A12;color:#C8B99A;padding:20px;text-align:center;font-style:italic;font-size:20px;margin:0">✓ Guest Registration Received</h2>
-      <p><strong>Suite:</strong> ${esc(stay.suite)}<br><strong>Check-in:</strong> ${long(stay.checkin)}<br>
-      <strong>Check-out:</strong> ${long(stay.checkout)}<br><strong>Number of Guests:</strong> ${guests.length}</p>
-      ${guestHtml}
-      <p><strong>Next steps</strong><br>1. Verify the original documents at check-in<br>
-      2. Submit guest information to AlloggiatiWeb for police registration</p>
-    </div>`,
+    subject: `[Mare Med] Guest details missing for ${stays.length === 1 ? "1 arrival" : `${stays.length} arrivals`}`,
+    html: `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#333;max-width:600px">
+      <h2>Guest details are missing</h2><ul>${rows.join("")}</ul>
+      <p><a href="${SITE_URL}/admin.html#guest-ids">Open the guest forms in admin</a></p></div>`,
   };
 }
