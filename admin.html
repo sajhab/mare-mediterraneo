@@ -168,29 +168,44 @@ tr.off td{color:var(--muted)}
 td button.name{font-weight:500;overflow-wrap:anywhere}
 
 /* Prices */
-.year{position:relative;height:52px;background:var(--raised);border-radius:8px;overflow:hidden;margin-top:8px}
-.year div{position:absolute;top:0;bottom:0;background:var(--gold);color:var(--on-gold);padding:0 8px;font-size:14px;font-weight:600;line-height:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:2px solid var(--panel)}
-.year div.clash{background:var(--bad)}
-.year div.off{background:var(--raised);color:var(--soft);font-weight:400}
-.year-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:14px;color:var(--muted);margin-top:6px}
-.price-row{display:grid;grid-template-columns:minmax(150px,1.6fr) minmax(176px,1.5fr) minmax(176px,1.5fr) repeat(3,minmax(84px,1fr)) 72px 44px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.price-head{border:0;padding:0 0 8px;color:var(--soft);font-size:15px}
-.price-row .wide{grid-column:span 3}
+.prices-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 20px;align-items:start}
+@media(min-width:1500px){.prices-grid{grid-template-columns:minmax(0,1fr) 340px}.prices-side{position:sticky;top:20px}}
+.prices-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 20px;align-items:start}
+.price-tools{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.price-tools label{display:flex;align-items:center;gap:10px}
+.price-tools label .input{width:72px}
+.price-tools .chips{background:none}
+.price-note{color:var(--soft);font-size:15px;margin:10px 0 14px}
+.price-row{display:grid;grid-template-columns:minmax(140px,1.7fr) repeat(3,minmax(136px,1fr)) 64px 60px;gap:4px 16px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
+.price-head{border:0;padding:0 0 6px;color:var(--soft);font-size:15px;line-height:1.35;align-items:end}
+.price-head b{display:block;color:var(--text);font-weight:600;font-size:16px}
+.price-head .pair{display:grid;grid-template-columns:72px 1fr;gap:0 10px}
+.price-head .pair b{grid-column:1/-1}
+.price-row b{font-weight:600}
+.s-title{min-width:0;line-height:1.3;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+.s-title b{min-width:76px}
+.s-title b,.s-title span{overflow-wrap:anywhere}
+.s-title span{color:var(--soft);font-size:15px}
+.price-row .field{display:grid;grid-template-columns:72px 1fr;gap:0 10px;align-items:center}
+.price-row .nights{grid-template-columns:64px}
 .price-row .field>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.season .check{min-height:32px;font-size:15px;color:var(--soft);margin-top:4px}
-.season.closed :is(.euro,.nights){visibility:hidden}
-@media(max-width:1180px){.season.closed :is(.euro,.nights){display:none}}
-.season-day{display:grid;grid-template-columns:58px minmax(0,1fr);gap:6px}
-.season-day .input{padding:8px 2px 8px 6px}
-.web-off{display:grid;gap:12px 24px;align-items:end}
-@media(min-width:700px){.web-off{grid-template-columns:220px minmax(0,1fr)}}
-.net{font-size:14px;line-height:1.45;color:var(--muted)}
-.net b{color:var(--text);font-weight:600}
+.price-row .input{min-height:40px;padding:6px 10px;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.price-row .input::-webkit-inner-spin-button{display:none}
+.net{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+.s-shut{display:none;grid-column:span 4;color:var(--soft)}
+.season.closed .s-shut{display:block}
+.season.closed :is(.euro,.nights){display:none}
+.s-edit{min-height:40px;color:var(--gold);text-align:right;text-decoration:underline;text-underline-offset:3px}
+.s-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px 16px;align-items:end;background:var(--raised);border-radius:10px;padding:16px;margin:4px 0 12px}
+.s-more .input{background:var(--panel)}
+.season-day{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px}
+.season-day .input{padding:8px 4px 8px 8px}
+.standard{border-top:1px solid var(--line)}
+.standard summary{cursor:pointer;padding:12px 0;color:var(--soft)}
+.standard .price-row{border:0;padding-bottom:12px}
 .euro{position:relative}
-.euro .input{padding-left:28px}
-.euro::before{content:'€';position:absolute;left:12px;bottom:10px;color:var(--muted)}
-.price-row .euro::before{content:none}
-.price-row .euro .input{padding-left:12px}
+.form .euro .input{padding-left:28px}
+.form .euro::before{content:'€';position:absolute;left:12px;bottom:10px;color:var(--muted)}
 .save-bar{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;gap:12px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .save-bar.on{position:sticky;bottom:16px;z-index:10;background:var(--raised);box-shadow:0 12px 32px rgba(0,0,0,.45)}
 .save-bar .error{margin:0}
@@ -230,19 +245,15 @@ dialog[open]{animation:rise .22s var(--ease)}
 .msg.guest small{color:var(--soft)}
 .toast{position:fixed;inset:auto auto 32px 50%;transform:translateX(-50%);max-width:calc(100vw - 32px);width:max-content;background:var(--text);color:var(--night);border:0;padding:12px 20px;border-radius:10px;font-weight:500}
 
-@media(max-width:1180px){
+@media(max-width:1140px){
   .price-head{display:none}
-  .price-row{grid-template-columns:repeat(3,minmax(0,1fr)) ;padding:20px 0}
-  .price-row .wide,.price-row .s-name{grid-column:1/-1}
-  .price-row .s-from,.price-row .s-to{grid-column:span 3}
-  .price-row .nights{grid-column:1/-1}
-  .price-row .s-del{grid-column:1/-1;width:auto;justify-self:start;padding:8px 16px}
-  .price-row .s-del .sr{position:static;width:auto;height:auto;clip-path:none}
+  .price-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 0}
+  .s-title{grid-column:1/4}
+  .s-edit,.price-row .input{min-height:44px}
+  .price-tools .chip{padding:4px 7px;font-size:15px}
+  .price-row .field,.price-row .nights{order:1;grid-template-columns:minmax(0,1fr);gap:4px;align-self:start}
   .price-row .field>span{position:static;width:auto;height:auto;clip-path:none}
-}
-@media(min-width:620px) and (max-width:1180px){
-  .price-row{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .price-row .euro,.price-row .nights{grid-column:span 2}
+  .s-shut{order:1;grid-column:1/-1}
 }
 @media(max-width:900px){
   .side{transform:translateX(-100%);visibility:hidden;width:min(300px,86vw);transition:transform .3s var(--ease),visibility .3s}
@@ -431,49 +442,48 @@ dialog[open]{animation:rise .22s var(--ease)}
     <!-- PRICES -->
     <section id="panel-prices" class="tab-panel">
       <div class="page-head"><div><h1>Prices</h1><p>Type the prices you have on Airbnb. The website takes your discount off by itself.</p></div></div>
-      <div class="card">
-        <div class="card-head" style="margin-bottom:0"><h2>Your year</h2><span class="muted">Stronger gold means a higher price</span></div>
-        <div class="year" id="yearStrip"></div>
-        <div class="year-months" id="yearMonths" aria-hidden="true"></div>
-        <p class="soft" id="seasonSummary" style="margin:16px 0 0"></p>
-      </div>
-      <div class="card" data-form="prices">
-        <h2 style="margin-bottom:16px">Website discount</h2>
-        <div class="web-off">
-          <label class="field"><span>Taken off every night, in %</span><input type="number" inputmode="numeric" class="input" id="websiteDiscount" min="0" max="50"></label>
-          <p class="soft" id="discountNote"></p>
-        </div>
-      </div>
-      <div class="card" data-form="prices">
-        <h2>Nightly prices, as on Airbnb, and minimum nights</h2>
-        <p class="soft" style="margin:4px 0 16px">Seasons repeat every year. The first and last night are both included. The arrival date decides the minimum nights: a stay from 30 July to 4 August follows July.</p>
-        <div class="price-row price-head"><span>Season</span><span>First night</span><span>Last night</span><span>Pietra €</span><span>Cielo €</span><span>Villa €</span><span>Min nights</span><span></span></div>
-        <div class="price-row">
-          <div class="wide"><b class="strong">Standard price</b><br><span class="muted">Every night that is not in a season</span></div>
-          <label class="field euro"><span>Pietra</span><input type="number" inputmode="numeric" class="input" id="pricePietra" aria-label="Standard price, Suite Pietra"><small class="net"></small></label>
-          <label class="field euro"><span>Cielo</span><input type="number" inputmode="numeric" class="input" id="priceCielo" aria-label="Standard price, Suite Cielo"><small class="net"></small></label>
-          <label class="field euro"><span>Villa</span><input type="number" inputmode="numeric" class="input" id="priceVilla" aria-label="Standard price, Villa Completa"><small class="net"></small></label>
-          <label class="field nights"><span>Minimum nights</span><input type="number" inputmode="numeric" class="input" min="1" max="30" id="minStay" aria-label="Standard minimum nights"></label>
-        </div>
-        <div id="seasonList"></div>
-        <div class="save-row"><button class="btn btn-line" id="addSeasonBtn"><svg class="icon"><use href="#i-plus"/></svg>Add a season</button></div>
-      </div>
-      <div class="cols">
+      <div class="prices-grid">
         <div class="card" data-form="prices">
-          <h2 style="margin-bottom:16px">Cleaning fees</h2>
-          <div class="form">
-            <label class="field euro"><span>Cleaning, Pietra or Cielo</span><input type="number" inputmode="numeric" class="input" id="cleaningPietra"></label>
-            <label class="field euro"><span>Cleaning, Villa</span><input type="number" inputmode="numeric" class="input" id="cleaningVilla"></label>
+          <div class="price-tools">
+            <label>Website discount<input type="number" inputmode="numeric" class="input" id="websiteDiscount" min="0" max="50">%</label>
+            <div class="chips" id="netChips" role="group" aria-label="Shown beside each price">
+              <button class="chip" type="button" data-net="website" aria-pressed="true">Guest pays</button>
+              <button class="chip" type="button" data-net="keep" aria-pressed="false">You keep</button>
+              <button class="chip" type="button" data-net="airbnb" aria-pressed="false">Keep on Airbnb</button>
+            </div>
           </div>
+          <p class="price-note" id="discountNote" aria-live="polite"></p>
+          <div class="price-row price-head"><span>Season</span><span class="pair"><b>Pietra</b><span>Airbnb</span><span class="net-name"></span></span><span class="pair"><b>Cielo</b><span>Airbnb</span><span class="net-name"></span></span><span class="pair"><b>Villa</b><span>Airbnb</span><span class="net-name"></span></span><span>Min nights</span><span></span></div>
+          <div id="seasonList"></div>
+          <details class="standard" id="standardBox">
+            <summary id="standardNote">Standard price</summary>
+            <div class="price-row">
+              <div class="s-title"><b>Standard price</b><span>Nights outside every season</span></div>
+              <label class="field euro"><span>Pietra</span><input type="number" inputmode="numeric" class="input" id="pricePietra" aria-label="Standard price, Suite Pietra"><small class="net"></small></label>
+              <label class="field euro"><span>Cielo</span><input type="number" inputmode="numeric" class="input" id="priceCielo" aria-label="Standard price, Suite Cielo"><small class="net"></small></label>
+              <label class="field euro"><span>Villa</span><input type="number" inputmode="numeric" class="input" id="priceVilla" aria-label="Standard price, Villa Completa"><small class="net"></small></label>
+              <label class="field nights"><span>Min nights</span><input type="number" inputmode="numeric" class="input" min="1" max="30" id="minStay" aria-label="Standard minimum nights"></label>
+            </div>
+          </details>
+          <div class="save-row" style="margin-top:12px"><button class="btn btn-line" id="addSeasonBtn"><svg class="icon"><use href="#i-plus"/></svg>Add a season</button><p class="soft" id="seasonSummary" style="flex:1 1 300px"></p></div>
         </div>
-        <div class="card">
-          <h2 style="margin-bottom:16px">What would a guest pay?</h2>
-          <div class="form">
-            <label class="field"><span>Suite</span><select class="input" id="trySuite"><option value="pietra">Suite Pietra</option><option value="cielo">Suite Cielo</option><option value="villa">Villa Completa</option></select></label>
-            <label class="field"><span>Check-in</span><input type="date" class="input" id="tryIn"></label>
-            <label class="field"><span>Check-out</span><input type="date" class="input" id="tryOut"></label>
+        <div class="prices-side">
+          <div class="card">
+            <h2 style="margin-bottom:16px">What would a guest pay?</h2>
+            <div class="form">
+              <label class="field"><span>Suite</span><select class="input" id="trySuite"><option value="pietra">Suite Pietra</option><option value="cielo">Suite Cielo</option><option value="villa">Villa Completa</option></select></label>
+              <label class="field"><span>Check-in</span><input type="date" class="input" id="tryIn"></label>
+              <label class="field"><span>Check-out</span><input type="date" class="input" id="tryOut"></label>
+            </div>
+            <p class="soft" id="tryResult" style="margin-top:16px" aria-live="polite">Choose dates to check the total before you save.</p>
           </div>
-          <p class="soft" id="tryResult" style="margin-top:16px" aria-live="polite">Choose dates to check the total before you save.</p>
+          <div class="card" data-form="prices">
+            <h2 style="margin-bottom:16px">Cleaning fees</h2>
+            <div class="form">
+              <label class="field euro"><span>Pietra or Cielo</span><input type="number" inputmode="numeric" class="input" id="cleaningPietra"></label>
+              <label class="field euro"><span>Villa</span><input type="number" inputmode="numeric" class="input" id="cleaningVilla"></label>
+            </div>
+          </div>
         </div>
       </div>
       <div class="save-bar">
@@ -1472,21 +1482,61 @@ function dayPicker(field, label, value) {
     + '</div></div>';
 }
 
+// One line per season. Its name, dates and closing open with Edit.
 function addSeason(s) {
   var box = document.createElement('div');
-  box.className = 'season price-row' + (s.closed ? ' closed' : '');
-  box.innerHTML = '<div class="s-name"><label class="field"><span>Season name</span><input type="text" class="input" data-f="name" maxlength="40" placeholder="High season" value="' + esc(s.name || '') + '"></label>'
-    + '<label class="check"><input type="checkbox" data-f="closed"' + (s.closed ? ' checked' : '') + '>Closed, no bookings</label></div>'
-    + dayPicker('from', 'First night', s.from) + dayPicker('to', 'Last night', s.to)
+  box.className = 'season' + (s.closed ? ' closed' : '');
+  box.innerHTML = '<div class="price-row"><div class="s-title"><b></b><span></span></div>'
     + ['pietra', 'cielo', 'villa'].map(function(suite) {
         return '<label class="field euro"><span>' + {pietra:'Pietra', cielo:'Cielo', villa:'Villa'}[suite] + '</span><input type="number" inputmode="numeric" class="input" min="20" max="5000" data-f="' + suite + '" value="' + esc(s[suite] || '') + '"><small class="net"></small></label>';
       }).join('')
-    + '<label class="field nights"><span>Minimum nights</span><input type="number" inputmode="numeric" class="input" min="1" max="30" data-f="minStay" value="' + esc(s.minStay || $('minStay').value) + '"></label>'
-    + '<button class="btn btn-line btn-icon s-del" type="button" title="Remove this season">' + icon('trash-2') + '<span class="sr">Remove this season</span></button>';
+    + '<label class="field nights"><span>Min nights</span><input type="number" inputmode="numeric" class="input" min="1" max="30" data-f="minStay" value="' + esc(s.minStay || $('minStay').value) + '"></label>'
+    + '<span class="s-shut">Closed, no bookings</span>'
+    + '<button class="s-edit" type="button"></button></div>'
+    + '<div class="s-more"><label class="field"><span>Season name</span><input type="text" class="input" data-f="name" maxlength="40" placeholder="High season" value="' + esc(s.name || '') + '"></label>'
+    + dayPicker('from', 'First night', s.from) + dayPicker('to', 'Last night', s.to)
+    + '<label class="check"><input type="checkbox" data-f="closed"' + (s.closed ? ' checked' : '') + '>Closed, no bookings</label>'
+    + '<button class="btn btn-red s-del" type="button">' + icon('trash-2') + 'Remove season</button></div>';
+  box.querySelector('.s-edit').addEventListener('click', function() { openSeason(box, box.querySelector('.s-more').hidden); });
   box.querySelector('.s-del').addEventListener('click', function() { box.remove(); setDirty('prices', true); updatePrices(); });
   box.querySelector('[data-f=closed]').addEventListener('change', function() { box.classList.toggle('closed', this.checked); });
   $('seasonList').appendChild(box);
+  openSeason(box, !s.from);
   return box;
+}
+
+function openSeason(box, open) {
+  var btn = box.querySelector('.s-edit');
+  box.querySelector('.s-more').hidden = !open;
+  btn.textContent = open ? 'Done' : 'Edit';
+  btn.setAttribute('aria-expanded', open);
+}
+
+// '1 to 31 March', or '1 December to 28 February'
+function rangeLabel(from, to) {
+  if (!MarePrices.validDay(from) || !MarePrices.validDay(to)) return 'Choose the dates';
+  if (from === to) return dayLabel(from);
+  return (from.slice(0, 2) === to.slice(0, 2) && from < to ? parseInt(from.slice(3), 10) : dayLabel(from)) + ' to ' + dayLabel(to);
+}
+
+function renderTitles(p) {
+  document.querySelectorAll('#seasonList .season').forEach(function(box, i) {
+    var s = p.seasons[i];
+    box.querySelector('.s-title b').textContent = s.name;
+    box.querySelector('.s-title span').textContent = rangeLabel(s.from, s.to);
+    box.querySelector('.s-edit').setAttribute('aria-label', (box.querySelector('.s-more').hidden ? 'Edit ' : 'Done with ') + s.name);
+  });
+}
+
+// Opens the parts of the form that a problem is about
+function showProblem(p) {
+  var good = p.seasons.filter(function(s) { return MarePrices.validDay(s.from) && MarePrices.validDay(s.to); });
+  var clash = MarePrices.overlap(good) || [];
+  document.querySelectorAll('#seasonList .season').forEach(function(box, i) {
+    var s = p.seasons[i];
+    if (good.indexOf(s) < 0 || clash.indexOf(s) >= 0) openSeason(box, true);
+  });
+  if (/^The standard/.test(pricingProblem(p))) $('standardBox').open = true;
 }
 
 // Always in calendar order, whatever order they were added in
@@ -1543,58 +1593,43 @@ function pricingProblem(p) {
 }
 
 
-// The year as a strip: grey where the standard price applies, gold for each season.
-function renderYear(p) {
-  var starts = [0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335];
-  function pos(day) { return starts[parseInt(day.slice(0, 2), 10) - 1] + parseInt(day.slice(3), 10) - 1; }
-  var good = p.seasons.filter(function(s) { return MarePrices.validDay(s.from) && MarePrices.validDay(s.to); });
-  var costs = good.map(function(s) { return s.closed ? null : s.pietra + s.cielo; });
-  var open = costs.filter(function(c) { return c !== null; });
-  var low = Math.min.apply(null, open), high = Math.max.apply(null, open);
-  var clash = MarePrices.overlap(good) || [];
-  $('yearStrip').innerHTML = good.map(function(s, i) {
-    var a = pos(s.from), b = pos(s.to) + 1;
-    var strength = high > low ? 45 + 55 * (costs[i] - low) / (high - low) : 100;
-    return (a < b ? [[a, b]] : [[a, 366], [0, b]]).map(function(part) {
-      var w = part[1] - part[0];
-      return '<div' + (clash.indexOf(s) >= 0 ? ' class="clash"' : s.closed ? ' class="off"' : '') + ' style="left:' + (part[0] / 3.66) + '%;width:' + (w / 3.66) + '%' + (clash.indexOf(s) >= 0 || s.closed ? '' : ';background:color-mix(in oklab,var(--gold) ' + strength + '%,#8E7F68)') + '"'
-        + ' title="' + esc(s.name + ', ' + dayLabel(s.from) + ' to ' + dayLabel(s.to) + ': ' + (s.closed ? 'closed' : 'Pietra ' + money(s.pietra) + ', Cielo ' + money(s.cielo) + ', Villa ' + money(s.villa))) + '">' + (w > 24 ? esc(s.name) : '') + '</div>';
-    }).join('');
-  }).join('');
-}
-$('yearMonths').innerHTML = MONTH_NAMES.map(function(m) { return '<span>' + m.slice(0, 1) + '<span class="mrest">' + m.slice(1, 3) + '</span></span>'; }).join('');
-
 // What the owner keeps of a night: Airbnb's fee, and Stripe's list price for cards from the EU.
 // Stripe also takes €0.25 per booking, and more for other cards.
 var AIRBNB_FEE = 15, CARD_FEE = 1.5;
 
+var netView = 'website'; // what stands beside each price
 function renderNets(p) {
   var off = p.websiteDiscount >= 0 && p.websiteDiscount <= 50 ? p.websiteDiscount : 0;
   document.querySelectorAll('.price-row .euro').forEach(function(label) {
     var input = label.querySelector('input'), airbnb = Number(input.value);
     var suite = input.dataset.f || {pricePietra:'pietra', priceCielo:'cielo', priceVilla:'villa'}[input.id];
     var guest = MarePrices.less(airbnb, MarePrices.discount(p, suite), off);
-    label.querySelector('.net').innerHTML = airbnb > 0
-      ? '<b>Website ' + money(guest) + '</b><br>you keep ' + money(Math.round(guest * (100 - CARD_FEE) / 100)) + '<br>Airbnb: keep ' + money(Math.round(airbnb * (100 - AIRBNB_FEE) / 100))
-      : '';
+    var shown = {website: guest, keep: Math.round(guest * (100 - CARD_FEE) / 100), airbnb: Math.round(airbnb * (100 - AIRBNB_FEE) / 100)}[netView];
+    label.querySelector('.net').textContent = airbnb > 0 ? money(shown) : '';
   });
-  $('discountNote').innerHTML = 'Under each price: what a guest pays on your website, what you keep of it, and what you would keep on Airbnb after its ' + AIRBNB_FEE + '% fee. Card fees are an estimate: ' + CARD_FEE + '% for EU cards, plus €0.25 per booking. Other cards cost more.';
+  document.querySelectorAll('.net-name').forEach(function(el) { el.textContent = netView === 'website' ? 'Website' : 'You keep'; });
+  $('discountNote').textContent = {
+    website: 'Beside each Airbnb price: what a guest pays per night on your website.',
+    keep: 'Beside each Airbnb price: what you keep of the website price. Card fees are an estimate: ' + CARD_FEE + '% for EU cards, plus €0.25 per booking. Other cards cost more.',
+    airbnb: 'Beside each Airbnb price: what you keep of it after Airbnb\'s ' + AIRBNB_FEE + '% fee.'
+  }[netView];
 }
 
 function updatePrices() {
   var p = readPricing(), el = $('seasonSummary');
   showError('pricingError', '');
-  renderYear(p);
+  renderTitles(p);
   updateTry(p);
   renderNets(p);
-  if (!p.seasons.length) { el.textContent = 'No seasons yet: the standard prices apply all year.'; return; }
+  var gaps = MarePrices.gaps(p).map(function(g) { return rangeLabel(g[0], g[1]); });
+  $('standardNote').textContent = gaps.length ? 'Standard price, used ' + (p.seasons.length ? gaps.join(', ') : 'all year') : 'Standard price, not used: your seasons cover the whole year';
+  // Opens when nights need the standard price, and closes when they no longer do
+  if (!gaps.length !== !$('standardBox').dataset.gaps) $('standardBox').open = gaps.length > 0;
+  $('standardBox').dataset.gaps = gaps.length || '';
   var problem = pricingProblem(p);
-  if (problem) { el.textContent = 'Still to finish. ' + problem; return; }
-  var gaps = MarePrices.gaps(p).map(function(g) { return g[0] === g[1] ? dayLabel(g[0]) : dayLabel(g[0]) + ' to ' + dayLabel(g[1]); });
-  el.textContent = (gaps.length ? 'Standard prices apply ' + gaps.join(', ') + '.' : 'The seasons cover the whole year, so the standard prices are not used.')
-    + ' The website will show ' + Object.keys(SUITES).map(function(suite) {
-      return SUITES[suite] + ' from €' + MarePrices.cheapest(p, suite).price;
-    }).join(', ') + '.';
+  el.textContent = problem ? 'Still to finish. ' + problem : 'The arrival date decides the minimum nights. The website shows ' + Object.keys(SUITES).map(function(suite) {
+    return SUITES[suite] + ' from €' + MarePrices.cheapest(p, suite).price;
+  }).join(', ') + '.';
 }
 
 // Price check with what is typed in the form, saved or not
@@ -1616,7 +1651,7 @@ function savePricing() {
     if (!pricesLoaded) throw new Error('the saved prices did not load. Reload the page first.');
     var p = readPricing(), problem = pricingProblem(p);
     showError('pricingError', problem);
-    if (problem) return;
+    if (problem) { showProblem(p); return; }
     p.seasons.sort(function(a, b) { return a.from < b.from ? -1 : 1; });
     await saveSetting('prices', p);
     prices = p;
@@ -2144,7 +2179,14 @@ $('chatRefresh').addEventListener('click', loadChats);
 $('saveBookingBtn').addEventListener('click', function() { withButton('saveBookingBtn', saveBooking); });
 $('saveBlockBtn').addEventListener('click', function() { withButton('saveBlockBtn', saveBlock); });
 $('savePricingBtn').addEventListener('click', savePricing);
-$('addSeasonBtn').addEventListener('click', function() { var box = addSeason({}); setDirty('prices', true); updatePrices(); box.querySelector('input').focus(); });
+$('addSeasonBtn').addEventListener('click', function() { var box = addSeason({}); setDirty('prices', true); updatePrices(); box.querySelector('[data-f=name]').focus(); });
+$('netChips').addEventListener('click', function(e) {
+  var chip = e.target.closest('[data-net]');
+  if (!chip) return;
+  netView = chip.dataset.net;
+  this.querySelectorAll('.chip').forEach(function(c) { c.setAttribute('aria-pressed', c === chip); });
+  renderNets(readPricing());
+});
 $('saveIcalBtn').addEventListener('click', saveIcal);
 $('syncIcalBtn').addEventListener('click', syncIcal);
 $('saveContactBtn').addEventListener('click', saveContact);
