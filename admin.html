@@ -547,6 +547,25 @@ dialog[open]{animation:rise .22s var(--ease)}
           </div>
         </div>
 
+        <div class="cols">
+          <div class="card">
+            <div class="card-head"><h2>Cleaning</h2><span class="soft num" id="cleaningTotal"></span></div>
+            <p class="soft" id="cleaningNote"></p>
+            <div class="list" id="finCostList"></div>
+          </div>
+          <div class="card">
+            <h2>Add a cleaner’s invoice</h2>
+            <p class="soft">Add each invoice when you pay it. It counts in the year of the payment. Don’t add it under Costs as well.</p>
+            <div class="form">
+              <label class="field"><span>Paid on</span><input type="date" class="input" id="fcDate"></label>
+              <label class="field euro"><span>Amount</span><input type="number" inputmode="decimal" min="0" step="any" class="input" id="fcAmount"></label>
+              <label class="field"><span>For</span><select class="input" id="fcSuite"><option value="all">Both suites</option><option value="pietra">Suite Pietra</option><option value="cielo">Suite Cielo</option><option value="villa">Villa Completa</option></select></label>
+              <label class="field"><span>Note (optional)</span><input type="text" class="input" id="fcNotes" placeholder="Invoice number, months"></label>
+            </div>
+            <div class="save-row"><button class="btn btn-gold" id="fcAdd">Add invoice</button></div>
+          </div>
+        </div>
+
         <div class="card" id="payoutCard" data-form="payouts" hidden>
           <h2>Stays without an amount</h2>
           <p class="soft">Airbnb and Booking.com don't send the price. Enter what they paid out to you, cleaning included, or 0 for a free stay.</p>
@@ -562,24 +581,12 @@ dialog[open]{animation:rise .22s var(--ease)}
         <div class="cols">
           <div class="card" data-form="rates">
             <h2>Fee and tax</h2>
-            <p class="soft">Taken off every stay above. The fee only counts for Airbnb and Booking.com, and they also take it from the cleaning fee. Tax is counted on the full price of the nights, before the fee.</p>
+            <p class="soft">Taken off every stay above. The fee only counts for Airbnb and Booking.com, and they also take it from the cleaning fee. Tax is counted on the full price of the nights, before the fee, and not on cleaning that guests pay separately.</p>
             <div class="form">
               <label class="field"><span>Airbnb and Booking.com fee in percent</span><input type="number" inputmode="decimal" min="0" max="60" step="any" class="input" id="rateFee"></label>
               <label class="field"><span>Tax in percent</span><input type="number" inputmode="decimal" min="0" max="60" step="any" class="input" id="rateTax"></label>
             </div>
             <div class="save-row"><button class="btn btn-gold" id="saveRates">Save</button><span class="dirty-note" hidden>Not saved yet</span></div>
-          </div>
-          <div class="card">
-            <h2>Cleaning</h2>
-            <p class="soft" id="cleaningNote"></p>
-            <div class="form">
-              <label class="field"><span>Suite</span><select class="input" id="fcSuite"><option value="pietra">Suite Pietra</option><option value="cielo">Suite Cielo</option><option value="villa">Villa Completa</option><option value="all">All or general</option></select></label>
-              <label class="field euro"><span>Paid to the cleaner</span><input type="number" inputmode="decimal" class="input" id="fcAmount"></label>
-              <label class="field"><span>Date</span><input type="date" class="input" id="fcDate"></label>
-              <label class="field"><span>Notes</span><input type="text" class="input" id="fcNotes" placeholder="Cleaner name, extra items"></label>
-            </div>
-            <div class="save-row" style="margin-bottom:20px"><button class="btn btn-gold" id="fcAdd">Add cleaning cost</button></div>
-            <div class="list" id="finCostList"></div>
           </div>
         </div>
       </div>
@@ -1937,7 +1944,8 @@ function stayMoney(b, r) {
     gross = MarePrices.quote(Object.assign({}, prices, {websiteDiscount:0}), b.suite, b.checkin, b.checkout).nightsTotal + cleaning;
   } else { how = 'missing'; gross = 0; }
   cleaning = Math.min(cleaning, gross);
-  var price = gross - cleaning, out = {how:how, price:price, fee:gross * fee, tax:price * r.tax / 100, cleaning:cleaning, received:gross * (1 - fee)};
+  var price = gross - cleaning, out = {how:how, price:price, fee:price * fee, tax:price * r.tax / 100, cleaning:cleaning * (1 - fee), received:gross * (1 - fee)};
+  // Cleaning is kept apart: what is left of it after the fee is set against the cleaner's invoices
   out.keep = price - out.fee - out.tax;
   return out;
 }
@@ -1984,13 +1992,17 @@ async function loadFinances() {
   var stays = bookings.concat(cancelledBookings).filter(function(b) { return !b.linked_to_villa && b.checkin; });
   var thisYear = new Date().getFullYear(), chosen = $('finYear').value || String(thisYear);
   var years = [thisYear, thisYear + 1].map(String).concat(stays.map(function(b) { return b.checkin.slice(0, 4); }),
-    costs.filter(function(c) { return c.every === 'once'; }).map(function(c) { return c.starts_on.slice(0, 4); }));
+    costs.filter(function(c) { return c.every === 'once'; }).map(function(c) { return c.starts_on.slice(0, 4); }), cleaningCosts.map(function(c) { return c.date.slice(0, 4); }));
   $('finYear').innerHTML = Array.from(new Set(years)).sort().map(function(y) { return '<option' + (y === chosen ? ' selected' : '') + '>' + y + '</option>'; }).join('');
 
   var r = rates(), year = $('finYear').value, sum = {price:0, fee:0, tax:0, keep:0, cleaning:0}, guessed = 0, guesses = 0, missing = 0, dropped = 0, open = [];
+  var paid = cleaningCosts.filter(function(c) { return c.date.slice(0, 4) === year; });
+  function invoiced(list) { return list.reduce(function(s, c) { return s + (parseFloat(c.amount) || 0); }, 0); }
+  // Without invoices the guests' cleaning fees would look like profit, so both sides stay out until then
+  var withCleaning = paid.length > 0, paidOut = invoiced(paid);
   var months = MONTH_NAMES.map(function(name, i) {
     var month = year + '-' + two(i + 1);
-    return {name:name, month:month, nights:0, keep:0, cost:costs.reduce(function(s, c) { return s + costInMonth(c, month); }, 0)};
+    return {name:name, month:month, nights:0, keep:0, cost:costs.reduce(function(s, c) { return s + costInMonth(c, month); }, 0) + invoiced(paid.filter(function(c) { return c.date.slice(0, 7) === month; }))};
   });
   stays.forEach(function(b) {
     if (b.checkin.slice(0, 4) !== year) return;
@@ -1998,25 +2010,26 @@ async function loadFinances() {
     if (!m) { dropped++; return; }
     ['price', 'fee', 'tax', 'keep', 'cleaning'].forEach(function(k) { sum[k] += m[k]; });
     var row = months[parseInt(b.checkin.slice(5, 7), 10) - 1];
-    row.keep += m.keep;
+    row.keep += m.keep + (withCleaning ? m.cleaning : 0);
     if (b.status !== 'cancelled') row.nights += daysBetween(b.checkin, b.checkout);
-    if (m.how === 'estimate') { guesses++; guessed += m.keep; }
+    if (m.how === 'estimate') { guesses++; guessed += m.keep + (withCleaning ? m.cleaning : 0); }
     if (m.how === 'missing') missing++;
     if (m.how === 'estimate' || m.how === 'missing') open.push({b:b, m:m});
   });
-  var cost = months.reduce(function(s, m) { return s + m.cost; }, 0), left = sum.keep - cost;
+  var cost = months.reduce(function(s, m) { return s + m.cost; }, 0), income = sum.keep + (withCleaning ? sum.cleaning : 0), left = income - cost;
 
   $('finVerdict').textContent = !cost ? 'Add your costs below to see if the bookings pay for them.'
     : left >= 0 ? 'The bookings pay for everything in ' + year + ', with ' + eur(left) + ' left over.'
-    : 'The bookings pay ' + eur(sum.keep) + ' of your ' + eur(cost) + ' costs in ' + year + '. ' + eur(-left) + ' is missing.';
+    : 'The bookings pay ' + eur(income) + ' of your ' + eur(cost) + ' costs in ' + year + '. ' + eur(-left) + ' is missing.';
   $('finMeter').hidden = !cost;
   $('finMeter').classList.toggle('full', left >= 0);
-  $('finMeter').firstElementChild.style.width = (cost ? Math.max(0, Math.min(100, sum.keep / cost * 100)) : 0) + '%';
+  $('finMeter').firstElementChild.style.width = (cost ? Math.max(0, Math.min(100, income / cost * 100)) : 0) + '%';
   var night = averageNight(r);
   $('finNights').hidden = !cost || left >= 0 || night.keep <= 0;
   $('finNights').textContent = 'That is about ' + plural(Math.ceil(-left / night.keep), 'more night') + ' over both suites together, at your average Airbnb price of ' + eur(night.price) + '.';
-  $('finSum').innerHTML = [['Price of the nights, without cleaning', sum.price], ['Airbnb and Booking.com fee, also on cleaning', -sum.fee], ['Tax, ' + r.tax + '%', -sum.tax],
-    ['You keep', sum.keep, 1], ['Costs', -cost], [left < 0 ? 'Missing' : 'Left over', left, 1, left < 0 ? 'bad' : 'good']].map(function(l) {
+  $('finSum').innerHTML = [['Price of the nights, without cleaning', sum.price], ['Airbnb and Booking.com fee on the nights', -sum.fee], ['Tax, ' + r.tax + '%', -sum.tax],
+    ['You keep from the nights', sum.keep, 1]].concat(withCleaning ? [['Cleaning fees from guests, after the platform’s fee', sum.cleaning], ['Paid to the cleaner', -paidOut]] : [],
+    [['House costs', paidOut - cost], [left < 0 ? 'Missing' : 'Left over', left, 1, left < 0 ? 'bad' : 'good']]).map(function(l) {
     var cls = (l[2] ? 'total ' : '') + (l[3] || '');
     return '<dt class="' + cls + '">' + l[0] + '</dt><dd class="' + cls + '">' + eur(l[1]) + '</dd>';
   }).join('');
@@ -2037,7 +2050,7 @@ async function loadFinances() {
     }).join('');
   }
 
-  $('costTotal').textContent = cost ? eur(cost) + ' in ' + year : '';
+  $('costTotal').textContent = cost > paidOut ? eur(cost - paidOut) + ' in ' + year : '';
   $('costList').innerHTML = costs.filter(function(c) { return c.every !== 'once' || c.starts_on.slice(0, 4) === year; }).map(function(c) {
     var often = c.every === 'once' ? 'Bought ' + fmtDate(c.starts_on) : (c.every === 'month' ? 'Every month' : 'Every year') + (c.starts_on ? ', from ' + fmtDate(c.starts_on, {month:'long', year:'numeric'}) : '');
     return '<div><div class="grow"><b>' + esc(c.name) + '</b><br><span class="soft">' + often + '</span></div><b class="num">' + money(c.amount) + '</b>'
@@ -2053,12 +2066,13 @@ async function loadFinances() {
 
   if (!dirty.rates) { $('rateFee').value = r.fee; $('rateTax').value = r.tax; }
 
-  var paid = cleaningCosts.filter(function(c) { return c.date.slice(0, 4) === year; });
-  $('cleaningNote').textContent = 'Guests pay the cleaning themselves, so it is not part of the result above. In ' + year + ' they paid about ' + eur(sum.cleaning)
-    + ' in cleaning fees, and you entered ' + eur(paid.reduce(function(s, c) { return s + (parseFloat(c.amount) || 0); }, 0)) + ' paid to cleaners.';
+  $('cleaningTotal').textContent = withCleaning ? eur(paidOut) + ' paid in ' + year : '';
+  var over = Math.round(sum.cleaning) - Math.round(paidOut), fees = 'Guests paid about ' + eur(sum.cleaning) + ' for cleaning in ' + year + ', after the Airbnb and Booking.com fee. ';
+  $('cleaningNote').textContent = fees + (!withCleaning ? 'Add the first invoice to see if that is enough. Until then, cleaning is not part of the result above.'
+    : over >= 0 ? 'That pays for the cleaner, with ' + eur(over) + ' left over.' : 'That is ' + eur(-over) + ' less than you paid the cleaner.');
   $('finCostList').innerHTML = paid.map(function(c) {
-    return '<div><div class="grow"><b class="num">' + money(c.amount) + '</b> <span class="soft">' + esc(c.suite === 'all' ? 'All or general' : suiteName(c.suite)) + ', ' + fmtDate(c.date) + (c.notes ? ', ' + esc(c.notes) : '') + '</span></div>'
-      + '<button class="btn btn-red btn-icon" data-act="delete-cost" data-id="' + esc(c.id) + '" aria-label="Delete this cost">' + icon('trash-2') + '</button></div>';
+    return '<div><div class="grow"><b class="num">' + money(c.amount) + '</b> <span class="soft">' + fmtDate(c.date) + ', ' + esc(suiteName(c.suite)) + (c.notes ? ', ' + esc(c.notes) : '') + '</span></div>'
+      + '<button class="btn btn-red btn-icon" data-act="delete-cost" data-id="' + esc(c.id) + '" aria-label="Delete the invoice of ' + fmtDate(c.date) + '">' + icon('trash-2') + '</button></div>';
   }).join('');
 }
 
@@ -2145,17 +2159,21 @@ function saveRates() {
 function addCleaningCost() {
   return withButton('fcAdd', async function() {
     var amount = parseFloat($('fcAmount').value), date = $('fcDate').value;
-    if (!amount || !date) { showToast('Enter the amount and the date'); return; }
+    if (!(amount > 0) || !date) { showToast('Enter the date and an amount above 0'); return; }
     await sbInsert('cleaning_costs', {suite:$('fcSuite').value, amount:amount, date:date, notes:$('fcNotes').value.trim()});
     $('fcAmount').value = '';
     $('fcNotes').value = '';
-    showToast('Cleaning cost added');
-    loadFinances();
+    // An invoice of another year would otherwise seem to vanish
+    var y = date.slice(0, 4);
+    if (!Array.from($('finYear').options).some(function(o) { return o.value === y; })) $('finYear').add(new Option(y, y));
+    if ($('finYear').value !== y) { setDirty('payouts', false); $('finYear').value = y; }
+    await loadFinances();
+    showToast('Invoice added');
   });
 }
 async function deleteCost(id) {
-  if (!await askDelete('Delete this cleaning cost?', 'Delete cost')) return;
-  try { await sbDelete('cleaning_costs', id); showToast('Cost deleted'); } catch (e) { showToast('Not deleted: ' + e.message); }
+  if (!await askDelete('Delete this invoice?', 'Delete invoice')) return;
+  try { await sbDelete('cleaning_costs', id); showToast('Invoice deleted'); } catch (e) { showToast('Not deleted: ' + e.message); }
   loadFinances();
 }
 
