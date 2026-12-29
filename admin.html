@@ -562,7 +562,7 @@ dialog[open]{animation:rise .22s var(--ease)}
         <div class="cols">
           <div class="card" data-form="rates">
             <h2>Fee and tax</h2>
-            <p class="soft">Taken off every stay above. The fee only counts for Airbnb and Booking.com. Tax is counted on the full price of the nights, before the fee.</p>
+            <p class="soft">Taken off every stay above. The fee only counts for Airbnb and Booking.com, and they also take it from the cleaning fee. Tax is counted on the full price of the nights, before the fee.</p>
             <div class="form">
               <label class="field"><span>Airbnb and Booking.com fee in percent</span><input type="number" inputmode="decimal" min="0" max="60" step="any" class="input" id="rateFee"></label>
               <label class="field"><span>Tax in percent</span><input type="number" inputmode="decimal" min="0" max="60" step="any" class="input" id="rateTax"></label>
@@ -1932,6 +1932,8 @@ function stayMoney(b, r) {
   else if (total) { how = 'total'; gross = total; }
   else if (isPlatform(b)) {
     how = 'estimate';
+    // How cleaning is charged on Booking.com is not decided yet, so only its nights are estimated
+    if (b.source === 'booking') cleaning = 0;
     gross = MarePrices.quote(Object.assign({}, prices, {websiteDiscount:0}), b.suite, b.checkin, b.checkout).nightsTotal + cleaning;
   } else { how = 'missing'; gross = 0; }
   cleaning = Math.min(cleaning, gross);
@@ -2013,7 +2015,7 @@ async function loadFinances() {
   var night = averageNight(r);
   $('finNights').hidden = !cost || left >= 0 || night.keep <= 0;
   $('finNights').textContent = 'That is about ' + plural(Math.ceil(-left / night.keep), 'more night') + ' over both suites together, at your average Airbnb price of ' + eur(night.price) + '.';
-  $('finSum').innerHTML = [['Price of the nights, without cleaning', sum.price], ['Airbnb and Booking.com fee', -sum.fee], ['Tax, ' + r.tax + '%', -sum.tax],
+  $('finSum').innerHTML = [['Price of the nights, without cleaning', sum.price], ['Airbnb and Booking.com fee, also on cleaning', -sum.fee], ['Tax, ' + r.tax + '%', -sum.tax],
     ['You keep', sum.keep, 1], ['Costs', -cost], [left < 0 ? 'Missing' : 'Left over', left, 1, left < 0 ? 'bad' : 'good']].map(function(l) {
     var cls = (l[2] ? 'total ' : '') + (l[3] || '');
     return '<dt class="' + cls + '">' + l[0] + '</dt><dd class="' + cls + '">' + eur(l[1]) + '</dd>';
