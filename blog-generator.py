@@ -143,6 +143,7 @@ REQUIREMENTS:
 - Link once in the body to the booking form with this exact HTML address: <a href="{booking_url}">
 - Plain, warm language. Short paragraphs. No clichés such as "hidden gem", "discover the magic" or "unforgettable"
 - Write directly in {language} for {language}-speaking readers, not as a translation
+- Before you answer, proofread the article: only real {language} words, correct spelling, endings and agreement
 - Use H2 subheadings that match what people type into a search engine
 - ARTICLE FORMAT: {format_instruction}
 - Total article word count: approximately {word_count} words
