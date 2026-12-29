@@ -2,7 +2,7 @@
 // The portal login goes in once and never comes out again: no answer and no log holds it.
 import { CORS, errorResponse, json, PublicError, requireAdmin, requireTimerOrAdmin, serviceClient, text } from "../_shared/http.ts";
 import { type Suite, SUITE_NAMES } from "../_shared/booking.ts";
-import { type Account, type Form, type PlannedForm, planForms, romeDay } from "../_shared/police-record.ts";
+import { type Account, arriving, type Form, type PlannedForm, planForms, readLine, romeDay } from "../_shared/police-record.ts";
 import { type Login, listApartments, NoAnswer, receipt, sendLines, type Session, signIn, testLines } from "../_shared/police-portal.ts";
 
 const db = serviceClient();
@@ -219,6 +219,25 @@ const actions: Record<string, (body: Body) => Promise<unknown>> = {
     return {
       today: romeDay(), version, offline, villa: booking.suite === "villa", reports,
       forms: plan.map(({ id, account, state, problems, notes, lines }) => ({ id, account, state, problems, notes, people: lines.length })),
+    };
+  },
+
+  /** The exact report, checked by the portal and never sent. Before the day of arrival the portal gets today's date
+   *  instead, because it refuses later ones. */
+  async check(body) {
+    const { plan } = await loadStay(body.bookingId);
+    const today = romeDay();
+    const reports = plan.filter((p) => p.lines.length && !p.problems.length && (p.state === "ready" || p.state === "early"));
+    if (!reports.length) throw new PublicError("nothing", "There is no report to check for this stay right now.", 409);
+    const trials = reports.map((p): PlannedForm => ({
+      ...p, state: "ready", problems: [], lines: p.state === "early" ? p.lines.map((l) => arriving(l, today)) : p.lines,
+    }));
+    const { offline } = await checkAll(trials);
+    return {
+      offline,
+      forms: reports.map((p, i) => ({
+        id: p.id, account: p.account, early: p.state === "early", state: trials[i].state, problems: trials[i].problems, people: p.lines.map(readLine),
+      })),
     };
   },
 

@@ -108,6 +108,8 @@ The portal's own manuals are `MANUALEWS.pdf` (web service) and `MANUALEALBERGHI.
   stays of up to 24 hours.
 - **Order:** the portal's `Test` checks the lines first and keeps nothing. Only if all are right does `Send` follow, once per form.
   `police_reports_once` stops a second send of the same form.
+- **Check without sending** reads the finished lines back for the admin and has the portal `Test` them. Before the day of arrival
+  the portal gets today's date instead, because it refuses later ones; the page says so.
 - **No answer:** the report becomes `unknown` and is never sent again by itself. The admin looks on the portal and says how it ended.
 - **Photos** are deleted only after the portal has confirmed every person of the form.
 - **Receipts:** the portal offers one PDF per day, from the next day on and for 30 days. The morning timer saves it in the private

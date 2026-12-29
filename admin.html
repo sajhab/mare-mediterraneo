@@ -263,6 +263,10 @@ dialog[open]{animation:rise .22s var(--ease)}
 .id-photos img{display:block;width:100%;max-height:420px;object-fit:contain;background:var(--raised);border-radius:8px}
 .id-photos figcaption{color:var(--soft);font-size:15px;margin-top:4px}
 .drawer h3{font-size:18px;font-weight:600;margin:24px 0 12px}
+#policeTrial{width:100%;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0}
+#policeTrial h4,#policeTrial h5{font-size:15px;font-weight:600;margin:16px 0 8px}
+#policeTrial h4:first-child{margin-top:0}
+#policeTrial p{margin-bottom:8px}
 #policeSettings h3{font-size:16px;font-weight:600;margin-bottom:8px}
 .police .field{width:100%}
 .police{display:grid;gap:12px;justify-items:start;padding:16px;margin-bottom:24px;color:var(--text)}
@@ -2610,6 +2614,10 @@ function policeHtml(id, p) {
     }).join('') + '</ul><button class="btn btn-line" data-act="edit-form" data-id="' + esc(x.id) + '">Correct details</button>';
   });
 
+  var early = in_('early').filter(function(x) { return !x.problems.length; });
+  if (ready.length + offline.length + early.length) {
+    out += '<div>' + button('police-trial', 'Check without sending') + '<p class="soft" style="margin-top:8px">Shows the exact report and asks the police portal if it is right. Nobody is reported.</p></div><div id="policeTrial" aria-live="polite" hidden></div>';
+  }
   if (ready.length) {
     var f = form(ready[0].id);
     var b = bookings.filter(function(x) { return String(x.id) === String(id); })[0];
@@ -2634,6 +2642,41 @@ function policeHtml(id, p) {
   return '<div class="notice police"><h3>Police report</h3>' + (out || '<p>There is nothing to send.</p>') + '</div>';
 }
 
+var REPORT_KINDS = {16: 'Single guest', 17: 'Head of the family', 18: 'Head of the group', 19: 'Family member', 20: 'Group member'};
+function trialHtml(r) {
+  var now = fmtTime(new Date());
+  return r.forms.map(function(x) {
+    var who = (forms.filter(function(f) { return String(f.id) === String(x.id); })[0] || {}).guest_name || '', first = x.people[0];
+    var out = '<h4>Report for ' + esc(who) + ', with the login of ' + SUITES[x.account] + '</h4>';
+    if (x.state === 'ready') out += '<p class="good">The portal found no mistakes, ' + now + '. Nothing was sent.</p>';
+    else if (x.state === 'offline') out += '<p class="bad">The portal has not checked it. ' + esc(r.offline) + '</p>';
+    else out += '<p class="bad">The portal found a mistake, ' + now + '. Nothing was sent.</p><ul>' + x.problems.map(function(q) {
+      var g = x.people[q.guest];
+      return '<li>' + (g ? '<b>' + esc(g.firstName + ' ' + g.lastName) + '</b>: ' : '') + esc(q.message) + '</li>';
+    }).join('') + '</ul>';
+    if (x.early && x.state !== 'offline') out += '<p class="dirty-note">The portal does not take future arrivals, so it checked the report with today as the arrival day. The real arrival, ' + fmtDate(first.arrival, longDay) + ', is checked when you open this stay on that day. Everything else was checked as shown here.</p>';
+    return out + x.people.map(function(g) {
+      return '<h5>' + esc(g.firstName + ' ' + g.lastName) + '</h5>' + facts([
+        ['Reported as', REPORT_KINDS[g.kind]], ['Arrival', fmtDate(g.arrival, longDay)], ['Nights', String(g.nights)],
+        ['First name', esc(g.firstName)], ['Last name', esc(g.lastName)], ['Sex', g.sex === 'M' ? 'Male' : 'Female'], ['Date of birth', fmtDate(g.born)],
+        ['Place of birth', place(g.birthTown, g.birthProvince, g.birthCountry)], ['Citizenship', country(g.citizenship)],
+        ['Document', g.document ? (g.document === 'PASOR' ? 'Passport' : 'ID card') : ''], ['Document number', esc(g.documentNumber)],
+        ['Issued in', g.document ? place(g.issueTown, g.issueProvince, g.issueCountry) : '']
+      ]);
+    }).join('');
+  }).join('') + (r.forms.some(function(x) { return x.people.length > 1; }) ? '<p class="soft">The portal wants a document only from the first person of a family or group.</p>' : '');
+}
+function tryReport(el) {
+  busyButton(el, async function() {
+    var box = $('policeTrial');
+    el.textContent = 'Checking';
+    try {
+      var r = await police('check', {bookingId: el.dataset.id});
+      box.innerHTML = trialHtml(r);
+      box.hidden = false;
+    } finally { el.textContent = 'Check without sending'; }
+  });
+}
 function sendPolice(el) {
   if (!$('faceCheck').checked) { showToast('First confirm that you compared each face with the ID'); $('faceCheck').focus(); return; }
   var id = el.dataset.id;
@@ -2861,6 +2904,7 @@ var ACTIONS = {
   'save-form': function(el) { saveForm(el); },
   'back-to-forms': function(el) { backToForms(el.dataset.id); },
   'police-check': function(el) { showPolice(el.dataset.id); },
+  'police-trial': function(el) { tryReport(el); },
   'police-send': function(el) { sendPolice(el); },
   'police-file': function(el) { policeFile(el); },
   'police-settle': function(el) { settlePolice(el); },

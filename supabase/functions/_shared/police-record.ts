@@ -116,6 +116,23 @@ export function buildLines(form: Form): { lines: string[]; problems: Problem[]; 
   return { lines: problems.length ? [] : lines, problems, notes };
 }
 
+/** Reads a line back, so the owner sees what the portal gets and not what the form says. */
+export function readLine(line: string) {
+  const at = (from: number, to: number) => line.slice(from, to).trim();
+  const iso = (code: string) => [...countries].find(([, c]) => c === code)?.[0] ?? "";
+  const town = (code: string) => [...towns.values()].flat().find((t) => t.code === code);
+  const day = (d: string) => d.split("/").reverse().join("-");
+  const issued = at(159, 168), issueTown = town(issued);
+  return {
+    kind: at(0, 2), arrival: day(at(2, 12)), nights: Number(at(12, 14)), lastName: at(14, 64), firstName: at(64, 94),
+    sex: at(94, 95) === "1" ? "M" : "F", born: day(at(95, 105)), birthTown: town(at(105, 114))?.name ?? "", birthProvince: at(114, 116),
+    birthCountry: iso(at(116, 125)), citizenship: iso(at(125, 134)), document: at(134, 139), documentNumber: at(139, 159),
+    issueTown: issueTown?.name ?? "", issueProvince: issueTown?.province ?? "", issueCountry: issueTown ? "IT" : iso(issued),
+  };
+}
+/** The same line with another day of arrival. */
+export const arriving = (line: string, day: string) => line.slice(0, 2) + italian(day) + line.slice(12);
+
 export const romeDay = (now = new Date()) => now.toLocaleDateString("sv", { timeZone: "Europe/Rome" });
 
 const person = (g: Guest) => [g.firstName, g.lastName, g.dateOfBirth].join("|").toLowerCase();
