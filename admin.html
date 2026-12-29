@@ -226,7 +226,7 @@ td button.name{font-weight:500;overflow-wrap:anywhere}
 .months :is(th,td):first-child{padding-left:0}
 .months :is(th,td):not(:first-child){text-align:right}
 .stay{display:flex;flex-wrap:wrap;gap:0 20px}
-#payoutList>*{padding:6px 0}
+#payoutList>*,#savedList>*{padding:6px 0}
 .amount{position:relative;width:132px;flex:none}
 .amount::before{content:'€';position:absolute;left:12px;top:10px;color:var(--muted)}
 .amount .input{padding-left:28px}
@@ -573,6 +573,12 @@ dialog[open]{animation:rise .22s var(--ease)}
           <p class="soft">Airbnb and Booking.com don't send the price. Enter what they paid out to you, cleaning included, or 0 for a free stay.</p>
           <div class="list" id="payoutList"></div>
           <div class="save-row"><button class="btn btn-gold" id="savePayouts">Save amounts</button><span class="dirty-note" hidden>Not saved yet</span></div>
+        </div>
+
+        <div class="card" id="savedCard" hidden>
+          <h2>Amounts you saved</h2>
+          <p class="soft">Press Change to correct one. Empty the amount and save to put the stay back in the list of stays without an amount.</p>
+          <div class="list" id="savedList"></div>
         </div>
 
         <div class="card" id="finMonthsCard">
@@ -1996,7 +2002,7 @@ async function loadFinances() {
     costs.filter(function(c) { return c.every === 'once'; }).map(function(c) { return c.starts_on.slice(0, 4); }), cleaningCosts.map(function(c) { return c.date.slice(0, 4); }));
   $('finYear').innerHTML = Array.from(new Set(years)).sort().map(function(y) { return '<option' + (y === chosen ? ' selected' : '') + '>' + y + '</option>'; }).join('');
 
-  var r = rates(), year = $('finYear').value, sum = {price:0, fee:0, tax:0, keep:0, cleaning:0}, guessed = 0, guesses = 0, missing = 0, dropped = 0, open = [];
+  var r = rates(), year = $('finYear').value, sum = {price:0, fee:0, tax:0, keep:0, cleaning:0}, guessed = 0, guesses = 0, missing = 0, dropped = 0, open = [], done = [];
   var paid = cleaningCosts.filter(function(c) { return c.date.slice(0, 4) === year; });
   function invoiced(list) { return list.reduce(function(s, c) { return s + (parseFloat(c.amount) || 0); }, 0); }
   // Without invoices the guests' cleaning fees would look like profit, so both sides stay out until then
@@ -2010,6 +2016,7 @@ async function loadFinances() {
     if (b.checkin.slice(0, 4) !== year) return;
     var m = stayMoney(b, r);
     if (!m) { dropped++; return; }
+    if (m.how === 'entered') done.push(b);
     ['price', 'fee', 'tax', 'keep', 'cleaning'].forEach(function(k) { sum[k] += m[k]; });
     var row = months[parseInt(b.checkin.slice(5, 7), 10) - 1];
     row.keep += m.keep + (withCleaning ? m.cleaning : 0);
@@ -2044,6 +2051,12 @@ async function loadFinances() {
   if (dropped) notes.push(plural(dropped, 'cancelled booking') + ' not counted. If you kept money from one, open it under Bookings and enter the amount.');
   $('finNote').hidden = !notes.length;
   $('finNote').textContent = notes.join(' ');
+
+  $('savedCard').hidden = !done.length;
+  $('savedList').innerHTML = done.map(function(b) {
+    return '<div><div class="grow stay"><b>' + esc(b.guest || 'Guest') + '</b><span class="soft">' + esc(suiteName(b.suite)) + ', ' + fmtStay(b.checkin, b.checkout) + '</span>' + sourceTag(b.source) + '</div>'
+      + '<b class="num">' + money(b.payout) + '</b><button class="link" data-act="open-booking" data-id="' + esc(b.id) + '" aria-label="Change the amount for ' + esc(b.guest || 'Guest') + ', ' + fmtStay(b.checkin, b.checkout) + '">Change</button></div>';
+  }).join('');
 
   // Typing that is not saved yet stays
   if (!dirty.payouts) {
@@ -2104,7 +2117,8 @@ function saveOnePayout(id) {
     await sbPatch('bookings', id, {payout: input.value === '' ? null : input.valueAsNumber});
     await loadAll();
     if (currentPage() === 'finances') await loadFinances();
-    showToast('Amount saved');
+    $('drawer').close();
+    showToast(input.value === '' ? 'Amount removed' : 'Amount saved');
   });
 }
 
