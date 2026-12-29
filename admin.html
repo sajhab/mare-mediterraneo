@@ -263,6 +263,12 @@ dialog[open]{animation:rise .22s var(--ease)}
 .id-photos img{display:block;width:100%;max-height:420px;object-fit:contain;background:var(--raised);border-radius:8px}
 .id-photos figcaption{color:var(--soft);font-size:15px;margin-top:4px}
 .drawer h3{font-size:18px;font-weight:600;margin:24px 0 12px}
+.police{display:grid;gap:12px;justify-items:start;padding:16px;margin-bottom:24px;color:var(--text)}
+.police h3{margin:0}
+.police ul,.steps{padding-left:20px;display:grid;gap:6px}
+.steps{color:var(--soft);margin-bottom:16px}
+.police summary{cursor:pointer;min-height:32px;color:var(--soft)}
+.police details p{margin:4px 0 12px}
 .msg{margin-bottom:12px;max-width:85%;background:var(--raised);border-radius:12px;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg small{display:block;color:var(--muted);font-size:14px}
 .msg.guest{margin-left:auto;background:#3A2D1A}
@@ -671,6 +677,11 @@ dialog[open]{animation:rise .22s var(--ease)}
         <label class="check" style="margin-top:12px"><input type="checkbox" id="icalBlockedDates" checked><span>Also close dates here that are blocked on Airbnb</span></label>
         <div class="save-row"><button class="btn btn-gold" id="saveIcalBtn">Save links</button><span class="dirty-note" hidden>Not saved yet</span></div>
       </div>
+      <div class="card">
+        <h2>Police portal</h2>
+        <p class="soft">With this login your website can send guest reports to Alloggiati Web, after you approve each one.</p>
+        <div id="policeSettings"></div>
+      </div>
       <div class="card" data-form="property">
         <h2 style="margin-bottom:16px">Contact</h2>
         <label class="field" style="max-width:320px"><span>WhatsApp number</span><input type="tel" class="input" id="waNumber"></label>
@@ -1071,6 +1082,15 @@ function attentionItems() {
       var state = formState(b).state;
       if (state !== 'complete') add(state === 'missing' ? 'No guest form yet' : 'Guest form partly filled in', suiteName(b.suite) + ', ' + fmtStay(b.checkin, b.checkout), go('guest-ids'));
     });
+    stayRows().forEach(function(b) {
+      var list = formsOf(b.id), where = suiteName(b.suite) + ', ' + fmtStay(b.checkin, b.checkout);
+      var button = '<button class="btn btn-line" data-act="stay-forms" data-id="' + esc(b.id) + '">Open</button>';
+      if (unclearReport(b)) add('Check if the police report arrived', where, button);
+      else if (b.status === 'confirmed' && (b.checkin === now || b.checkin === addDays(now, -1)) && list.some(function(f) { return !f.police_sent_at; }))
+        add('Send the police report ' + (b.checkin === now ? 'after check-in' : 'today'), where + '. ' + deadline(b.checkin, b.checkout), button);
+    });
+    if (policeReports.some(function(r) { return !r.receipt && (r.status === 'sent' || r.status === 'partial') && r.sent_on < addDays(now, -1) && r.sent_on >= addDays(now, -30); }))
+      add('A police receipt is not saved yet', 'The portal keeps receipts for only 30 days', '<button class="btn btn-line" data-act="police-receipts">Get it now</button>');
     var loose = forms.filter(function(f) { return !f.booking_id && f.checkout >= now; }).length;
     if (loose) add(plural(loose, 'guest form') + ' without a booking', 'Choose which booking ' + (loose === 1 ? 'it belongs' : 'they belong') + ' to', go('guest-ids'));
   }
@@ -2320,7 +2340,9 @@ function registerLink(suite, source, b) { return 'https://maremediterraneo.com/r
 
 async function loadForms() {
   try {
-    forms = await sbRows('registration_forms?select=*&order=submitted_at.desc');
+    var loaded = await Promise.all([sbRows('registration_forms?select=*&order=submitted_at.desc'), sbRows('police_reports?select=*&order=id.desc')]);
+    forms = loaded[0];
+    policeReports = loaded[1];
     renderForms();
   } catch (e) {
     ['formStays', 'pastForms'].forEach(function(id) { $(id).innerHTML = '<p class="bad">The forms could not be loaded</p>'; });
@@ -2351,6 +2373,7 @@ function formState(b) {
 function photoState(b) {
   var list = formsOf(b.id);
   if (list.every(function(f) { return f.police_sent_at; })) return 'Police report sent';
+  if (unclearReport(b)) return '<span class="bad">Check the police report</span>';
   if (b.source === 'airbnb') return 'No photos, Airbnb guest';
   // The form asks for them, so one without photos stopped while it was sending them. The guest may have sent it again since.
   function who(f) { return personKey(f.guests[0]); }
@@ -2442,7 +2465,7 @@ async function deletePhotosOf(f) {
 async function policeSent(id) {
   var list = formsOf(id);
   var some = list.some(function(f) { return f.photos.length; });
-  if (!await askDelete('Have you sent the police report for this stay?' + (some ? ' The ID photos and the selfie are then deleted for good. The typed details stay.' : ''), 'Yes, it is sent', 'Not yet')) return;
+  if (!await askDelete('Have you sent the police report for this stay yourself?' + (some ? ' The ID photos and the selfie are then deleted for good. The typed details stay.' : ''), 'Yes, it is sent', 'Not yet')) return;
   try {
     for (var i = 0; i < list.length; i++) {
       await deletePhotosOf(list[i]);
@@ -2461,7 +2484,7 @@ function place(town, province, c) { return [town && esc(town) + (province ? ' ('
 function formHtml(f) {
   return facts([
     ['Arrival', fmtDate(f.checkin, longDay)], ['Departure', fmtDate(f.checkout, longDay)],
-    ['People staying', esc(f.party_size)], ['Booked through', f.booked_through ? SOURCES[f.booked_through] : ''], ['Sent', fmtTime(f.submitted_at)],
+    ['People staying', esc(f.party_size)], ['Booked through', f.booked_through ? SOURCES[f.booked_through] : ''], ['Form received', fmtTime(f.submitted_at)],
     ['Police report', f.police_sent_at ? 'Sent ' + fmtTime(f.police_sent_at) : '']
   ]) + (f.photos.length ? '<div class="id-photos">' + ['front', 'back', 'selfie'].filter(function(n) { return f.photos.indexOf(n) >= 0; }).map(function(n) {
     return '<figure><div data-photo="' + esc(photoPath(f, n)) + '" data-label="' + PHOTO_NAMES[n] + '">Loading</div><figcaption>' + PHOTO_NAMES[n] + '</figcaption></figure>';
@@ -2473,7 +2496,8 @@ function formHtml(f) {
       ['Document', g.documentType === 'idCard' ? 'ID card' : g.documentType === 'passport' ? 'Passport' : esc(g.documentType)], ['Document number', esc(g.documentNumber)],
       ['Issued by', esc(g.issuingAuthority)], ['Issued in', g.issueCountry ? place(g.issueTown, '', g.issueCountry) : esc(g.placeOfIssue)]
     ]);
-  }).join('') + '<button class="btn btn-red" data-act="delete-form" data-id="' + esc(f.id) + '">' + icon('trash-2') + 'Delete this form</button>';
+  }).join('') + '<div class="actions">' + (f.police_sent_at ? '' : '<button class="btn btn-line" data-act="edit-form" data-id="' + esc(f.id) + '">Correct details</button>')
+    + '<button class="btn btn-red" data-act="delete-form" data-id="' + esc(f.id) + '">' + icon('trash-2') + 'Delete this form</button></div>';
 }
 function openForm(id) {
   var f = (forms || []).filter(function(x) { return String(x.id) === String(id); })[0];
@@ -2485,13 +2509,278 @@ function openStayForms(id) {
   var b = bookings.filter(function(x) { return String(x.id) === String(id); })[0];
   if (!b) return;
   var list = formsOf(id);
-  openDrawer('Guest forms', suiteName(b.suite) + ', ' + fmtStay(b.checkin, b.checkout),
-    (list.length && !list.every(function(f) { return f.police_sent_at; }) ? '<div class="notice" style="margin-bottom:24px"><p style="margin-bottom:12px">After you have sent the police report, press here. The ID photos are then deleted.</p><button class="btn btn-gold" data-act="police-sent" data-id="' + esc(b.id) + '">Police report sent</button></div>' : '')
+  openDrawer('Guest forms', suiteName(b.suite) + ', ' + fmtStay(b.checkin, b.checkout), (list.length ? '<div id="policeBox" data-stay="' + esc(b.id) + '" aria-live="polite"></div>' : '')
     + list.map(formHtml).join('<hr style="border:0;border-top:1px solid var(--line);margin:24px 0">'));
+  if (list.length) showPolice(id);
   showPhotos();
 }
 
 // PAGES
+// POLICE REPORT
+// The function police-report does the work. It never gives the portal login back.
+var policeReports = [];
+async function police(action, body) {
+  var r = await auth.fetch(SB_URL + '/functions/v1/police-report', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(Object.assign({action: action}, body))});
+  var data = await r.json().catch(function() { return {}; });
+  if (!r.ok) throw Object.assign(new Error(data.error || 'No connection. Try again.'), {code: data.code});
+  return data;
+}
+async function busyButton(el, work) {
+  el.disabled = true;
+  try { await work(); } catch (e) { showToast(e.message || 'No connection. Try again.'); }
+  el.disabled = false;
+}
+function reportsOf(b) {
+  var ids = formsOf(b.id).map(function(f) { return f.id; });
+  return policeReports.filter(function(r) { return ids.indexOf(r.form_id) >= 0 && r.status !== 'failed'; });
+}
+function unclearReport(b) {
+  return reportsOf(b).some(function(r) { return r.status === 'unknown' || r.status === 'partial' || (r.status === 'sending' && Date.now() - new Date(r.created_at) > 18e4); });
+}
+// The rule: within 24 hours after arrival, or 6 hours for a stay of up to 24 hours
+function deadline(from, to) {
+  if (daysBetween(from, to) <= 1) return 'Within 6 hours of arrival, because the stay is one night';
+  return 'Within 24 hours of arrival';
+}
+function peopleText(n) { return n === 1 ? '1 person' : n + ' people'; }
+
+async function showPolice(id) {
+  var box = $('policeBox');
+  if (!box || box.dataset.stay !== String(id)) return;
+  box.innerHTML = '<div class="notice police"><p>Checking the police report</p></div>';
+  try {
+    var p = await police('preview', {bookingId: id});
+    if (box.isConnected) box.innerHTML = policeHtml(id, p);
+  } catch (e) {
+    box.innerHTML = '<div class="notice police"><p class="bad">' + esc(e.message) + '</p><button class="btn btn-line" data-act="police-check" data-id="' + esc(id) + '">Try again</button></div>';
+  }
+}
+
+function policeHtml(id, p) {
+  function form(x) { return forms.filter(function(f) { return String(f.id) === String(x); })[0]; }
+  function button(act, text, more, gold) { return '<button class="btn ' + (gold ? 'btn-gold' : 'btn-line') + '" data-act="' + act + '" data-id="' + esc(id) + '"' + (more || '') + '>' + text + '</button>'; }
+  function in_(state) { return p.forms.filter(function(f) { return f.state === state; }); }
+  var out = '', ready = in_('ready'), people = 0;
+  ready.forEach(function(f) { people += f.people; });
+
+  p.reports.forEach(function(r) {
+    var f = form(r.form_id), name = f ? esc(f.guest_name) : 'this form';
+    if (r.status === 'sent') {
+      out += '<p class="good">Report for ' + name + ' sent on ' + fmtDate(r.sent_on, {day: 'numeric', month: 'long'}) + ', ' + peopleText(r.people) + '</p>'
+        + (r.receipt ? button('police-receipt', 'Open receipt', ' data-path="' + esc(r.receipt) + '"') : '<p class="soft">The portal gives the receipt the day after. It is saved here automatically.</p>');
+    } else if (r.status === 'sending') {
+      out += '<p>The report for ' + name + ' is being sent. Look again in a few minutes.</p>';
+    } else if (r.status === 'unknown') {
+      out += '<p class="bad">The portal did not answer, so it is not clear if the report for ' + name + ' arrived.</p><p>Open the portal and look under Analisi if it is there. The photos are kept until then.</p><div class="actions">'
+        + button('police-settle', 'It is there', ' data-report="' + r.id + '" data-arrived="1"') + button('police-settle', 'It is not there', ' data-report="' + r.id + '"') + '</div>';
+    } else {
+      out += '<p class="bad">The portal took only ' + r.accepted + ' of ' + r.people + ' people from the form of ' + name + '.</p>' + (r.message ? '<p>Its words: ' + esc(r.message) + '</p>' : '')
+        + '<p>Add the missing people on the portal yourself, then press here.</p>' + button('police-settle', 'All people are on the portal now', ' data-report="' + r.id + '" data-arrived="1"');
+    }
+  });
+  in_('sent').forEach(function(s) {
+    if (!p.reports.some(function(r) { return r.form_id === s.id; })) out += '<p class="good">Report for ' + esc(form(s.id).guest_name) + ' is done</p>';
+  });
+  in_('early').forEach(function(x) {
+    var f = form(x.id);
+    out += '<p>' + esc(f.guest_name) + ' arrives on ' + fmtDate(f.checkin, longDay) + '. The portal takes the report from that day on. ' + deadline(f.checkin, f.checkout) + '.</p>';
+  });
+  in_('late').forEach(function(x) {
+    out += '<p class="bad">It is too late to send the report for ' + esc(form(x.id).guest_name) + ' here. The portal only takes guests who arrived today or yesterday. Ask your Questura how to report them.</p>';
+  });
+  p.forms.forEach(function(x) {
+    var f = form(x.id);
+    if (!x.problems.length || ['sent', 'waiting', 'duplicate', 'late'].indexOf(x.state) >= 0) return;
+    out += '<p class="bad">Correct this first:</p><ul>' + x.problems.map(function(q) {
+      var g = f.guests[q.guest];
+      return '<li>' + (g ? '<b>' + esc(g.firstName + ' ' + g.lastName) + '</b>: ' : '') + esc(q.message) + '</li>';
+    }).join('') + '</ul><button class="btn btn-line" data-act="edit-form" data-id="' + esc(x.id) + '">Correct details</button>';
+  });
+
+  if (ready.length) {
+    var f = form(ready[0].id);
+    var b = bookings.filter(function(x) { return String(x.id) === String(id); })[0];
+    out += '<p><b>Ready to send: ' + peopleText(people) + '.</b> ' + deadline(f.checkin, f.checkout) + (f.checkin < p.today ? '. Today is the last day the portal takes it.' : '.') + '</p>';
+    if (b && formState(b).state === 'partly') out += '<p class="dirty-note">Not everyone has filled in the form. You can send the others later.</p>';
+    ready.forEach(function(x) { x.notes.forEach(function(n) { out += '<p class="dirty-note">' + esc(n) + '</p>'; }); });
+    if (p.connection === 'not_connected') out += '<p>The police portal is not connected yet.</p><button class="btn btn-line" data-go="setup">Enter the login in Settings</button>';
+    else if (p.connection) out += '<p class="bad">' + esc(p.connectionMessage) + '</p>' + button('police-check', 'Try again');
+    else out += '<p class="soft">The portal has checked the details and found no mistakes.</p><label class="check"><input type="checkbox" id="faceCheck"><span>I have compared each guest’s face with their ID, in person or by live video</span></label>'
+      + button('police-send', 'Approve and send', ' data-version="' + esc(p.version) + '" data-people="' + people + '"', true);
+    out += '<details><summary>Send it by hand instead</summary><p>Download the file and upload it on the portal under Invio File. When the portal has taken it, press the second button. The ID photos are then deleted.</p><div class="actions">'
+      + button('police-file', 'Download file') + button('police-sent', 'I have sent it myself') + '</div></details>';
+  } else if (in_('late').length) {
+    out += '<details><summary>Already reported another way?</summary><p>Then press here. The ID photos are deleted.</p>' + button('police-sent', 'It is reported') + '</details>';
+  }
+  return '<div class="notice police"><h3>Police report</h3>' + (out || '<p>There is nothing to send.</p>') + '</div>';
+}
+
+function sendPolice(el) {
+  if (!$('faceCheck').checked) { showToast('First confirm that you compared each face with the ID'); $('faceCheck').focus(); return; }
+  var id = el.dataset.id;
+  busyButton(el, async function() {
+    if (!await askDelete('Send the details of ' + peopleText(Number(el.dataset.people)) + ' to the police now? This cannot be taken back. The ID photos are deleted once the portal confirms.', 'Send now', 'Not yet')) return;
+    el.textContent = 'Sending';
+    try {
+      var r = await police('send', {bookingId: id, version: el.dataset.version, faceChecked: true});
+      showToast(r.sent === r.of ? (r.photosLeft ? 'Sent. A photo could not be deleted yet, that happens tomorrow morning.' : 'Sent to the police') : 'Not everything was sent. Look at the report.');
+    } finally { await loadForms(); reopenStay(id); }
+  });
+}
+function reopenStay(id) { if ($('drawer').open && $('policeBox') && $('policeBox').dataset.stay === String(id)) openStayForms(id); }
+function settlePolice(el) {
+  var arrived = !!el.dataset.arrived, id = el.dataset.id;
+  busyButton(el, async function() {
+    if (!await askDelete(arrived ? 'Is the report on the portal? The ID photos are then deleted.' : 'Are you sure the portal does not have it? You can then send it again.', 'Yes', 'Go back')) return;
+    await police('settle', {reportId: Number(el.dataset.report), arrived: arrived});
+    await loadForms();
+    reopenStay(id);
+  });
+}
+function saveBlob(blob, name) {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(function() { URL.revokeObjectURL(a.href); }, 60000);
+}
+function policeFile(el) {
+  busyButton(el, async function() {
+    var f = await police('file', {bookingId: el.dataset.id});
+    saveBlob(new Blob([f.content], {type: 'text/plain'}), f.name);
+  });
+}
+async function openReceipt(path) {
+  try {
+    var r = await auth.fetch(SB_URL + '/storage/v1/object/authenticated/police-receipts/' + path, {headers: {'apikey': SB_KEY}}).then(sbCheck);
+    saveBlob(await r.blob(), 'police-receipt-' + path);
+  } catch (e) { showToast('The receipt could not be opened: ' + e.message); }
+}
+function getReceipts(el) {
+  busyButton(el, async function() {
+    var r = await police('receipts');
+    showToast(r.waiting ? r.message || 'Connect the police portal in Settings first' : 'Receipt saved');
+    loadForms();
+  });
+}
+
+// Correcting a form, for example when the document shows something else
+function editForm(id) {
+  var f = forms.filter(function(x) { return String(x.id) === String(id); })[0];
+  if (!f) return;
+  var codes = [];
+  for (var i = 65; i < 91; i++) for (var j = 65; j < 91; j++) {
+    var c = String.fromCharCode(i, j);
+    if (['EU', 'EZ', 'UN', 'QO', 'XA', 'XB', 'ZZ'].indexOf(c) < 0 && known(OLD_CODES, c, 0) === 0 && countryNames.of(c) !== c) codes.push(c);
+  }
+  codes.sort(function(a, b) { return countryNames.of(a).localeCompare(countryNames.of(b)); });
+  function input(label, name, value, more) { return '<label class="field"><span>' + label + '</span><input class="input" name="' + name + '" value="' + esc(value) + '" ' + (more || 'type="text"') + '></label>'; }
+  function select(label, name, value, options) {
+    return '<label class="field"><span>' + label + '</span><select class="input" name="' + name + '"><option value="">Choose</option>' + options.map(function(o) { return '<option value="' + o[0] + '"' + (o[0] === value ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
+  }
+  var countries = codes.map(function(c) { return [c, countryNames.of(c)]; });
+  openDrawer('Correct details', f.guest_name, '<form id="editForm" data-id="' + esc(f.id) + '"><div class="form">' + input('Arrival', 'checkin', f.checkin, 'type="date"') + input('Departure', 'checkout', f.checkout, 'type="date"')
+    + (f.guests.length > 1 ? select('Travelling as', 'travelling_as', f.travelling_as || 'group', [['family', 'Family'], ['group', 'Group']]) : '') + '</div>'
+    + f.guests.map(function(g, i) {
+      return '<h3>' + (i ? 'Person ' + (i + 1) : 'Person 1, with the document') + '</h3><div class="form" data-guest="' + i + '">'
+        + input('First name', 'firstName', g.firstName) + input('Last name', 'lastName', g.lastName) + input('Date of birth', 'dateOfBirth', g.dateOfBirth, 'type="date"')
+        + select('Sex', 'gender', g.gender, [['F', 'Female'], ['M', 'Male']]) + select('Country of birth', 'birthCountry', g.birthCountry, countries)
+        + input('Town of birth, if Italy', 'birthTown', g.birthTown) + input('Province, 2 letters', 'birthProvince', g.birthProvince, 'type="text" maxlength="2"') + select('Citizenship', 'citizenship', g.citizenship, countries)
+        + (i ? '' : select('Document', 'documentType', g.documentType, [['passport', 'Passport'], ['idCard', 'ID card']]) + input('Document number', 'documentNumber', g.documentNumber)
+          + select('Issued in', 'issueCountry', g.issueCountry, countries) + input('Town that issued it, if Italy', 'issueTown', g.issueTown) + input('Its province, 2 letters', 'issueProvince', g.issueProvince, 'type="text" maxlength="2"')) + '</div>';
+    }).join('') + '</form><div class="save-row"><button class="btn btn-gold" data-act="save-form">Save</button><button class="btn btn-line" data-act="back-to-forms" data-id="' + esc(f.id) + '">Go back</button></div>');
+}
+// Codes some browsers still name although the countries are gone, or that are not countries
+var OLD_CODES = {AC:1, AN:1, BU:1, CP:1, CQ:1, CS:1, DD:1, DG:1, DY:1, EA:1, FX:1, HV:1, IC:1, NH:1, NT:1, RH:1, SU:1, TA:1, TP:1, UK:1, VD:1, YD:1, YU:1, ZR:1};
+function backToForms(id) {
+  var f = forms.filter(function(x) { return String(x.id) === String(id); })[0];
+  if (f && f.booking_id) openStayForms(f.booking_id); else openForm(id);
+}
+function saveForm(el) {
+  var box = $('editForm'), id = box.dataset.id;
+  var f = forms.filter(function(x) { return String(x.id) === id; })[0];
+  function value(root, name) { var i = root.querySelector('[name=' + name + ']'); return i ? i.value.trim() : ''; }
+  var guests = f.guests.map(function(g, i) {
+    var root = box.querySelector('[data-guest="' + i + '"]'), copy = Object.assign({}, g);
+    root.querySelectorAll('[name]').forEach(function(x) { copy[x.name] = x.value.trim(); });
+    ['birthProvince', 'issueProvince'].forEach(function(n) { if (copy[n]) copy[n] = copy[n].toUpperCase(); });
+    if (copy.birthCountry !== 'IT') { delete copy.birthTown; delete copy.birthProvince; }
+    if (copy.issueCountry !== 'IT') { delete copy.issueTown; delete copy.issueProvince; }
+    Object.keys(copy).forEach(function(k) { if (copy[k] === '') delete copy[k]; });
+    return copy;
+  });
+  var from = value(box, 'checkin'), to = value(box, 'checkout');
+  if (!from || !to || to <= from) { showToast('Departure must be after arrival'); return; }
+  busyButton(el, async function() {
+    var change = {checkin: from, checkout: to, guests: guests, guest_name: [guests[0].firstName, guests[0].lastName].filter(Boolean).join(' ')};
+    if (guests.length > 1) change.travelling_as = value(box, 'travelling_as') || 'group';
+    // Keeps the form at its booking, also when the dates change
+    if (f.booking_id) change.booking_id = f.booking_id;
+    await sbPatch('guest_registrations', id, change);
+    await loadForms();
+    showToast('Saved');
+    backToForms(id);
+  });
+}
+
+// The login goes to the server once and is never shown again
+var policeLogin = null;
+async function loadPoliceSettings() {
+  if ($('policeLoginForm') && [].some.call($('policeLoginForm').elements, function(i) { return i.value; })) return;
+  try {
+    policeLogin = await police('status');
+    renderPoliceSettings();
+  } catch (e) { $('policeSettings').innerHTML = '<p class="bad">' + esc(e.message) + '</p>'; }
+}
+function renderPoliceSettings(change) {
+  var p = policeLogin;
+  if (!p.connected || change) {
+    $('policeSettings').innerHTML = '<ol class="steps"><li>Sign in to <a href="https://alloggiatiweb.poliziadistato.it" target="_blank" rel="noopener">Alloggiati Web</a>.</li><li>Press your user name at the top right, then Chiave Web Service, then Genera Nuovo Codice.</li><li>Type your portal login here and paste the key.</li></ol>'
+      + '<form id="policeLoginForm" autocomplete="off" onsubmit="return false"><div class="form">'
+      + '<label class="field"><span>Portal user name</span><input class="input" type="text" id="policeUser" autocomplete="off" autocapitalize="none" spellcheck="false"></label>'
+      + '<label class="field"><span>Portal password</span><input class="input" type="password" id="policePass" autocomplete="new-password"></label>'
+      + '<label class="field"><span>Web service key</span><input class="input" type="password" id="policeKey" autocomplete="new-password"></label></div></form>'
+      + '<p class="error" id="policeError" role="alert" hidden></p><div class="save-row"><button class="btn btn-gold" data-act="police-save">Connect</button>' + (p.connected ? '<button class="btn btn-line" data-act="police-forget">Remove the login</button>' : '') + '</div>'
+      + '<p class="soft" style="margin-top:16px">The login is stored encrypted. Nobody can read it here again, not even you. Connecting sends no guest details.</p>';
+    return;
+  }
+  var maps = p.apartments.length ? '<p style="margin:16px 0 8px">Your portal login has several apartments. Choose which one is which.</p><div class="form">' + Object.keys(SUITES).map(function(s) {
+    return '<label class="field"><span>' + SUITES[s] + '</span><select class="input" data-apartment="' + s + '"><option value="">Choose</option>' + p.apartments.map(function(a) { return '<option value="' + a.id + '"' + (p.apartmentIds[s] === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select></label>';
+  }).join('') + '</div>' : '';
+  $('policeSettings').innerHTML = (p.problem ? '<p class="bad">' + esc(p.problem) + '</p><p class="soft">If you changed the password on the portal, you also need a new key. The portal makes one new key per day.</p>'
+    : '<p class="good">Connected as ' + esc(p.username) + ' since ' + fmtTime(p.savedAt) + '</p>') + maps
+    + '<div class="save-row"><button class="btn btn-line" data-act="police-try">Test with a made-up guest</button><button class="btn btn-line" data-act="police-change">Enter a new login</button></div><p class="soft" style="margin-top:12px">The test only asks the portal to check. Nothing is reported.</p>';
+}
+function savePoliceLogin(el) {
+  showError('policeError', '');
+  busyButton(el, async function() {
+    el.textContent = 'Connecting';
+    try {
+      policeLogin = await police('save_login', {username: $('policeUser').value, password: $('policePass').value, wskey: $('policeKey').value});
+      renderPoliceSettings();
+      showToast('Connected to the police portal');
+    } catch (e) { showError('policeError', e.message + ' Nothing was saved.'); el.textContent = 'Connect'; }
+  });
+}
+function tryPoliceLogin(el) {
+  busyButton(el, async function() {
+    var r;
+    try { r = await police('try_out'); } finally { policeLogin = await police('status'); }
+    renderPoliceSettings();
+    showToast(r.ok ? 'It works. The portal accepts the reports.' : r.message);
+  });
+}
+async function forgetPoliceLogin() {
+  if (!await askDelete('Remove the portal login from your website? You can enter it again later.', 'Remove')) return;
+  try { policeLogin = await police('forget_login'); renderPoliceSettings(); } catch (e) { showToast('Not removed: ' + e.message); }
+}
+$('policeSettings').addEventListener('change', async function(e) {
+  if (!e.target.dataset.apartment) return;
+  var ids = {};
+  this.querySelectorAll('[data-apartment]').forEach(function(s) { if (s.value) ids[s.dataset.apartment] = Number(s.value); });
+  try { policeLogin = await police('set_apartments', {ids: ids}); showToast('Saved'); } catch (err) { showToast('Not saved: ' + err.message); }
+});
+
 var PAGES = [
   ['', [['today', 'Today', 'sun'], ['calendar', 'Calendar', 'calendar-days'], ['bookings', 'Bookings', 'list'], ['guest-ids', 'Guest ID forms', 'id-card']]],
   ['Money', [['prices', 'Prices', 'tag'], ['finances', 'Finances', 'wallet'], ['coupons', 'Coupons', 'ticket-percent']]],
@@ -2500,7 +2789,7 @@ var PAGES = [
 ];
 var LOADERS = {
   'guest-ids': loadForms, finances: loadFinances, coupons: loadCoupons, photos: loadPhotos,
-  reviews: loadReviews, chats: loadChats, setup: loadSyncStatus
+  reviews: loadReviews, chats: loadChats, setup: function() { loadSyncStatus(); loadPoliceSettings(); }
 };
 $('navList').innerHTML = PAGES.map(function(group) {
   return (group[0] ? '<h2>' + group[0] + '</h2>' : '') + group[1].map(function(p) {
@@ -2539,6 +2828,19 @@ var ACTIONS = {
   'copy-form-link': function(el) { copyFormLink(el); },
   'police-sent': function(el) { policeSent(el.dataset.id); },
   'delete-form': function(el) { deleteForm(el.dataset.id); },
+  'edit-form': function(el) { editForm(el.dataset.id); },
+  'save-form': function(el) { saveForm(el); },
+  'back-to-forms': function(el) { backToForms(el.dataset.id); },
+  'police-check': function(el) { showPolice(el.dataset.id); },
+  'police-send': function(el) { sendPolice(el); },
+  'police-file': function(el) { policeFile(el); },
+  'police-settle': function(el) { settlePolice(el); },
+  'police-receipt': function(el) { openReceipt(el.dataset.path); },
+  'police-receipts': function(el) { getReceipts(el); },
+  'police-save': function(el) { savePoliceLogin(el); },
+  'police-change': function() { renderPoliceSettings(true); },
+  'police-try': function(el) { tryPoliceLogin(el); },
+  'police-forget': function() { forgetPoliceLogin(); },
   'booking-view': function(el) { bookingView = el.dataset.value; renderBookings(); },
   'photo-suite': function(el) { photoSuite = el.dataset.value; renderPhotos(); },
   'delete-photo': function(el) { deletePhoto(el.dataset.id); },

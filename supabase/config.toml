@@ -17,3 +17,5 @@ verify_jwt = false
 verify_jwt = false
 [functions.check-registrations]
 verify_jwt = false
+[functions.police-report]
+verify_jwt = false
