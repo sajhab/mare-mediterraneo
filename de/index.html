@@ -185,7 +185,7 @@ h1{font-size:60px;line-height:1.08;max-width:15em;letter-spacing:-.01em}
 .rev-head{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}.rev-head h2{margin:0}
 .rev-track{columns:3 300px;column-gap:20px;margin-top:32px}.rev-track:empty{display:none}
 .rev-card{background:var(--ground);border-radius:12px;padding:26px;margin-bottom:20px;break-inside:avoid}
-.rev-stars{color:var(--stone);margin-bottom:10px}.rev-text{margin-bottom:16px}.rev-by{font-weight:600}.rev-suite{color:var(--muted);font-size:16px}
+.rev-stars{color:var(--stone);margin-bottom:10px}.rev-score{font-weight:600}.rev-text{margin-bottom:16px;white-space:pre-line}.rev-by{font-weight:600}.rev-suite{color:var(--muted);font-size:16px}
 #revOverlay>div{border-radius:12px!important}
 #revSubmitBtn{font-size:17px!important;min-height:52px;border-radius:8px!important}
 #revOverlay label{display:block;margin-bottom:5px;font-size:15px!important;color:var(--muted)}
@@ -962,14 +962,14 @@ function revMonthName(m){
   return new Date('1 '+m).toLocaleDateString(window.PAGE_LANG==='en'?'en-GB':window.PAGE_LANG,{month:'long',year:'numeric'});
 }
 function revSource(rv){
-  if(rv.source!=='airbnb')return '';
+  if(rv.source!=='airbnb'&&rv.source!=='booking')return '';
   var t={
-    en:{by:'Airbnb review',from:{en:'translated from English',it:'translated from Italian',de:'translated from German',fr:'translated from French'}},
-    it:{by:'Recensione su Airbnb',from:{en:'tradotta dall’inglese',it:'tradotta dall’italiano',de:'tradotta dal tedesco',fr:'tradotta dal francese'}},
-    de:{by:'Bewertung auf Airbnb',from:{en:'aus dem Englischen übersetzt',it:'aus dem Italienischen übersetzt',de:'aus dem Deutschen übersetzt',fr:'aus dem Französischen übersetzt'}},
-    fr:{by:'Avis Airbnb',from:{en:'traduit de l’anglais',it:'traduit de l’italien',de:'traduit de l’allemand',fr:'traduit du français'}}
+    en:{by:{airbnb:'Airbnb review',booking:'Booking.com review'},from:{pl:'translated from Polish',en:'translated from English',it:'translated from Italian',de:'translated from German',fr:'translated from French'}},
+    it:{by:{airbnb:'Recensione su Airbnb',booking:'Recensione su Booking.com'},from:{pl:'tradotta dal polacco',en:'tradotta dall’inglese',it:'tradotta dall’italiano',de:'tradotta dal tedesco',fr:'tradotta dal francese'}},
+    de:{by:{airbnb:'Bewertung auf Airbnb',booking:'Bewertung auf Booking.com'},from:{pl:'aus dem Polnischen übersetzt',en:'aus dem Englischen übersetzt',it:'aus dem Italienischen übersetzt',de:'aus dem Deutschen übersetzt',fr:'aus dem Französischen übersetzt'}},
+    fr:{by:{airbnb:'Avis Airbnb',booking:'Avis Booking.com'},from:{pl:'traduit du polonais',en:'traduit de l’anglais',it:'traduit de l’italien',de:'traduit de l’allemand',fr:'traduit du français'}}
   }[window.PAGE_LANG||'en'];
-  return '<p class="rev-suite">'+t.by+(t.from[rv.translated_from]?', '+t.from[rv.translated_from]:'')+'</p>';
+  return '<p class="rev-suite">'+t.by[rv.source]+(t.from[rv.translated_from]?', '+t.from[rv.translated_from]:'')+'</p>';
 }
 (function loadApprovedReviews(){
   fetch(SB_URL_R+'/rest/v1/reviews?status=eq.approved&order=created_at.desc',{headers:{'apikey':SB_KEY_R,'Authorization':'Bearer '+SB_KEY_R}})
@@ -983,7 +983,8 @@ function revSource(rv){
         var card=document.createElement('div');
         card.className='rev-card';
         var n=Math.min(5,Math.max(1,rv.rating||5));
-        card.innerHTML='<div class="rev-stars" role="img" aria-label="'+n+'/5">'+'★★★★★'.slice(0,n)+'</div><p class="rev-text">“'+revEsc(rv.text)+'”</p><p class="rev-by">'+revEsc(rv.guest_name)+'</p><p class="rev-suite">'+revEsc(sn[rv.suite]||rv.suite)+'</p>'+(rv.stay_month?'<p class="rev-suite">'+revEsc(revMonthName(rv.stay_month))+'</p>':'')+revSource(rv);
+        var score=rv.source==='booking'?'<div class="rev-stars rev-score">'+(+rv.rating)+'/10</div>':'<div class="rev-stars" role="img" aria-label="'+n+'/5">'+'★★★★★'.slice(0,n)+'</div>';
+        card.innerHTML=score+'<p class="rev-text">“'+revEsc(rv.text)+'”</p><p class="rev-by">'+revEsc(rv.guest_name)+'</p><p class="rev-suite">'+revEsc(sn[rv.suite]||rv.suite)+'</p>'+(rv.stay_month?'<p class="rev-suite">'+revEsc(revMonthName(rv.stay_month))+'</p>':'')+revSource(rv);
         track.appendChild(card);
       });
     }).catch(function(){});
