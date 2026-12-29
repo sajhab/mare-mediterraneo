@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Cleaner - Mare Mediterraneo</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Tenor+Sans&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Tenor+Sans&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--gold:#C8963E;--pietra:#C8B99A;--notte:#0A0A12;--notte2:#0F0F1A;--sabbia:#F5EFE6;--text:#E8DDD0;--muted:rgba(232,221,208,0.5);--border:rgba(200,185,154,0.15);--green:#27ae60;--red:#e74c3c;--blue:#6677ff}
@@ -13,7 +13,7 @@ body{background:var(--notte);color:var(--text);font-family:'Tenor Sans',sans-ser
 /* LOGIN */
 #loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
 .login-box{width:100%;max-width:340px;background:var(--notte2);border:1px solid var(--border);border-radius:8px;padding:32px 24px;text-align:center}
-.login-logo{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:24px;color:var(--pietra);margin-bottom:4px}
+.login-logo{font-family:'Newsreader',Georgia, serif; font-weight: 500;font-style:italic;font-size:24px;color:var(--pietra);margin-bottom:4px}
 .login-sub{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:24px}
 .lang-row{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
 .lang-pill{padding:5px 14px;border-radius:20px;border:1px solid var(--border);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);cursor:pointer;background:none;font-family:'Tenor Sans',sans-serif}
@@ -25,7 +25,7 @@ body{background:var(--notte);color:var(--text);font-family:'Tenor Sans',sans-ser
 /* APP */
 #app{display:none}
 .header{background:var(--notte2);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
-.greeting{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:20px;color:var(--sabbia)}
+.greeting{font-family:'Newsreader',Georgia, serif; font-weight: 500;font-style:italic;font-size:20px;color:var(--sabbia)}
 .header-date{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:2px}
 .header-right{display:flex;gap:8px;align-items:center}
 .lang-sm{padding:4px 10px;border-radius:20px;border:1px solid var(--border);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);cursor:pointer;background:none;font-family:'Tenor Sans',sans-serif}
@@ -63,7 +63,7 @@ body{background:var(--notte);color:var(--text);font-family:'Tenor Sans',sans-ser
 .suite-name.done{color:var(--green)}
 .suite-name.free{color:var(--muted)}
 .clean-card-body{border:1px solid var(--border);border-top:none;padding:14px 16px}
-.clean-info{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--sabbia);margin-bottom:3px}
+.clean-info{font-family:'Newsreader',Georgia, serif; font-weight: 500;font-size:15px;color:var(--sabbia);margin-bottom:3px}
 .clean-sub{font-size:10px;color:var(--muted);margin-bottom:12px}
 .btn-row{display:flex;gap:8px}
 .btn-start{padding:10px 18px;background:rgba(102,119,255,0.12);border:1px solid rgba(102,119,255,0.3);border-radius:3px;color:var(--blue);font-family:'Tenor Sans',sans-serif;font-size:9px;letter-spacing:2px;text-transform:uppercase;cursor:pointer}
@@ -74,21 +74,21 @@ body{background:var(--notte);color:var(--text);font-family:'Tenor Sans',sans-ser
 .cleaner-picker.show{display:block}
 .cleaner-label{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
 .cleaner-btns{display:flex;gap:8px;flex-wrap:wrap}
-.cleaner-num{width:44px;height:44px;border-radius:4px;border:1px solid var(--border);background:rgba(200,185,154,0.04);color:var(--muted);font-family:'Cormorant Garamond',serif;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.cleaner-num{width:44px;height:44px;border-radius:4px;border:1px solid var(--border);background:rgba(200,185,154,0.04);color:var(--muted);font-family:'Newsreader',Georgia, serif; font-weight: 500;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
 .cleaner-num.selected{background:rgba(200,150,62,0.15);border-color:var(--gold);color:var(--gold)}
 .cleaner-confirm{margin-top:10px;width:100%;padding:10px;background:rgba(102,119,255,0.12);border:1px solid rgba(102,119,255,0.3);border-radius:3px;color:var(--blue);font-family:'Tenor Sans',sans-serif;font-size:9px;letter-spacing:2px;text-transform:uppercase;cursor:pointer}
 .num-cleaners-badge{display:inline-flex;align-items:center;gap:5px;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-top:6px}
-.num-cleaners-badge span{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--gold)}
+.num-cleaners-badge span{font-family:'Newsreader',Georgia, serif; font-weight: 500;font-size:16px;color:var(--gold)}
 
 /* UPCOMING CARDS */
 .upcoming-card{background:var(--notte2);border:1px solid var(--border);border-radius:4px;padding:14px 16px;margin-bottom:8px;display:flex;gap:14px;align-items:flex-start}
 .date-block{text-align:center;min-width:44px}
-.date-num{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:300;color:var(--gold);line-height:1}
+.date-num{font-family:'Newsreader',Georgia, serif;font-size:30px;font-weight:500;color:var(--gold);line-height:1}
 .date-month{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:2px}
 .date-day{font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-top:1px}
 .ev-body{flex:1}
 .ev-suite{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
-.ev-action{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--sabbia);margin-bottom:2px}
+.ev-action{font-family:'Newsreader',Georgia, serif; font-weight: 500;font-size:16px;color:var(--sabbia);margin-bottom:2px}
 .ev-sub{font-size:10px;color:var(--muted)}
 .ev-tag{display:inline-block;font-size:7px;letter-spacing:2px;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin-top:5px}
 .tag-out{background:rgba(231,76,60,0.15);color:var(--red)}
@@ -101,13 +101,13 @@ body{background:var(--notte);color:var(--text);font-family:'Tenor Sans',sans-ser
 .hist-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
 .hist-suite{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
 .hist-date{font-size:10px;color:var(--muted)}
-.hist-cleaner{font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--sabbia);margin-bottom:4px}
+.hist-cleaner{font-family:'Newsreader',Georgia, serif; font-weight: 500;font-size:15px;color:var(--sabbia);margin-bottom:4px}
 .hist-meta{font-size:10px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}
 .hist-badge{display:inline-block;font-size:8px;letter-spacing:2px;text-transform:uppercase;padding:3px 8px;border-radius:2px;margin-top:5px}
 .badge-done{background:rgba(39,174,96,0.15);color:var(--green)}
 .badge-progress{background:rgba(102,119,255,0.15);color:var(--blue)}
 
-.empty{text-align:center;padding:40px 20px;color:var(--muted);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-family:'Newsreader',Georgia, serif; font-weight: 500;font-style:italic;font-size:17px}
 .loading{text-align:center;padding:24px;color:var(--muted);font-size:10px;letter-spacing:3px;text-transform:uppercase}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a2e;border:1px solid var(--gold);color:var(--sabbia);padding:10px 22px;border-radius:4px;font-size:11px;letter-spacing:1px;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1}
