@@ -2329,13 +2329,14 @@ async function loadForms() {
 }
 
 function formsOf(id) { return (forms || []).filter(function(f) { return String(f.booking_id) === String(id); }); }
+function personKey(g) { return [g.firstName, g.lastName, g.dateOfBirth].join('|').toLowerCase(); }
 // The same counting as the view registration_status, which the morning email uses
 function formState(b) {
   // Airbnb and Booking.com calendars don't say how many people come, so there only the forms tell
   var list = formsOf(b.id), names = {}, party = b.source === 'direct' && b.guests || 0;
   list.forEach(function(f) {
     party = Math.max(party, f.party_size || 0);
-    (f.guests || []).forEach(function(g) { names[[g.firstName, g.lastName, g.dateOfBirth].join('|').toLowerCase()] = g.firstName + ' ' + g.lastName; });
+    (f.guests || []).forEach(function(g) { names[personKey(g)] = g.firstName + ' ' + g.lastName; });
   });
   var people = Object.keys(names).length;
   party = party || people;
@@ -2351,7 +2352,9 @@ function photoState(b) {
   var list = formsOf(b.id);
   if (list.every(function(f) { return f.police_sent_at; })) return 'Police report sent';
   if (b.source === 'airbnb') return 'No photos, Airbnb guest';
-  return list.some(function(f) { return f.photos.length; }) ? 'With photos' : 'No photos';
+  // The form asks for them, so one without photos stopped while it was sending them. The guest may have sent it again since.
+  function who(f) { return personKey(f.guests[0]); }
+  return list.some(function(f) { return !f.police_sent_at && !list.some(function(x) { return x.photos.length && who(x) === who(f); }); }) ? '<span class="dirty-note">Photos missing</span>' : 'With photos';
 }
 function stayRows() { return bookings.filter(function(b) { return !b.linked_to_villa; }); }
 

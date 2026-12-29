@@ -69,8 +69,6 @@ select.input{text-overflow:ellipsis}
 .photo img,.photo i{width:76px;height:56px;border-radius:5px;object-fit:cover;background:var(--line);flex:none}
 .photo span{flex:1;min-width:0}
 .photo b{color:var(--gold);font-weight:500}
-.check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;color:var(--muted);cursor:pointer}
-.check input{width:22px;height:22px;flex:none;accent-color:var(--gold);margin-top:2px}
 .doc{border-top:1px dashed var(--line);padding-top:16px}
 .main{width:100%;min-height:56px;border-radius:8px;background:var(--gold);color:var(--ink);font-weight:600;font-size:18px;padding:8px 20px}
 .main:hover{background:#E9BF70}
@@ -120,7 +118,7 @@ var TEXT = {
     send: 'Send registration', sending: 'Sending', fix: 'Please check the fields marked in red.', needed: 'Please fill this in.', latin: 'Please use Latin letters.', badDate: 'Please check this date.', adult: 'Person 1 must be 18 or older.', badOut: 'Departure must be after arrival.', badProvince: 'Two letters, such as LE.', badNumber: 'Please check the number.',
     failed: 'This could not be sent. Please check your connection and try again.', tooMany: 'Too many attempts. Please try again in an hour.',
     thanks: 'Thank you, we have received it', doneAll: 'Everyone is registered: {names}. Please bring your ID, we check it when you arrive.', donePart: 'We have the details of {names}. Still missing: {n} of {total}. Everyone can use the same link and choose the same dates.', add: 'Add another person now',
-    source: 'Where did you book?', airbnb: 'Airbnb', booking: 'Booking.com', direct: 'Website or directly', photos: 'Photos of your ID and a selfie', why: 'Only for person 1. They help us prepare the police registration and recognise you when you arrive. Only your host can open them. We delete them once the registration is sent, at the latest 7 days after your arrival.', front: 'Front of the ID card', page: 'Passport page with your photo', back: 'Back of the ID card', selfie: 'Selfie', addPhoto: 'Add photo', change: 'Change photo', noPhotos: 'I can’t add photos now. I will show my ID when I arrive.', badPhoto: 'This photo can’t be used. Please try another one.', photoFailed: 'Your details are saved, but the photos were not sent.', retry: 'Send the photos again'
+    source: 'Where did you book?', airbnb: 'Airbnb', booking: 'Booking.com', direct: 'Website or directly', photos: 'Photos of your ID and a selfie', why: 'Only for person 1. They help us prepare the police registration and recognise you when you arrive. Only your host can open them. We delete them once the registration is sent, at the latest 7 days after your arrival.', front: 'Front of the ID card', page: 'Passport page with your photo', back: 'Back of the ID card', selfie: 'Selfie', addPhoto: 'Add photo', change: 'Change photo', badPhoto: 'This photo can’t be used. Please try another one.', photosWait: 'Your photos were not sent yet', photoFailed: 'Your details are saved, but the registration isn’t finished. Please check your connection and send the photos again. You don’t need to type anything again.', expired: 'Too much time has passed. Please send the form again. Everything you typed is still here.', retry: 'Send the photos again'
   },
   it: {
     title: 'Registrazione ospiti', lead: 'La legge italiana ci chiede di registrare ogni ospite presso la polizia, anche neonati e bambini. Compila il modulo prima dell’arrivo. Servono circa 2 minuti a persona.',
@@ -136,7 +134,7 @@ var TEXT = {
     send: 'Invia la registrazione', sending: 'Invio in corso', fix: 'Controlla i campi segnati in rosso.', needed: 'Compila questo campo.', latin: 'Usa lettere latine.', badDate: 'Controlla questa data.', adult: 'La persona 1 deve avere almeno 18 anni.', badOut: 'La partenza deve essere dopo l’arrivo.', badProvince: 'Due lettere, per esempio LE.', badNumber: 'Controlla il numero.',
     failed: 'Invio non riuscito. Controlla la connessione e riprova.', tooMany: 'Troppi tentativi. Riprova tra un’ora.',
     thanks: 'Grazie, abbiamo ricevuto i dati', doneAll: 'Sono tutti registrati: {names}. Porta con te il documento, lo controlliamo all’arrivo.', donePart: 'Abbiamo i dati di {names}. Ne mancano ancora {n} su {total}: possono usare lo stesso link e scegliere le stesse date.', add: 'Aggiungi ora un’altra persona',
-    source: 'Dove hai prenotato?', airbnb: 'Airbnb', booking: 'Booking.com', direct: 'Sito web o direttamente', photos: 'Foto del documento e selfie', why: 'Solo per la persona 1. Ci aiutano a preparare la registrazione di polizia e a riconoscerti all’arrivo. Solo chi ti ospita può aprirle. Le cancelliamo dopo l’invio della registrazione, al più tardi 7 giorni dopo il tuo arrivo.', front: 'Fronte della carta d’identità', page: 'Pagina del passaporto con la foto', back: 'Retro della carta d’identità', selfie: 'Selfie', addPhoto: 'Aggiungi foto', change: 'Cambia foto', noPhotos: 'Ora non posso aggiungere foto. Mostrerò il documento all’arrivo.', badPhoto: 'Questa foto non va bene. Provane un’altra.', photoFailed: 'I tuoi dati sono salvati, ma le foto non sono state inviate.', retry: 'Invia di nuovo le foto'
+    source: 'Dove hai prenotato?', airbnb: 'Airbnb', booking: 'Booking.com', direct: 'Sito web o direttamente', photos: 'Foto del documento e selfie', why: 'Solo per la persona 1. Ci aiutano a preparare la registrazione di polizia e a riconoscerti all’arrivo. Solo chi ti ospita può aprirle. Le cancelliamo dopo l’invio della registrazione, al più tardi 7 giorni dopo il tuo arrivo.', front: 'Fronte della carta d’identità', page: 'Pagina del passaporto con la foto', back: 'Retro della carta d’identità', selfie: 'Selfie', addPhoto: 'Aggiungi foto', change: 'Cambia foto', badPhoto: 'Questa foto non va bene. Provane un’altra.', photosWait: 'Le foto non sono ancora state inviate', photoFailed: 'I tuoi dati sono salvati, ma la registrazione non è completa. Controlla la connessione e invia di nuovo le foto. Non devi riscrivere nulla.', expired: 'È passato troppo tempo. Invia di nuovo il modulo. I dati che hai scritto sono ancora qui.', retry: 'Invia di nuovo le foto'
   },
   de: {
     title: 'Gästeanmeldung', lead: 'Das italienische Gesetz verlangt, dass wir jeden Gast bei der Polizei anmelden, auch Babys und Kinder. Bitte füllen Sie das Formular vor der Anreise aus. Es dauert etwa 2 Minuten pro Person.',
@@ -152,7 +150,7 @@ var TEXT = {
     send: 'Anmeldung senden', sending: 'Wird gesendet', fix: 'Bitte prüfen Sie die rot markierten Felder.', needed: 'Bitte ausfüllen.', latin: 'Bitte lateinische Buchstaben verwenden.', badDate: 'Bitte prüfen Sie dieses Datum.', adult: 'Person 1 muss mindestens 18 Jahre alt sein.', badOut: 'Die Abreise muss nach der Anreise liegen.', badProvince: 'Zwei Buchstaben, zum Beispiel LE.', badNumber: 'Bitte prüfen Sie die Nummer.',
     failed: 'Das Senden hat nicht geklappt. Bitte prüfen Sie die Verbindung und versuchen Sie es erneut.', tooMany: 'Zu viele Versuche. Bitte versuchen Sie es in einer Stunde erneut.',
     thanks: 'Danke, wir haben Ihre Angaben erhalten', doneAll: 'Alle sind angemeldet: {names}. Bitte bringen Sie Ihren Ausweis mit, wir prüfen ihn bei der Ankunft.', donePart: 'Wir haben die Angaben von {names}. Es fehlen noch {n} von {total}. Alle können denselben Link nutzen und dieselben Daten wählen.', add: 'Jetzt eine weitere Person eintragen',
-    source: 'Wo haben Sie gebucht?', airbnb: 'Airbnb', booking: 'Booking.com', direct: 'Website oder direkt', photos: 'Fotos vom Ausweis und ein Selfie', why: 'Nur für Person 1. Sie helfen uns, die polizeiliche Anmeldung vorzubereiten und Sie bei der Ankunft zu erkennen. Nur Ihr Gastgeber kann sie öffnen. Wir löschen sie, sobald die Anmeldung gesendet ist, spätestens 7 Tage nach Ihrer Ankunft.', front: 'Vorderseite des Personalausweises', page: 'Passseite mit Ihrem Foto', back: 'Rückseite des Personalausweises', selfie: 'Selfie', addPhoto: 'Foto hinzufügen', change: 'Foto ändern', noPhotos: 'Ich kann jetzt keine Fotos hinzufügen. Ich zeige meinen Ausweis bei der Ankunft.', badPhoto: 'Dieses Foto geht nicht. Bitte versuchen Sie ein anderes.', photoFailed: 'Ihre Angaben sind gespeichert, aber die Fotos wurden nicht gesendet.', retry: 'Fotos erneut senden'
+    source: 'Wo haben Sie gebucht?', airbnb: 'Airbnb', booking: 'Booking.com', direct: 'Website oder direkt', photos: 'Fotos vom Ausweis und ein Selfie', why: 'Nur für Person 1. Sie helfen uns, die polizeiliche Anmeldung vorzubereiten und Sie bei der Ankunft zu erkennen. Nur Ihr Gastgeber kann sie öffnen. Wir löschen sie, sobald die Anmeldung gesendet ist, spätestens 7 Tage nach Ihrer Ankunft.', front: 'Vorderseite des Personalausweises', page: 'Passseite mit Ihrem Foto', back: 'Rückseite des Personalausweises', selfie: 'Selfie', addPhoto: 'Foto hinzufügen', change: 'Foto ändern', badPhoto: 'Dieses Foto geht nicht. Bitte versuchen Sie ein anderes.', photosWait: 'Ihre Fotos wurden noch nicht gesendet', photoFailed: 'Ihre Angaben sind gespeichert, aber die Anmeldung ist noch nicht fertig. Bitte prüfen Sie die Verbindung und senden Sie die Fotos erneut. Sie müssen nichts noch einmal eingeben.', expired: 'Es ist zu viel Zeit vergangen. Bitte senden Sie das Formular erneut. Ihre Eingaben sind noch da.', retry: 'Fotos erneut senden'
   },
   fr: {
     title: 'Enregistrement des voyageurs', lead: 'La loi italienne nous demande d’enregistrer chaque voyageur auprès de la police, bébés et enfants compris. Merci de remplir ce formulaire avant votre arrivée. Comptez environ 2 minutes par personne.',
@@ -168,7 +166,7 @@ var TEXT = {
     send: 'Envoyer', sending: 'Envoi en cours', fix: 'Merci de vérifier les champs en rouge.', needed: 'Merci de remplir ce champ.', latin: 'Merci d’utiliser des lettres latines.', badDate: 'Merci de vérifier cette date.', adult: 'La personne 1 doit avoir 18 ans ou plus.', badOut: 'Le départ doit être après l’arrivée.', badProvince: 'Deux lettres, par exemple LE.', badNumber: 'Merci de vérifier le numéro.',
     failed: 'L’envoi a échoué. Vérifiez votre connexion et réessayez.', tooMany: 'Trop de tentatives. Réessayez dans une heure.',
     thanks: 'Merci, nous avons bien reçu vos informations', doneAll: 'Tout le monde est enregistré : {names}. Merci d’apporter votre pièce d’identité, nous la vérifions à l’arrivée.', donePart: 'Nous avons les informations de {names}. Il en manque encore {n} sur {total}. Tout le monde peut utiliser le même lien et choisir les mêmes dates.', add: 'Ajouter une autre personne',
-    source: 'Où avez-vous réservé ?', airbnb: 'Airbnb', booking: 'Booking.com', direct: 'Site web ou en direct', photos: 'Photos de la pièce d’identité et selfie', why: 'Uniquement pour la personne 1. Elles nous aident à préparer l’enregistrement de police et à vous reconnaître à l’arrivée. Seul votre hôte peut les ouvrir. Nous les supprimons une fois l’enregistrement envoyé, au plus tard 7 jours après votre arrivée.', front: 'Recto de la carte d’identité', page: 'Page du passeport avec votre photo', back: 'Verso de la carte d’identité', selfie: 'Selfie', addPhoto: 'Ajouter une photo', change: 'Changer la photo', noPhotos: 'Je ne peux pas ajouter de photos maintenant. Je montrerai ma pièce d’identité à l’arrivée.', badPhoto: 'Cette photo ne convient pas. Essayez-en une autre.', photoFailed: 'Vos informations sont enregistrées, mais les photos n’ont pas été envoyées.', retry: 'Renvoyer les photos'
+    source: 'Où avez-vous réservé ?', airbnb: 'Airbnb', booking: 'Booking.com', direct: 'Site web ou en direct', photos: 'Photos de la pièce d’identité et selfie', why: 'Uniquement pour la personne 1. Elles nous aident à préparer l’enregistrement de police et à vous reconnaître à l’arrivée. Seul votre hôte peut les ouvrir. Nous les supprimons une fois l’enregistrement envoyé, au plus tard 7 jours après votre arrivée.', front: 'Recto de la carte d’identité', page: 'Page du passeport avec votre photo', back: 'Verso de la carte d’identité', selfie: 'Selfie', addPhoto: 'Ajouter une photo', change: 'Changer la photo', badPhoto: 'Cette photo ne convient pas. Essayez-en une autre.', photosWait: 'Vos photos n’ont pas encore été envoyées', photoFailed: 'Vos informations sont enregistrées, mais l’enregistrement n’est pas terminé. Vérifiez votre connexion et renvoyez les photos. Vous n’avez rien à ressaisir.', expired: 'Trop de temps s’est écoulé. Renvoyez le formulaire. Tout ce que vous avez saisi est encore là.', retry: 'Renvoyer les photos'
   }
 };
 var COUNTRIES = 'AF AX AL DZ AS AD AO AI AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR BN BG BF BI KH CM CA CV KY CF TD CL CN CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UY UZ VU VE VN VG VI WF EH YE ZM ZW'.split(' ');
@@ -183,7 +181,6 @@ var lang = [params.get('lang'), (navigator.language || '').slice(0, 2)].filter(f
 var stay = {suite: LINKS[params.get('a')] || '', checkin: iso(params.get('in')), checkout: iso(params.get('out')), partySize: 2, travellingAs: '', bookedThrough: SOURCES[params.get('from')] || ''};
 var suiteFixed = !!stay.suite, sourceFixed = !!stay.bookedThrough;
 var photos = {}; // name -> {data, url}, small copies made on this device
-var noPhotos = false;
 var people = [{}, {}];
 var errors = {}; // 'checkin' or '0.firstName' -> text key
 var changed = false;
@@ -236,11 +233,11 @@ function photoBoxes() {
   var names = photoNames();
   if (!names.length) return '';
   return '<fieldset class="field full"><legend>' + esc(t('photos')) + '</legend><p class="hint" style="margin:0 0 12px">' + esc(t('why')) + '</p><div class="photos">'
-    + (noPhotos ? '' : names.map(function(n) {
+    + names.map(function(n) {
       var label = t(n === 'front' && people[0].documentType === 'passport' ? 'page' : n), bad = errors['photo.' + n];
       return '<div class="field' + (bad ? ' wrong' : '') + '" data-path="photo.' + n + '"><label class="photo">' + (photos[n] ? '<img src="' + photos[n].url + '" alt="">' : '<i></i>')
         + '<span>' + esc(label) + '<br><b>' + esc(t(photos[n] ? 'change' : 'addPhoto')) + '</b></span><input type="file" accept="image/jpeg,image/png,image/webp" data-photo="' + n + '"></label><span class="err">' + (bad ? esc(t(bad)) : '') + '</span></div>';
-    }).join('')) + '</div><label class="check"><input type="checkbox" id="noPhotos"' + (noPhotos ? ' checked' : '') + '><span>' + esc(t('noPhotos')) + '</span></label></fieldset>';
+    }).join('') + '</div></fieldset>';
 }
 // A smaller JPEG drawn on this device: quick to send, and without the place where it was taken
 async function shrink(file) {
@@ -307,7 +304,7 @@ function check() {
   }
   need('suite', stay.suite);
   need('bookedThrough', stay.bookedThrough);
-  if (!noPhotos) photoNames().forEach(function(n) { if (!photos[n]) errors['photo.' + n] = 'needed'; });
+  photoNames().forEach(function(n) { if (!photos[n]) errors['photo.' + n] = 'needed'; });
   need('checkin', stay.checkin);
   need('checkout', stay.checkout);
   if (stay.checkin && (stay.checkin < localDay(-7) || stay.checkin > localDay(730))) errors.checkin = 'badDate';
@@ -342,7 +339,7 @@ function showErrors() {
   drawStay();
   drawPeople();
   alertText('fix');
-  var first = document.querySelector('.wrong .input,.wrong input:not([type=checkbox])');
+  var first = document.querySelector('.wrong .input,.wrong input');
   if (first) { first.focus({preventScroll: true}); first.closest('.field').scrollIntoView({block: 'center'}); }
 }
 function alertText(key) { $('alert').hidden = !key; $('alert').textContent = key ? t(key) : ''; $('alert').dataset.key = key || ''; }
@@ -364,8 +361,9 @@ async function send(e) {
   try {
     var out = await call(Object.assign({action: 'register_guests', guests: guests}, stay));
     token = out.token;
-    toSend = noPhotos ? [] : photoNames().map(function(n) { return {name: n, image: photos[n].data}; });
-    finished(guests, await sendPhotos());
+    toSend = photoNames().map(function(n) { return {name: n, image: photos[n].data}; });
+    submitted = guests;
+    await sendPhotos();
   } catch (err) {
     if (err.code === 'bad_guest') {
       errors[people.indexOf(here[err.guest]) + '.' + err.field] = 'needed';
@@ -385,42 +383,47 @@ async function call(body) {
   if (!r.ok) throw out;
   return out;
 }
-var token = '', toSend = [];
+var token = '', toSend = [], submitted = [];
+// The registration is finished only when every photo has arrived. What was typed stays until then.
 async function sendPhotos() {
   try {
     while (toSend.length) {
       await call(Object.assign({action: 'registration_photo', token: token}, toSend[0]));
       toSend.shift();
     }
-    return true;
-  } catch (e) { return false; }
+  } catch (err) {
+    if (err.code === 'expired') {
+      show('form');
+      alertText('expired');
+      $('alert').scrollIntoView({block: 'center'});
+      return;
+    }
+    $('done').innerHTML = '<h1>' + esc(t('photosWait')) + '</h1><p role="alert">' + esc(t('photoFailed')) + '</p><button type="button" class="main" id="retry">' + esc(t('retry')) + '</button>';
+    show('done');
+    return;
+  }
+  finished(submitted);
+}
+function show(id) {
+  $('form').hidden = id !== 'form';
+  $('done').hidden = id !== 'done';
+  if (id === 'done') $('done').focus();
+  window.scrollTo(0, 0);
 }
 
-function finished(guests, photosSent) {
+function finished(guests) {
   changed = false;
   sent = sent.concat(guests.map(function(g) { return g.firstName + ' ' + g.lastName; }));
   var missing = Math.max(0, stay.partySize - sent.length), names = sent.join(', ');
   $('done').innerHTML = '<h1>' + esc(t('thanks')) + '</h1><p>' + esc(t(missing ? 'donePart' : 'doneAll', {names: names, n: missing, total: people.length})) + '</p>'
-    + (photosSent ? '' : '<div id="photoRetry"><p class="alert" role="alert">' + esc(t('photoFailed')) + '</p><button type="button" class="main" id="retry" style="margin-bottom:16px">' + esc(t('retry')) + '</button></div>')
     + (missing ? '<button type="button" class="link" id="again">' + esc(t('add')) + '</button>' : '');
   // A later form holds one person; the number staying keeps its value
   people = people.map(function(_, i) { return i ? {later: true} : {}; });
   photos = {};
-  noPhotos = false;
-  $('form').hidden = true;
-  $('done').hidden = false;
-  $('done').focus();
-  window.scrollTo(0, 0);
+  show('done');
 }
 
 document.addEventListener('change', async function(e) {
-  if (e.target.id === 'noPhotos') {
-    noPhotos = e.target.checked;
-    Object.keys(errors).forEach(function(k) { if (k.indexOf('photo.') === 0) delete errors[k]; });
-    clearAlert();
-    drawPeople();
-    $('noPhotos').focus({preventScroll: true});
-  }
   var name = e.target.dataset.photo;
   if (!name || !e.target.files.length) return;
   changed = true;
@@ -462,9 +465,7 @@ document.addEventListener('click', async function(e) {
   if (el.id === 'retry') {
     el.disabled = true;
     el.textContent = t('sending');
-    if (await sendPhotos()) { $('photoRetry').remove(); return; }
-    el.disabled = false;
-    el.textContent = t('retry');
+    await sendPhotos();
   }
   if (el.dataset.lang) {
     lang = el.dataset.lang;
@@ -483,7 +484,7 @@ document.addEventListener('click', async function(e) {
     drawPeople();
     document.querySelector('[data-later="' + el.dataset.later + '"]').focus({preventScroll: true});
   }
-  if (el.id === 'again') { $('done').hidden = true; $('form').hidden = false; draw(); window.scrollTo(0, 0); }
+  if (el.id === 'again') { draw(); show('form'); }
 });
 $('form').addEventListener('submit', send);
 window.addEventListener('beforeunload', function(e) { if (changed) e.preventDefault(); });

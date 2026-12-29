@@ -82,7 +82,8 @@ its booking is synced finds it later, in the view `registration_forms`. `registr
 The form asks only for what Alloggiati Web needs: the document only for the first person of each form.
 Countries are saved as ISO codes (`DE`), which still have to be turned into the police codes.
 
-Booking.com and website guests are also asked for photos of the document and a selfie, for the first person only. Airbnb
+Booking.com and website guests are also asked for photos of the document and a selfie, for the first person only,
+and can't finish the form without them. Airbnb
 guests never are: Airbnb doesn't allow it. If the booking turns out to be from Airbnb, `guest-api` drops the photo without
 saying so. Photos lie in the private bucket `guest-ids`, which only the admin can open. They are deleted when the admin
 presses "Police report sent", and by `check-registrations` a week after arrival at the latest (see `forms_keeping_photos`).
