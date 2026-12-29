@@ -79,6 +79,7 @@ booking fits, so the link never tells who is staying. Only the admin can read th
 
 `match_registration` finds the booking: the same arrival day, or a stay inside a longer booking. A form that comes before
 its booking is synced finds it later, in the view `registration_forms`. `registration_status` counts the people per booking.
+Guests who book on the website get the link, filled in, in the confirmation email that `stripe-webhook` sends.
 `check-registrations` emails the owner once about stays that begin within two days and are missing or partly filled in.
 
 The form asks only for what Alloggiati Web needs: the document only for the first person of each form.

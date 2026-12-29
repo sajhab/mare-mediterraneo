@@ -172,6 +172,13 @@ export function cancelEmails(booking: BookingRow, refundAmount: number, eligible
   ];
 }
 
+/** The guest registration form with the apartment and dates filled in. Anything not from Airbnb or Booking.com is the website. */
+export function registrationUrl(suite: Suite, source: string, checkin: string, checkout: string, lang?: Lang): string {
+  const apartment = { pietra: "terra", cielo: "mare", villa: "villa" }[suite];
+  const from = source === "airbnb" || source === "booking" ? source : "site";
+  return `${SITE_URL}/register.html?a=${apartment}&from=${from}&in=${checkin}&out=${checkout}${lang ? `&lang=${lang}` : ""}`;
+}
+
 export interface ChaseRow {
   id: number; suite: Suite; source: string; guest: string; checkin: string; checkout: string; people: number; party_size: number | null;
 }
@@ -181,9 +188,8 @@ export function chaseEmail(stays: ChaseRow[]): Email {
   const day = (d: string) =>
     new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   const through: Record<string, string> = { airbnb: "Airbnb", booking: "Booking.com" };
-  const link = { pietra: "terra", cielo: "mare", villa: "villa" };
   const rows = stays.map((s) => {
-    const url = `${SITE_URL}/register.html?a=${link[s.suite]}&from=${s.source === "direct" ? "site" : s.source}&in=${s.checkin}&out=${s.checkout}`;
+    const url = registrationUrl(s.suite, s.source, s.checkin, s.checkout);
     return `<li style="margin-bottom:16px"><strong>${suiteLabel(s.suite)}</strong>, arrives ${day(s.checkin)}<br>
       ${esc(s.guest)}, ${through[s.source] ?? "booked directly"}<br>
       ${s.people ? `Filled in for ${s.people} of ${s.party_size} people` : "Nobody has filled in the form"}<br>
