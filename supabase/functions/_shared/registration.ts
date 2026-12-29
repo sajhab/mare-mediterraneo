@@ -1,5 +1,5 @@
 // Checks the guest registration form. It asks only for what the Italian police report (Alloggiati Web) needs:
-// the document only for the first person of each form, and no photos.
+// the document only for the first person of each form. Photos are extra, and never for Airbnb guests.
 import { PublicError, text } from "./http.ts";
 import { daysBetween, MAX_GUESTS, parseSuite, type Suite, today } from "./booking.ts";
 
@@ -7,7 +7,7 @@ import { daysBetween, MAX_GUESTS, parseSuite, type Suite, today } from "./bookin
 type Body = Record<string, any>;
 export interface Registration {
   suite: Suite; checkin: string; checkout: string; partySize: number;
-  travellingAs: "family" | "group" | null; guests: Record<string, string>[];
+  travellingAs: "family" | "group" | null; bookedThrough: "airbnb" | "booking" | "direct"; guests: Record<string, string>[];
 }
 
 // Babies are registered too, but they are often not counted in the booking.
@@ -34,7 +34,11 @@ export function parseRegistration(body: Body): Registration {
   }
   const guests = list.map((g: Body, i: number) => parseGuest(g ?? {}, i, checkin));
   const travellingAs = list.length === 1 ? null : body.travellingAs === "family" ? "family" : "group";
-  return { suite, checkin, checkout, partySize, travellingAs, guests };
+  const bookedThrough = body.bookedThrough;
+  if (bookedThrough !== "airbnb" && bookedThrough !== "booking" && bookedThrough !== "direct") {
+    throw new PublicError("bad_source", "Please choose where you booked.");
+  }
+  return { suite, checkin, checkout, partySize, travellingAs, bookedThrough, guests };
 }
 
 function parseGuest(g: Body, index: number, checkin: string): Record<string, string> {
@@ -69,4 +73,20 @@ function parseGuest(g: Body, index: number, checkin: string): Record<string, str
     if (out.issueCountry === "IT") read("issueTown", 80, name);
   }
   return out;
+}
+
+const PHOTOS = ["front", "back", "selfie"];
+
+/** A JPEG sent as base64. The page makes every photo a small JPEG, which also removes the place it was taken. */
+export function parsePhoto(body: Body): { name: string; bytes: Uint8Array } {
+  const bad = new PublicError("bad_photo", "This photo could not be used. Please try another one.");
+  if (!PHOTOS.includes(body.name) || typeof body.image !== "string" || body.image.length > 4_000_000) throw bad;
+  let bytes: Uint8Array;
+  try {
+    bytes = Uint8Array.from(atob(body.image), (c) => c.charCodeAt(0));
+  } catch {
+    throw bad;
+  }
+  if (bytes.length < 1000 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) throw bad;
+  return { name: body.name, bytes };
 }

@@ -70,7 +70,8 @@ commit. Deploy them before merging the pages.
 
 ## Guest registration
 
-Each apartment has one fixed link: `register.html?a=terra`, `?a=mare` and `?a=villa`. `&in=` and `&out=` fill in the dates.
+Each apartment has one fixed link: `register.html?a=terra`, `?a=mare` and `?a=villa`. `&in=` and `&out=` fill in the dates,
+and `&from=airbnb`, `booking` or `site` says where the guest booked.
 `guest-api` checks the form and always adds a new row to `guest_registrations`. Its answer is the same whether or not a
 booking fits, so the link never tells who is staying. Only the admin can read the rows.
 
@@ -78,8 +79,13 @@ booking fits, so the link never tells who is staying. Only the admin can read th
 its booking is synced finds it later, in the view `registration_forms`. `registration_status` counts the people per booking.
 `check-registrations` emails the owner once about stays that begin within two days and are missing or partly filled in.
 
-The form asks only for what Alloggiati Web needs: the document only for the first person of each form, and no photos.
+The form asks only for what Alloggiati Web needs: the document only for the first person of each form.
 Countries are saved as ISO codes (`DE`), which still have to be turned into the police codes.
+
+Booking.com and website guests are also asked for photos of the document and a selfie, for the first person only. Airbnb
+guests never are: Airbnb doesn't allow it. If the booking turns out to be from Airbnb, `guest-api` drops the photo without
+saying so. Photos lie in the private bucket `guest-ids`, which only the admin can open. They are deleted when the admin
+presses "Police report sent", and by `check-registrations` a week after arrival at the latest (see `forms_keeping_photos`).
 
 To put it live: run `sql/06_guest_registration.sql`, deploy `guest-api` and `check-registrations`, merge the pages, and run
 `sql/07_registration_schedule.sql`.

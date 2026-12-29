@@ -183,7 +183,7 @@ export function chaseEmail(stays: ChaseRow[]): Email {
   const through: Record<string, string> = { airbnb: "Airbnb", booking: "Booking.com" };
   const link = { pietra: "terra", cielo: "mare", villa: "villa" };
   const rows = stays.map((s) => {
-    const url = `${SITE_URL}/register.html?a=${link[s.suite]}&in=${s.checkin}&out=${s.checkout}`;
+    const url = `${SITE_URL}/register.html?a=${link[s.suite]}&from=${s.source === "direct" ? "site" : s.source}&in=${s.checkin}&out=${s.checkout}`;
     return `<li style="margin-bottom:16px"><strong>${suiteLabel(s.suite)}</strong>, arrives ${day(s.checkin)}<br>
       ${esc(s.guest)}, ${through[s.source] ?? "booked directly"}<br>
       ${s.people ? `Filled in for ${s.people} of ${s.party_size} people` : "Nobody has filled in the form"}<br>

@@ -259,6 +259,9 @@ dialog[open]{animation:rise .22s var(--ease)}
 .facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 24px;margin-bottom:24px}
 .facts dt{color:var(--muted)}
 .facts dd{overflow-wrap:anywhere}
+.id-photos{display:grid;gap:16px}
+.id-photos img{display:block;width:100%;max-height:420px;object-fit:contain;background:var(--raised);border-radius:8px}
+.id-photos figcaption{color:var(--soft);font-size:15px;margin-top:4px}
 .drawer h3{font-size:18px;font-weight:600;margin:24px 0 12px}
 .msg{margin-bottom:12px;max-width:85%;background:var(--raised);border-radius:12px;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg small{display:block;color:var(--muted);font-size:14px}
@@ -436,7 +439,7 @@ dialog[open]{animation:rise .22s var(--ease)}
       <div class="page-head"><div><h1>Guest ID forms</h1><p>Guests open your link, choose their dates and fill in what the police need. Each form finds its booking by itself.</p></div></div>
       <div class="card"><h2 style="margin-bottom:12px">Coming and current stays</h2><div class="list" id="formStays"></div></div>
       <div class="card" id="looseCard" hidden><h2>Forms without a booking</h2><p class="soft">The dates don't fit any booking. Often a guest typed a wrong date. Choose the booking the form belongs to, or delete it.</p><div class="list" id="looseForms"></div></div>
-      <div class="card"><h2>Links for your guests</h2><p class="soft">Put them in your automatic Airbnb and Booking.com messages. They never change and don't show who is staying.</p><div class="list" id="formLinks"></div></div>
+      <div class="card"><h2>Links for your guests</h2><p class="soft">Put them in your automatic Airbnb and Booking.com messages. Each place has its own link, because Airbnb doesn't allow asking for ID photos: its guests only type their details. The links never change and don't show who is staying.</p><div class="list" id="formLinks"></div></div>
       <div class="card"><h2 style="margin-bottom:12px">Earlier forms</h2><div class="list" id="pastForms"></div></div>
     </section>
 
@@ -722,7 +725,7 @@ dialog[open]{animation:rise .22s var(--ease)}
 
 <dialog id="confirmDlg" aria-labelledby="confirmText">
   <p id="confirmText"></p>
-  <div class="dlg-foot"><button class="btn btn-line" data-act="close">Keep it</button><button class="btn btn-red" id="confirmYes">Delete</button></div>
+  <div class="dlg-foot"><button class="btn btn-line" data-act="close" id="confirmNo">Keep it</button><button class="btn btn-red" id="confirmYes">Delete</button></div>
 </dialog>
 
 <script src="staff-auth.js"></script>
@@ -796,9 +799,10 @@ function showToast(msg) {
 function showError(id, msg) { $(id).textContent = msg || ''; $(id).hidden = !msg; }
 
 var confirmAnswer = null;
-function askDelete(text, button) {
+function askDelete(text, button, keep) {
   $('confirmText').textContent = text;
   $('confirmYes').textContent = button || 'Delete';
+  $('confirmNo').textContent = keep || 'Keep it';
   $('confirmDlg').showModal();
   return new Promise(function(resolve) { confirmAnswer = resolve; });
 }
@@ -2311,7 +2315,8 @@ function syncIcal() {
 // Forms come in through register.html. The view registration_forms finds the booking of each one.
 var forms = null; // null until they are loaded
 var REGISTER = {pietra:'terra', cielo:'mare', villa:'villa'};
-function registerLink(suite, b) { return 'https://maremediterraneo.com/register.html?a=' + REGISTER[suite] + (b ? '&in=' + b.checkin + '&out=' + b.checkout : ''); }
+var FROM = {airbnb:'airbnb', booking:'booking', direct:'site'};
+function registerLink(suite, source, b) { return 'https://maremediterraneo.com/register.html?a=' + REGISTER[suite] + '&from=' + FROM[source] + (b ? '&in=' + b.checkin + '&out=' + b.checkout : ''); }
 
 async function loadForms() {
   try {
@@ -2342,6 +2347,12 @@ function formState(b) {
     note: list.some(function(f) { return f.checkin !== b.checkin || f.checkout !== b.checkout; }) ? 'A form has other dates than the booking' : ''
   };
 }
+function photoState(b) {
+  var list = formsOf(b.id);
+  if (list.every(function(f) { return f.police_sent_at; })) return 'Police report sent';
+  if (b.source === 'airbnb') return 'No photos, Airbnb guest';
+  return list.some(function(f) { return f.photos.length; }) ? 'With photos' : 'No photos';
+}
 function stayRows() { return bookings.filter(function(b) { return !b.linked_to_villa; }); }
 
 function renderForms() {
@@ -2351,7 +2362,7 @@ function renderForms() {
     var s = formState(b);
     return '<div style="flex-wrap:wrap"><div class="grow" style="flex-basis:220px"><b>' + esc(suiteName(b.suite)) + ', ' + fmtStay(b.checkin, b.checkout) + '</b><br><span class="soft">'
       + esc(s.names.join(', ') || b.guest || 'Guest') + '</span>' + (s.note ? '<br><span class="dirty-note">' + s.note + '</span>' : '') + '</div>'
-      + s.tag + '<div class="actions">' + (s.names.length ? '<button class="btn btn-line" data-act="stay-forms" data-id="' + esc(b.id) + '">View</button>' : '')
+      + '<div>' + s.tag + (s.names.length ? '<br><span class="soft">' + photoState(b) + '</span>' : '') + '</div><div class="actions">' + (s.names.length ? '<button class="btn btn-line" data-act="stay-forms" data-id="' + esc(b.id) + '">View</button>' : '')
       + (s.state === 'complete' ? '' : '<button class="btn btn-line" data-act="copy-form-link" data-id="' + esc(b.id) + '">' + icon('copy') + 'Copy link</button>') + '</div></div>';
   }).join('') || empty('No stays are booked');
 
@@ -2364,8 +2375,10 @@ function renderForms() {
       + '</select><button class="btn btn-line" data-act="open-form" data-id="' + esc(f.id) + '">View</button></div>';
   }).join('');
 
-  $('formLinks').innerHTML = ['pietra', 'cielo', 'villa'].map(function(s) {
-    return '<div><div class="grow"><b>' + SUITES[s] + '</b><br><span class="soft">' + esc(registerLink(s)) + '</span></div><button class="btn btn-line" data-act="copy-form-link" data-suite="' + s + '">' + icon('copy') + 'Copy</button></div>';
+  $('formLinks').innerHTML = [['pietra', ['airbnb', 'booking', 'direct']], ['cielo', ['airbnb', 'booking', 'direct']], ['villa', ['direct']]].map(function(x) {
+    return '<div style="flex-wrap:wrap"><b class="grow" style="flex-basis:180px">' + SUITES[x[0]] + '</b><div class="actions">' + x[1].map(function(source) {
+      return '<button class="btn btn-line" data-act="copy-form-link" data-suite="' + x[0] + '" data-source="' + source + '">' + icon('copy') + (source === 'direct' ? 'Website' : SOURCES[source]) + '</button>';
+    }).join('') + '</div></div>';
   }).join('');
 
   $('pastForms').innerHTML = forms.filter(function(f) {
@@ -2378,7 +2391,7 @@ function renderForms() {
 
 async function copyFormLink(el) {
   var b = bookings.filter(function(x) { return String(x.id) === el.dataset.id; })[0];
-  var url = registerLink(b ? b.suite : el.dataset.suite, b);
+  var url = b ? registerLink(b.suite, sourceKey(b.source), b) : registerLink(el.dataset.suite, el.dataset.source);
   try { await navigator.clipboard.writeText(url); showToast('Link copied'); }
   catch (e) { showToast(url); }
 }
@@ -2390,12 +2403,51 @@ async function attachForm(id, bookingId) {
   loadForms();
 }
 async function deleteForm(id) {
+  var f = forms.filter(function(x) { return String(x.id) === String(id); })[0];
   if (!await askDelete('Delete this form with the ID details in it? This cannot be undone.', 'Delete form')) return;
   try {
+    await deletePhotosOf(f);
     await sbDelete('guest_registrations', id);
     $('drawer').close();
     showToast('Form deleted');
   } catch (e) { showToast('Not deleted: ' + e.message); }
+  loadForms();
+}
+
+// ID photos lie in a private bucket. They are fetched with the admin's sign-in, never through a public address.
+var PHOTO_NAMES = {front:'Document', back:'Back of the document', selfie:'Selfie'};
+var photoUrls = [];
+function photoPath(f, name) { return f.id + '/' + name + '.jpg'; }
+async function showPhotos() {
+  photoUrls.forEach(function(u) { URL.revokeObjectURL(u); });
+  photoUrls = [];
+  document.querySelectorAll('#drawerBody [data-photo]').forEach(async function(box) {
+    try {
+      var r = await auth.fetch(SB_URL + '/storage/v1/object/authenticated/guest-ids/' + box.dataset.photo, {headers: {'apikey': SB_KEY}}).then(sbCheck);
+      var url = URL.createObjectURL(await r.blob());
+      photoUrls.push(url);
+      box.innerHTML = '<img src="' + url + '" alt="' + box.dataset.label + '">';
+    } catch (e) { box.textContent = 'This photo could not be loaded'; }
+  });
+}
+async function deletePhotosOf(f) {
+  if (!f || !f.photos.length) return;
+  await auth.fetch(SB_URL + '/storage/v1/object/guest-ids', {
+    method: 'DELETE', headers: sbHeaders(), body: JSON.stringify({prefixes: f.photos.map(function(n) { return photoPath(f, n); })})
+  }).then(sbCheck);
+}
+async function policeSent(id) {
+  var list = formsOf(id);
+  var some = list.some(function(f) { return f.photos.length; });
+  if (!await askDelete('Have you sent the police report for this stay?' + (some ? ' The ID photos and the selfie are then deleted for good. The typed details stay.' : ''), 'Yes, it is sent', 'Not yet')) return;
+  try {
+    for (var i = 0; i < list.length; i++) {
+      await deletePhotosOf(list[i]);
+      await sbPatch('guest_registrations', list[i].id, {photos: [], police_sent_at: new Date().toISOString()});
+    }
+    $('drawer').close();
+    showToast(some ? 'Saved, and the photos are deleted' : 'Saved');
+  } catch (e) { showToast('Not saved: ' + e.message); }
   loadForms();
 }
 
@@ -2406,8 +2458,11 @@ function place(town, province, c) { return [town && esc(town) + (province ? ' ('
 function formHtml(f) {
   return facts([
     ['Arrival', fmtDate(f.checkin, longDay)], ['Departure', fmtDate(f.checkout, longDay)],
-    ['People staying', esc(f.party_size)], ['Sent', fmtTime(f.submitted_at)]
-  ]) + (f.guests || []).map(function(g) {
+    ['People staying', esc(f.party_size)], ['Booked through', f.booked_through ? SOURCES[f.booked_through] : ''], ['Sent', fmtTime(f.submitted_at)],
+    ['Police report', f.police_sent_at ? 'Sent ' + fmtTime(f.police_sent_at) : '']
+  ]) + (f.photos.length ? '<div class="id-photos">' + ['front', 'back', 'selfie'].filter(function(n) { return f.photos.indexOf(n) >= 0; }).map(function(n) {
+    return '<figure><div data-photo="' + esc(photoPath(f, n)) + '" data-label="' + PHOTO_NAMES[n] + '">Loading</div><figcaption>' + PHOTO_NAMES[n] + '</figcaption></figure>';
+  }).join('') + '</div>' : '') + (f.guests || []).map(function(g) {
     return '<h3>' + esc(g.firstName) + ' ' + esc(g.lastName) + '</h3>' + facts([
       ['Date of birth', /^\d{4}-\d{2}-\d{2}$/.test(g.dateOfBirth) ? fmtDate(g.dateOfBirth) : esc(g.dateOfBirth)],
       ['Place of birth', g.birthCountry ? place(g.birthTown, g.birthProvince, g.birthCountry) : esc(g.placeOfBirth)],
@@ -2419,11 +2474,18 @@ function formHtml(f) {
 }
 function openForm(id) {
   var f = (forms || []).filter(function(x) { return String(x.id) === String(id); })[0];
-  if (f) openDrawer(f.guest_name || 'Guest', f.suite, formHtml(f));
+  if (!f) return;
+  openDrawer(f.guest_name || 'Guest', f.suite, formHtml(f));
+  showPhotos();
 }
 function openStayForms(id) {
   var b = bookings.filter(function(x) { return String(x.id) === String(id); })[0];
-  if (b) openDrawer('Guest forms', suiteName(b.suite) + ', ' + fmtStay(b.checkin, b.checkout), formsOf(id).map(formHtml).join('<hr style="border:0;border-top:1px solid var(--line);margin:24px 0">'));
+  if (!b) return;
+  var list = formsOf(id);
+  openDrawer('Guest forms', suiteName(b.suite) + ', ' + fmtStay(b.checkin, b.checkout),
+    (list.length && !list.every(function(f) { return f.police_sent_at; }) ? '<div class="notice" style="margin-bottom:24px"><p style="margin-bottom:12px">After you have sent the police report, press here. The ID photos are then deleted.</p><button class="btn btn-gold" data-act="police-sent" data-id="' + esc(b.id) + '">Police report sent</button></div>' : '')
+    + list.map(formHtml).join('<hr style="border:0;border-top:1px solid var(--line);margin:24px 0">'));
+  showPhotos();
 }
 
 // PAGES
@@ -2472,6 +2534,7 @@ var ACTIONS = {
   'delete-block': function(el) { deleteEntry(el.dataset.id, 'block'); },
   'stay-forms': function(el) { openStayForms(el.dataset.id); },
   'copy-form-link': function(el) { copyFormLink(el); },
+  'police-sent': function(el) { policeSent(el.dataset.id); },
   'delete-form': function(el) { deleteForm(el.dataset.id); },
   'booking-view': function(el) { bookingView = el.dataset.value; renderBookings(); },
   'photo-suite': function(el) { photoSuite = el.dataset.value; renderPhotos(); },

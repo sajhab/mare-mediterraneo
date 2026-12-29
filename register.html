@@ -60,6 +60,17 @@ select.input{text-overflow:ellipsis}
 .p-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:12px}
 .p-head h2{margin:0}
 .link{color:var(--gold);text-decoration:underline;text-underline-offset:4px;min-height:44px;text-align:left}
+.photos{display:grid;gap:8px}
+.photo{position:relative;display:flex;align-items:center;gap:14px;min-height:72px;background:var(--raised);border:1px solid var(--edge);border-radius:8px;padding:8px 14px 8px 8px;cursor:pointer}
+.photo:hover{border-color:var(--text)}
+.photo:has(:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.wrong .photo{border-color:var(--bad)}
+.photo input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.photo img,.photo i{width:76px;height:56px;border-radius:5px;object-fit:cover;background:var(--line);flex:none}
+.photo span{flex:1;min-width:0}
+.photo b{color:var(--gold);font-weight:500}
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;color:var(--muted);cursor:pointer}
+.check input{width:22px;height:22px;flex:none;accent-color:var(--gold);margin-top:2px}
 .doc{border-top:1px dashed var(--line);padding-top:16px}
 .main{width:100%;min-height:56px;border-radius:8px;background:var(--gold);color:var(--ink);font-weight:600;font-size:18px;padding:8px 20px}
 .main:hover{background:#E9BF70}
@@ -108,7 +119,8 @@ var TEXT = {
     choose: 'Choose', privacy: 'We use these details only for the police registration that Italian law requires (art. 109 TULPS). Please bring your ID: we check it when you arrive. Questions: hello@maremediterraneo.com',
     send: 'Send registration', sending: 'Sending', fix: 'Please check the fields marked in red.', needed: 'Please fill this in.', latin: 'Please use Latin letters.', badDate: 'Please check this date.', adult: 'Person 1 must be 18 or older.', badOut: 'Departure must be after arrival.', badProvince: 'Two letters, such as LE.', badNumber: 'Please check the number.',
     failed: 'This could not be sent. Please check your connection and try again.', tooMany: 'Too many attempts. Please try again in an hour.',
-    thanks: 'Thank you, we have received it', doneAll: 'Everyone is registered: {names}. Please bring your ID, we check it when you arrive.', donePart: 'We have the details of {names}. Still missing: {n} of {total}. Everyone can use the same link and choose the same dates.', add: 'Add another person now'
+    thanks: 'Thank you, we have received it', doneAll: 'Everyone is registered: {names}. Please bring your ID, we check it when you arrive.', donePart: 'We have the details of {names}. Still missing: {n} of {total}. Everyone can use the same link and choose the same dates.', add: 'Add another person now',
+    source: 'Where did you book?', airbnb: 'Airbnb', booking: 'Booking.com', direct: 'Website or directly', photos: 'Photos of your ID and a selfie', why: 'Only for person 1. They help us prepare the police registration and recognise you when you arrive. Only your host can open them. We delete them once the registration is sent, at the latest 7 days after your arrival.', front: 'Front of the ID card', page: 'Passport page with your photo', back: 'Back of the ID card', selfie: 'Selfie', addPhoto: 'Add photo', change: 'Change photo', noPhotos: 'I can’t add photos now. I will show my ID when I arrive.', badPhoto: 'This photo can’t be used. Please try another one.', photoFailed: 'Your details are saved, but the photos were not sent.', retry: 'Send the photos again'
   },
   it: {
     title: 'Registrazione ospiti', lead: 'La legge italiana ci chiede di registrare ogni ospite presso la polizia, anche neonati e bambini. Compila il modulo prima dell’arrivo. Servono circa 2 minuti a persona.',
@@ -123,7 +135,8 @@ var TEXT = {
     choose: 'Scegli', privacy: 'Usiamo questi dati solo per la registrazione di polizia richiesta dalla legge italiana (art. 109 TULPS). Porta con te il documento: lo controlliamo all’arrivo. Domande: hello@maremediterraneo.com',
     send: 'Invia la registrazione', sending: 'Invio in corso', fix: 'Controlla i campi segnati in rosso.', needed: 'Compila questo campo.', latin: 'Usa lettere latine.', badDate: 'Controlla questa data.', adult: 'La persona 1 deve avere almeno 18 anni.', badOut: 'La partenza deve essere dopo l’arrivo.', badProvince: 'Due lettere, per esempio LE.', badNumber: 'Controlla il numero.',
     failed: 'Invio non riuscito. Controlla la connessione e riprova.', tooMany: 'Troppi tentativi. Riprova tra un’ora.',
-    thanks: 'Grazie, abbiamo ricevuto i dati', doneAll: 'Sono tutti registrati: {names}. Porta con te il documento, lo controlliamo all’arrivo.', donePart: 'Abbiamo i dati di {names}. Ne mancano ancora {n} su {total}: possono usare lo stesso link e scegliere le stesse date.', add: 'Aggiungi ora un’altra persona'
+    thanks: 'Grazie, abbiamo ricevuto i dati', doneAll: 'Sono tutti registrati: {names}. Porta con te il documento, lo controlliamo all’arrivo.', donePart: 'Abbiamo i dati di {names}. Ne mancano ancora {n} su {total}: possono usare lo stesso link e scegliere le stesse date.', add: 'Aggiungi ora un’altra persona',
+    source: 'Dove hai prenotato?', airbnb: 'Airbnb', booking: 'Booking.com', direct: 'Sito web o direttamente', photos: 'Foto del documento e selfie', why: 'Solo per la persona 1. Ci aiutano a preparare la registrazione di polizia e a riconoscerti all’arrivo. Solo chi ti ospita può aprirle. Le cancelliamo dopo l’invio della registrazione, al più tardi 7 giorni dopo il tuo arrivo.', front: 'Fronte della carta d’identità', page: 'Pagina del passaporto con la foto', back: 'Retro della carta d’identità', selfie: 'Selfie', addPhoto: 'Aggiungi foto', change: 'Cambia foto', noPhotos: 'Ora non posso aggiungere foto. Mostrerò il documento all’arrivo.', badPhoto: 'Questa foto non va bene. Provane un’altra.', photoFailed: 'I tuoi dati sono salvati, ma le foto non sono state inviate.', retry: 'Invia di nuovo le foto'
   },
   de: {
     title: 'Gästeanmeldung', lead: 'Das italienische Gesetz verlangt, dass wir jeden Gast bei der Polizei anmelden, auch Babys und Kinder. Bitte füllen Sie das Formular vor der Anreise aus. Es dauert etwa 2 Minuten pro Person.',
@@ -138,7 +151,8 @@ var TEXT = {
     choose: 'Auswählen', privacy: 'Wir verwenden diese Angaben nur für die polizeiliche Anmeldung, die das italienische Gesetz verlangt (Art. 109 TULPS). Bitte bringen Sie Ihren Ausweis mit: Wir prüfen ihn bei der Ankunft. Fragen: hello@maremediterraneo.com',
     send: 'Anmeldung senden', sending: 'Wird gesendet', fix: 'Bitte prüfen Sie die rot markierten Felder.', needed: 'Bitte ausfüllen.', latin: 'Bitte lateinische Buchstaben verwenden.', badDate: 'Bitte prüfen Sie dieses Datum.', adult: 'Person 1 muss mindestens 18 Jahre alt sein.', badOut: 'Die Abreise muss nach der Anreise liegen.', badProvince: 'Zwei Buchstaben, zum Beispiel LE.', badNumber: 'Bitte prüfen Sie die Nummer.',
     failed: 'Das Senden hat nicht geklappt. Bitte prüfen Sie die Verbindung und versuchen Sie es erneut.', tooMany: 'Zu viele Versuche. Bitte versuchen Sie es in einer Stunde erneut.',
-    thanks: 'Danke, wir haben Ihre Angaben erhalten', doneAll: 'Alle sind angemeldet: {names}. Bitte bringen Sie Ihren Ausweis mit, wir prüfen ihn bei der Ankunft.', donePart: 'Wir haben die Angaben von {names}. Es fehlen noch {n} von {total}. Alle können denselben Link nutzen und dieselben Daten wählen.', add: 'Jetzt eine weitere Person eintragen'
+    thanks: 'Danke, wir haben Ihre Angaben erhalten', doneAll: 'Alle sind angemeldet: {names}. Bitte bringen Sie Ihren Ausweis mit, wir prüfen ihn bei der Ankunft.', donePart: 'Wir haben die Angaben von {names}. Es fehlen noch {n} von {total}. Alle können denselben Link nutzen und dieselben Daten wählen.', add: 'Jetzt eine weitere Person eintragen',
+    source: 'Wo haben Sie gebucht?', airbnb: 'Airbnb', booking: 'Booking.com', direct: 'Website oder direkt', photos: 'Fotos vom Ausweis und ein Selfie', why: 'Nur für Person 1. Sie helfen uns, die polizeiliche Anmeldung vorzubereiten und Sie bei der Ankunft zu erkennen. Nur Ihr Gastgeber kann sie öffnen. Wir löschen sie, sobald die Anmeldung gesendet ist, spätestens 7 Tage nach Ihrer Ankunft.', front: 'Vorderseite des Personalausweises', page: 'Passseite mit Ihrem Foto', back: 'Rückseite des Personalausweises', selfie: 'Selfie', addPhoto: 'Foto hinzufügen', change: 'Foto ändern', noPhotos: 'Ich kann jetzt keine Fotos hinzufügen. Ich zeige meinen Ausweis bei der Ankunft.', badPhoto: 'Dieses Foto geht nicht. Bitte versuchen Sie ein anderes.', photoFailed: 'Ihre Angaben sind gespeichert, aber die Fotos wurden nicht gesendet.', retry: 'Fotos erneut senden'
   },
   fr: {
     title: 'Enregistrement des voyageurs', lead: 'La loi italienne nous demande d’enregistrer chaque voyageur auprès de la police, bébés et enfants compris. Merci de remplir ce formulaire avant votre arrivée. Comptez environ 2 minutes par personne.',
@@ -153,10 +167,12 @@ var TEXT = {
     choose: 'Choisir', privacy: 'Nous utilisons ces informations uniquement pour l’enregistrement de police exigé par la loi italienne (art. 109 TULPS). Merci d’apporter votre pièce d’identité : nous la vérifions à l’arrivée. Questions : hello@maremediterraneo.com',
     send: 'Envoyer', sending: 'Envoi en cours', fix: 'Merci de vérifier les champs en rouge.', needed: 'Merci de remplir ce champ.', latin: 'Merci d’utiliser des lettres latines.', badDate: 'Merci de vérifier cette date.', adult: 'La personne 1 doit avoir 18 ans ou plus.', badOut: 'Le départ doit être après l’arrivée.', badProvince: 'Deux lettres, par exemple LE.', badNumber: 'Merci de vérifier le numéro.',
     failed: 'L’envoi a échoué. Vérifiez votre connexion et réessayez.', tooMany: 'Trop de tentatives. Réessayez dans une heure.',
-    thanks: 'Merci, nous avons bien reçu vos informations', doneAll: 'Tout le monde est enregistré : {names}. Merci d’apporter votre pièce d’identité, nous la vérifions à l’arrivée.', donePart: 'Nous avons les informations de {names}. Il en manque encore {n} sur {total}. Tout le monde peut utiliser le même lien et choisir les mêmes dates.', add: 'Ajouter une autre personne'
+    thanks: 'Merci, nous avons bien reçu vos informations', doneAll: 'Tout le monde est enregistré : {names}. Merci d’apporter votre pièce d’identité, nous la vérifions à l’arrivée.', donePart: 'Nous avons les informations de {names}. Il en manque encore {n} sur {total}. Tout le monde peut utiliser le même lien et choisir les mêmes dates.', add: 'Ajouter une autre personne',
+    source: 'Où avez-vous réservé ?', airbnb: 'Airbnb', booking: 'Booking.com', direct: 'Site web ou en direct', photos: 'Photos de la pièce d’identité et selfie', why: 'Uniquement pour la personne 1. Elles nous aident à préparer l’enregistrement de police et à vous reconnaître à l’arrivée. Seul votre hôte peut les ouvrir. Nous les supprimons une fois l’enregistrement envoyé, au plus tard 7 jours après votre arrivée.', front: 'Recto de la carte d’identité', page: 'Page du passeport avec votre photo', back: 'Verso de la carte d’identité', selfie: 'Selfie', addPhoto: 'Ajouter une photo', change: 'Changer la photo', noPhotos: 'Je ne peux pas ajouter de photos maintenant. Je montrerai ma pièce d’identité à l’arrivée.', badPhoto: 'Cette photo ne convient pas. Essayez-en une autre.', photoFailed: 'Vos informations sont enregistrées, mais les photos n’ont pas été envoyées.', retry: 'Renvoyer les photos'
   }
 };
 var COUNTRIES = 'AF AX AL DZ AS AD AO AI AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR BN BG BF BI KH CM CA CV KY CF TD CL CN CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR XK KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UY UZ VU VE VN VG VI WF EH YE ZM ZW'.split(' ');
+var SOURCES = {airbnb: 'airbnb', booking: 'booking', site: 'direct'};
 var LINKS = {terra: 'pietra', mare: 'cielo', villa: 'villa'};
 var MAX = {pietra: 6, cielo: 6, villa: 10}; // the server checks the same numbers
 
@@ -164,8 +180,10 @@ var params = new URLSearchParams(location.search);
 var iso = function(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || '') ? s : ''; };
 var lang = [params.get('lang'), (navigator.language || '').slice(0, 2)].filter(function(l) { return TEXT[l]; })[0] || 'en';
 // What is typed lives only here, never in the browser's storage
-var stay = {suite: LINKS[params.get('a')] || '', checkin: iso(params.get('in')), checkout: iso(params.get('out')), partySize: 2, travellingAs: ''};
-var suiteFixed = !!stay.suite;
+var stay = {suite: LINKS[params.get('a')] || '', checkin: iso(params.get('in')), checkout: iso(params.get('out')), partySize: 2, travellingAs: '', bookedThrough: SOURCES[params.get('from')] || ''};
+var suiteFixed = !!stay.suite, sourceFixed = !!stay.bookedThrough;
+var photos = {}; // name -> {data, url}, small copies made on this device
+var noPhotos = false;
 var people = [{}, {}];
 var errors = {}; // 'checkin' or '0.firstName' -> text key
 var changed = false;
@@ -200,12 +218,42 @@ function radios(path, label, options, value, cls, optsCls) {
 function drawStay() {
   $('stay').innerHTML =
     (suiteFixed ? '<p class="full"><b>' + esc(t(stay.suite)) + '</b></p>' : radios('suite', t('apartment'), ['pietra', 'cielo', 'villa'], stay.suite, 'full', 'apts'))
+    + (sourceFixed ? '' : radios('bookedThrough', t('source'), ['airbnb', 'booking', 'direct'], stay.bookedThrough, 'full'))
     + input('checkin', t('checkin'), stay.checkin, 'type="date" min="' + localDay(-7) + '"')
     + input('checkout', t('checkout'), stay.checkout, 'type="date" min="' + (stay.checkin || localDay(-6)) + '"')
     + '<div class="full"><span class="field"><span>' + esc(t('count')) + '</span></span><div class="count">'
     + '<button type="button" data-count="-1" aria-label="' + esc(t('fewer')) + '"' + (stay.partySize <= 1 ? ' disabled' : '') + '>−</button><b aria-live="polite">' + stay.partySize + '</b>'
     + '<button type="button" data-count="1" aria-label="' + esc(t('more')) + '"' + (stay.partySize >= (MAX[stay.suite] || 6) ? ' disabled' : '') + '>+</button></div><p class="hint">' + esc(t('countHint')) + '</p></div>'
     + (stay.partySize > 1 ? radios('travellingAs', t('as'), ['family', 'group'], stay.travellingAs, 'full') : '');
+}
+
+// Airbnb doesn't allow asking its guests for photos, so without a clear other answer the form doesn't
+function photoNames() {
+  if (stay.bookedThrough !== 'booking' && stay.bookedThrough !== 'direct') return [];
+  return people[0].documentType === 'passport' ? ['front', 'selfie'] : ['front', 'back', 'selfie'];
+}
+function photoBoxes() {
+  var names = photoNames();
+  if (!names.length) return '';
+  return '<fieldset class="field full"><legend>' + esc(t('photos')) + '</legend><p class="hint" style="margin:0 0 12px">' + esc(t('why')) + '</p><div class="photos">'
+    + (noPhotos ? '' : names.map(function(n) {
+      var label = t(n === 'front' && people[0].documentType === 'passport' ? 'page' : n), bad = errors['photo.' + n];
+      return '<div class="field' + (bad ? ' wrong' : '') + '" data-path="photo.' + n + '"><label class="photo">' + (photos[n] ? '<img src="' + photos[n].url + '" alt="">' : '<i></i>')
+        + '<span>' + esc(label) + '<br><b>' + esc(t(photos[n] ? 'change' : 'addPhoto')) + '</b></span><input type="file" accept="image/jpeg,image/png,image/webp" data-photo="' + n + '"></label><span class="err">' + (bad ? esc(t(bad)) : '') + '</span></div>';
+    }).join('')) + '</div><label class="check"><input type="checkbox" id="noPhotos"' + (noPhotos ? ' checked' : '') + '><span>' + esc(t('noPhotos')) + '</span></label></fieldset>';
+}
+// A smaller JPEG drawn on this device: quick to send, and without the place where it was taken
+async function shrink(file) {
+  var image = await createImageBitmap(file, {imageOrientation: 'from-image'});
+  var scale = Math.min(1, 1800 / Math.max(image.width, image.height)), canvas = document.createElement('canvas');
+  canvas.width = Math.round(image.width * scale);
+  canvas.height = Math.round(image.height * scale);
+  var pen = canvas.getContext('2d');
+  pen.fillStyle = '#fff';
+  pen.fillRect(0, 0, canvas.width, canvas.height);
+  pen.drawImage(image, 0, 0, canvas.width, canvas.height);
+  var url = canvas.toDataURL('image/jpeg', .85);
+  return {url: url, data: url.slice(url.indexOf(',') + 1)};
 }
 
 function drawPeople() {
@@ -229,7 +277,7 @@ function drawPeople() {
       + (i ? '' : '<div class="grid full doc">' + radios('0.documentType', t('documentType'), ['passport', 'idCard'], p.documentType, 'full')
         + input('0.documentNumber', t('documentNumber'), p.documentNumber, 'type="text" maxlength="20" autocapitalize="characters" autocomplete="off" spellcheck="false"', 'full')
         + select('0.issueCountry', t('issueCountry'), countryOptions(p.issueCountry), 'full')
-        + (p.issueCountry === 'IT' ? input('0.issueTown', t('issueTown'), p.issueTown, 'type="text" maxlength="80" autocomplete="off"', 'full') : '') + '</div>')
+        + (p.issueCountry === 'IT' ? input('0.issueTown', t('issueTown'), p.issueTown, 'type="text" maxlength="80" autocomplete="off"', 'full') : '') + photoBoxes() + '</div>')
       + '</div></section>';
   }).join('');
 }
@@ -258,6 +306,8 @@ function check() {
     else if (valid && !valid.test(value)) errors[path] = message;
   }
   need('suite', stay.suite);
+  need('bookedThrough', stay.bookedThrough);
+  if (!noPhotos) photoNames().forEach(function(n) { if (!photos[n]) errors['photo.' + n] = 'needed'; });
   need('checkin', stay.checkin);
   need('checkout', stay.checkout);
   if (stay.checkin && (stay.checkin < localDay(-7) || stay.checkin > localDay(730))) errors.checkin = 'badDate';
@@ -292,7 +342,7 @@ function showErrors() {
   drawStay();
   drawPeople();
   alertText('fix');
-  var first = document.querySelector('.wrong .input,.wrong input');
+  var first = document.querySelector('.wrong .input,.wrong input:not([type=checkbox])');
   if (first) { first.focus({preventScroll: true}); first.closest('.field').scrollIntoView({block: 'center'}); }
 }
 function alertText(key) { $('alert').hidden = !key; $('alert').textContent = key ? t(key) : ''; $('alert').dataset.key = key || ''; }
@@ -312,35 +362,74 @@ async function send(e) {
   $('send').disabled = true;
   $('send').textContent = t('sending');
   try {
-    var r = await fetch(API, {
-      method: 'POST', headers: {'Content-Type': 'application/json', 'apikey': KEY, 'Authorization': 'Bearer ' + KEY},
-      body: JSON.stringify(Object.assign({action: 'register_guests', guests: guests}, stay))
-    });
-    var out = await r.json().catch(function() { return {}; });
-    if (r.ok) { finished(guests); return; }
-    if (out.code === 'bad_guest') {
-      errors[people.indexOf(here[out.guest]) + '.' + out.field] = 'needed';
+    var out = await call(Object.assign({action: 'register_guests', guests: guests}, stay));
+    token = out.token;
+    toSend = noPhotos ? [] : photoNames().map(function(n) { return {name: n, image: photos[n].data}; });
+    finished(guests, await sendPhotos());
+  } catch (err) {
+    if (err.code === 'bad_guest') {
+      errors[people.indexOf(here[err.guest]) + '.' + err.field] = 'needed';
       showErrors();
-    } else if (out.code === 'bad_dates') { errors.checkin = 'badDate'; showErrors(); }
-    else alertText(out.code === 'too_many' ? 'tooMany' : 'failed');
-  } catch (err) { alertText('failed'); }
-  finally { $('send').disabled = false; $('send').textContent = t('send'); }
+    } else if (err.code === 'bad_dates') { errors.checkin = 'badDate'; showErrors(); }
+    else alertText(err.code === 'too_many' ? 'tooMany' : 'failed');
+  }
+  $('send').disabled = false;
+  $('send').textContent = t('send');
 }
 
-function finished(guests) {
+async function call(body) {
+  var r = await fetch(API, {
+    method: 'POST', headers: {'Content-Type': 'application/json', 'apikey': KEY, 'Authorization': 'Bearer ' + KEY}, body: JSON.stringify(body)
+  });
+  var out = await r.json().catch(function() { return {}; });
+  if (!r.ok) throw out;
+  return out;
+}
+var token = '', toSend = [];
+async function sendPhotos() {
+  try {
+    while (toSend.length) {
+      await call(Object.assign({action: 'registration_photo', token: token}, toSend[0]));
+      toSend.shift();
+    }
+    return true;
+  } catch (e) { return false; }
+}
+
+function finished(guests, photosSent) {
   changed = false;
   sent = sent.concat(guests.map(function(g) { return g.firstName + ' ' + g.lastName; }));
   var missing = Math.max(0, stay.partySize - sent.length), names = sent.join(', ');
   $('done').innerHTML = '<h1>' + esc(t('thanks')) + '</h1><p>' + esc(t(missing ? 'donePart' : 'doneAll', {names: names, n: missing, total: people.length})) + '</p>'
+    + (photosSent ? '' : '<div id="photoRetry"><p class="alert" role="alert">' + esc(t('photoFailed')) + '</p><button type="button" class="main" id="retry" style="margin-bottom:16px">' + esc(t('retry')) + '</button></div>')
     + (missing ? '<button type="button" class="link" id="again">' + esc(t('add')) + '</button>' : '');
   // A later form holds one person; the number staying keeps its value
   people = people.map(function(_, i) { return i ? {later: true} : {}; });
+  photos = {};
+  noPhotos = false;
   $('form').hidden = true;
   $('done').hidden = false;
   $('done').focus();
   window.scrollTo(0, 0);
 }
 
+document.addEventListener('change', async function(e) {
+  if (e.target.id === 'noPhotos') {
+    noPhotos = e.target.checked;
+    Object.keys(errors).forEach(function(k) { if (k.indexOf('photo.') === 0) delete errors[k]; });
+    clearAlert();
+    drawPeople();
+    $('noPhotos').focus({preventScroll: true});
+  }
+  var name = e.target.dataset.photo;
+  if (!name || !e.target.files.length) return;
+  changed = true;
+  try { photos[name] = await shrink(e.target.files[0]); delete errors['photo.' + name]; }
+  catch (err) { delete photos[name]; errors['photo.' + name] = 'badPhoto'; }
+  drawPeople();
+  clearAlert();
+  document.querySelector('[data-photo=' + name + ']').focus({preventScroll: true});
+});
 document.addEventListener('input', function(e) {
   var path = e.target.dataset.set;
   if (!path) return;
@@ -350,11 +439,14 @@ document.addEventListener('input', function(e) {
   var box = e.target.closest('.field');
   delete errors[box.dataset.path];
   box.classList.remove('wrong');
+  clearAlert();
   // These fields decide which others are shown
   if (/^\d+\.(birthCountry|issueCountry)$/.test(path)) { drawPeople(); refocus(path); }
+  if (path === 'bookedThrough' || path === '0.documentType') { drawPeople(); refocus(path); }
   if (path === 'suite') { setCount(Math.min(stay.partySize, MAX[stay.suite])); refocus(path); }
   if (path === 'checkin') document.querySelector('[data-set=checkout]').min = value;
 });
+function clearAlert() { if ($('alert').dataset.key === 'fix' && !Object.keys(errors).length) alertText(''); }
 function refocus(path) { var el = document.querySelector('[data-set="' + path + '"]:checked') || document.querySelector('[data-set="' + path + '"]'); if (el) el.focus({preventScroll: true}); }
 function setCount(n) {
   stay.partySize = n;
@@ -364,9 +456,16 @@ function setCount(n) {
   drawStay();
   drawPeople();
 }
-document.addEventListener('click', function(e) {
+document.addEventListener('click', async function(e) {
   var el = e.target.closest('button');
   if (!el) return;
+  if (el.id === 'retry') {
+    el.disabled = true;
+    el.textContent = t('sending');
+    if (await sendPhotos()) { $('photoRetry').remove(); return; }
+    el.disabled = false;
+    el.textContent = t('retry');
+  }
   if (el.dataset.lang) {
     lang = el.dataset.lang;
     draw();

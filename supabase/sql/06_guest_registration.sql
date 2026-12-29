@@ -5,7 +5,12 @@
 alter table public.guest_registrations
   add column if not exists booking_id bigint references public.bookings (id) on delete set null,
   add column if not exists party_size integer check (party_size between 1 and 20),
-  add column if not exists travelling_as text check (travelling_as in ('family', 'group'));
+  add column if not exists travelling_as text check (travelling_as in ('family', 'group')),
+  -- Where the guest says they booked. Airbnb doesn't allow asking its guests for ID photos.
+  add column if not exists booked_through text check (booked_through in ('airbnb', 'booking', 'direct')),
+  -- Which photos lie in the private bucket guest-ids, under <form id>/<name>.jpg
+  add column if not exists photos text[] not null default '{}',
+  add column if not exists police_sent_at timestamptz;
 create index if not exists guest_registrations_booking on public.guest_registrations (booking_id);
 
 -- The arrival date the owner was last told about, so each stay is reported once.
@@ -31,7 +36,8 @@ grant execute on function public.match_registration(text, date, date) to authent
 -- Every sent form with its booking. A form that came before its booking was synced finds it here later.
 create or replace view public.registration_forms with (security_invoker = true) as
 select r.id, coalesce(r.booking_id, public.match_registration(r.suite, r.checkin, r.checkout)) as booking_id,
-  r.suite, r.guest_name, r.checkin, r.checkout, r.party_size, r.submitted_at, r.guests
+  r.suite, r.guest_name, r.checkin, r.checkout, r.party_size, r.submitted_at, r.guests,
+  r.booked_through, r.photos, r.police_sent_at
 from public.guest_registrations r
 where r.submitted_at is not null;
 
@@ -62,3 +68,30 @@ as $$
 $$;
 revoke all on function public.registrations_to_chase() from public, anon, authenticated;
 grant execute on function public.registrations_to_chase() to service_role;
+
+-- ID photos and selfies: a private bucket that only the admin can open. Guests upload through guest-api.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('guest-ids', 'guest-ids', false, 3145728, array['image/jpeg'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+drop policy if exists "admin sees guest photos" on storage.objects;
+create policy "admin sees guest photos" on storage.objects for select to authenticated
+  using (bucket_id = 'guest-ids' and (select auth.jwt()) -> 'app_metadata' ->> 'role' = 'admin');
+drop policy if exists "admin deletes guest photos" on storage.objects;
+create policy "admin deletes guest photos" on storage.objects for delete to authenticated
+  using (bucket_id = 'guest-ids' and (select auth.jwt()) -> 'app_metadata' ->> 'role' = 'admin');
+
+-- The forms whose photos may still be kept. check-registrations deletes all others every morning:
+-- report sent, a week after arrival, cancelled, an Airbnb booking, or no booking found for two weeks.
+create or replace function public.forms_keeping_photos()
+returns table (id bigint)
+language sql stable set search_path = ''
+as $$
+  select f.id from public.registration_forms f left join public.bookings b on b.id = f.booking_id
+  where f.police_sent_at is null
+    and f.booked_through in ('booking', 'direct')
+    and (now() at time zone 'Europe/Rome')::date < least(f.checkin, b.checkin) + 7
+    and coalesce(b.source, '') <> 'airbnb' and coalesce(b.status, 'confirmed') <> 'cancelled'
+    and (b.id is not null or f.submitted_at > now() - interval '14 days')
+$$;
+revoke all on function public.forms_keeping_photos() from public, anon, authenticated;
+grant execute on function public.forms_keeping_photos() to service_role;

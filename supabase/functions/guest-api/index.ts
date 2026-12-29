@@ -5,7 +5,7 @@ import {
   checkCoupon, checkDates, daysBetween, isHighSeason, loadPrices, parseSuite, quoteStay, requireAvailable, SUITE_NAMES, today,
 } from "../_shared/booking.ts";
 import { type BookingRow, cancelEmails, changeEmails, OWNER_EMAIL, sendEmails } from "../_shared/emails.ts";
-import { parseRegistration } from "../_shared/registration.ts";
+import { parsePhoto, parseRegistration } from "../_shared/registration.ts";
 import { couponEmail } from "../_shared/coupon-email.ts";
 
 const db = serviceClient();
@@ -169,12 +169,39 @@ const actions: Record<string, (req: Request, body: Body) => Promise<unknown>> = 
     });
     if (matchError) throw matchError;
     // Always a new row, so nobody can overwrite what a guest has sent.
+    const token = `reg_${crypto.randomUUID()}`;
     const { error } = await db.from("guest_registrations").insert({
-      ...stay, booking_id, guests: r.guests, party_size: r.partySize, travelling_as: r.travellingAs,
+      ...stay, booking_id, booked_through: r.bookedThrough, guests: r.guests, party_size: r.partySize, travelling_as: r.travellingAs,
       guest_name: `${r.guests[0].firstName} ${r.guests[0].lastName}`,
-      registration_token: `reg_${crypto.randomUUID()}`, owner_email: OWNER_EMAIL, submitted_at: new Date().toISOString(),
+      registration_token: token, owner_email: OWNER_EMAIL, submitted_at: new Date().toISOString(),
     });
     if (error) throw error;
+    return { ok: true, token };
+  },
+
+  // One photo at a time, only for the form that was just sent.
+  async registration_photo(req, body) {
+    await limit(req, db, "registration_photo", 60, 3600);
+    const { name, bytes } = parsePhoto(body);
+    const { data: form, error } = await db.from("guest_registrations").select("id,booking_id,booked_through,photos")
+      .eq("registration_token", text(body.token, 100)).is("police_sent_at", null)
+      .gte("submitted_at", new Date(Date.now() - 2 * 3600_000).toISOString()).maybeSingle();
+    if (error) throw error;
+    if (!form) throw new PublicError("expired", "Please send the form again to add photos.", 410);
+    let airbnb = form.booked_through === "airbnb";
+    if (form.booking_id) {
+      const { data: booking, error } = await db.from("bookings").select("source").eq("id", form.booking_id).maybeSingle();
+      if (error) throw error;
+      airbnb ||= booking?.source === "airbnb";
+    }
+    // Not kept, and not told either: the answer must not show where someone else booked.
+    if (airbnb) return { ok: true };
+    const { error: uploadError } = await db.storage.from("guest-ids")
+      .upload(`${form.id}/${name}.jpg`, bytes, { contentType: "image/jpeg", upsert: true });
+    if (uploadError) throw uploadError;
+    const photos = [...new Set([...form.photos, name])];
+    const { error: rowError } = await db.from("guest_registrations").update({ photos }).eq("id", form.id);
+    if (rowError) throw rowError;
     return { ok: true };
   },
 
